@@ -1,5 +1,7 @@
 export interface ClinicLocationItem {
   id: string;
+  slug: string;
+  placeId?: string;
   nameAr: string;
   nameEn: string;
   cityAr: string;
@@ -27,6 +29,7 @@ export interface ClinicLocationItem {
 export const clinicLocationsData: ClinicLocationItem[] = [
   {
     id: 'sanaa-ibn-sina-primary',
+    slug: 'sanaa-ibn-sina',
     nameAr: 'المركز الرئيسي — شارع تعز (جولة 45)',
     nameEn: 'Main Clinic — Taiz Street (Roundabout 45)',
     cityAr: 'صنعاء',
@@ -72,6 +75,7 @@ export const clinicLocationsData: ClinicLocationItem[] = [
   },
   {
     id: 'sanaa-zubairi-medical-home',
+    slug: 'sanaa-zubairi',
     nameAr: 'عيادة البيت الطبي — شارع الزبيري',
     nameEn: 'Al-Bait Al-Tibbi Clinic — Al-Zubairi Street',
     cityAr: 'صنعاء',
@@ -113,6 +117,7 @@ export const clinicLocationsData: ClinicLocationItem[] = [
   },
   {
     id: 'hudaydah-outreach-clinic',
+    slug: 'hudaydah',
     nameAr: 'عيادة الحديدة الدورية — شارع صنعاء',
     nameEn: 'Al-Hudaydah Periodic Clinic — Sanaa Street',
     cityAr: 'الحديدة',

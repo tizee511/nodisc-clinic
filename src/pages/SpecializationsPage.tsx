@@ -21,6 +21,7 @@ import {
   SPECIALIZATION_ICONS,
   type SpecializationCategoryKey,
 } from '../data/specializations';
+import { matchesNormalizedQuery } from '../utils/arabicText';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -58,15 +59,14 @@ export const SpecializationsPage: React.FC = () => {
   };
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return specializations.filter((item) => {
       if (selectedCategory !== 'all' && item.categoryKey !== selectedCategory) return false;
-      if (!q) return true;
+      if (!query.trim()) return true;
       return (
-        item.title.toLowerCase().includes(q) ||
-        item.shortDescription.toLowerCase().includes(q) ||
-        item.fullDescription.toLowerCase().includes(q) ||
-        item.treatmentTypes.some((tr) => tr.toLowerCase().includes(q))
+        matchesNormalizedQuery(item.title, query) ||
+        matchesNormalizedQuery(item.shortDescription, query) ||
+        matchesNormalizedQuery(item.fullDescription, query) ||
+        item.treatmentTypes.some((tr) => matchesNormalizedQuery(tr, query))
       );
     });
   }, [specializations, selectedCategory, query]);
@@ -326,10 +326,10 @@ export const SpecializationsPage: React.FC = () => {
                   {/* Card Action Footer */}
                   <div className="px-6 py-3.5 border-t border-[#E2E8F0] dark:border-[#334155] bg-[#F0F7FB]/80 dark:bg-[#0B1F2B]/80 flex items-center justify-between gap-2">
                     <Link
-                      to={`/departments/${spec.departmentId}`}
+                      to={`/specializations/${spec.slug}`}
                       className="btn-interactive inline-flex items-center gap-1 text-xs font-bold text-[#1B4965] dark:text-[#97CDE9] hover:underline"
                     >
-                      <span>{lang === 'ar' ? 'القسم المختص' : 'Department'}</span>
+                      <span>{lang === 'ar' ? 'التفاصيل الكاملة' : 'Full Details'}</span>
                       <ArrowIcon className="w-3.5 h-3.5" />
                     </Link>
                     <BookActionButton

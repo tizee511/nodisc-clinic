@@ -6,21 +6,63 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  Clock,
+  Info,
   ListOrdered,
-  Pause,
-  Play,
   Share2,
   ShieldCheck,
+  Video,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { BookActionButton } from '../components/BookActionLink';
 
+function resolveSafeVideoSource(
+  rawUrl?: string
+): { kind: 'youtube'; embedUrl: string } | { kind: 'file'; srcUrl: string } | null {
+  if (!rawUrl || !rawUrl.trim()) return null;
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.replace(/^\//, '').split('/')[0];
+      if (id) {
+        return { kind: 'youtube', embedUrl: `https://www.youtube-nocookie.com/embed/${id}?rel=0` };
+      }
+    }
+
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      const vParam = parsed.searchParams.get('v');
+      if (vParam) {
+        return { kind: 'youtube', embedUrl: `https://www.youtube-nocookie.com/embed/${vParam}?rel=0` };
+      }
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      if ((segments[0] === 'embed' || segments[0] === 'shorts') && segments[1]) {
+        return {
+          kind: 'youtube',
+          embedUrl: `https://www.youtube-nocookie.com/embed/${segments[1]}?rel=0`,
+        };
+      }
+    }
+
+    if (
+      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+      /\.(mp4|webm|ogg)(\?.*)?$/i.test(parsed.pathname)
+    ) {
+      return { kind: 'file', srcUrl: trimmed };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export const LibraryDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { lang, isRTL, t, library, departments, doctors, services } = useLanguage();
-  const [isPlayingDemo, setIsPlayingDemo] = useState(false);
   const [faqOpen, setFaqOpen] = useState(true);
   const [readProgress, setReadProgress] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -196,39 +238,75 @@ export const LibraryDetailPage: React.FC = () => {
 
         {/* Video Player Layout */}
         {item.type === 'video' ? (
-          <div className="bg-[#0B1F2B] rounded-2xl overflow-hidden border border-[#1B4965] text-white shadow-lg">
-            <div className="relative">
-              <SafeImage src={item.image} alt={item.title} aspectClass="aspect-[16/9]" />
-              <div className="absolute inset-0 bg-[#0B1F2B]/55 flex flex-col items-center justify-center p-6 text-center space-y-4">
-                <button
-                  type="button"
-                  onClick={() => setIsPlayingDemo((p) => !p)}
-                  className="w-16 h-16 rounded-full bg-white text-[#1B4965] flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
-                  aria-label={isPlayingDemo ? 'Pause' : 'Play'}
-                >
-                  {isPlayingDemo ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 fill-current" />}
-                </button>
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold">
-                    {isPlayingDemo
-                      ? lang === 'ar'
-                        ? 'جارٍ تشغيل معاينة الفيديو التوعوي...'
-                        : 'Playing educational video preview...'
-                      : lang === 'ar'
-                      ? `اضغط للتشغيل — المدة: ${item.videoDuration || '04:00'}`
-                      : `Press to play — Duration: ${item.videoDuration || '04:00'}`}
-                  </p>
-                  <p className="text-xs text-slate-300 max-w-md">{t('library.videoSimNote')}</p>
+          (() => {
+            const videoSource = resolveSafeVideoSource(item.videoUrl);
+            return (
+              <div className="bg-[#0B1F2B] rounded-2xl overflow-hidden border border-[#1B4965] text-white shadow-lg">
+                {videoSource?.kind === 'youtube' ? (
+                  <div className="aspect-[16/9] w-full bg-black">
+                    <iframe
+                      src={videoSource.embedUrl}
+                      title={item.title}
+                      className="w-full h-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : videoSource?.kind === 'file' ? (
+                  <div className="aspect-[16/9] w-full bg-black">
+                    <video
+                      src={videoSource.srcUrl}
+                      controls
+                      preload="metadata"
+                      poster={item.image}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <SafeImage src={item.image} alt={item.title} aspectClass="aspect-[16/9]" />
+                    <div className="absolute inset-0 bg-[#0B1F2B]/75 backdrop-blur-[1px] flex flex-col items-center justify-center p-6 text-center space-y-3">
+                      <span className="w-14 h-14 rounded-2xl bg-[#1B4965] border border-[#5FA8D3]/40 text-[#D4A843] inline-flex items-center justify-center">
+                        <Video className="w-6 h-6" />
+                      </span>
+                      <div className="space-y-1.5 max-w-lg">
+                        <p className="text-sm sm:text-base font-bold text-white">
+                          {lang === 'ar'
+                            ? 'لم يُرفع رابط الفيديو الرسمي بعد — محتوى التوعية متاح في الملخص أدناه'
+                            : 'Official Video Link Pending Upload — Educational Summary Below'}
+                        </p>
+                        {item.videoDuration && (
+                          <p className="inline-flex items-center gap-1.5 text-xs text-[#E0C279] tabular-nums">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>
+                              {lang === 'ar'
+                                ? `المدة المخططة: ${item.videoDuration}`
+                                : `Planned duration: ${item.videoDuration}`}
+                            </span>
+                          </p>
+                        )}
+                        <p className="text-xs text-slate-300 leading-relaxed flex items-center justify-center gap-1.5">
+                          <Info className="w-3.5 h-3.5 text-[#5FA8D3] shrink-0" />
+                          <span>
+                            {lang === 'ar'
+                              ? 'يمكن إضافة رابط يوتيوب أو ملف الفيديو المعتمد عبر لوحة إدارة المحتوى.'
+                              : 'An official YouTube or MP4 video link can be attached via the Clinic Content Manager.'}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-6 space-y-3 bg-[#0B1F2B]">
+                  <p className="text-sm sm:text-base text-slate-100 leading-relaxed">{item.summary}</p>
+                  {item.videoPreviewNote && (
+                    <p className="text-xs text-[#97CDE9]">{item.videoPreviewNote}</p>
+                  )}
                 </div>
               </div>
-            </div>
-            <div className="p-6 space-y-2">
-              <p className="text-sm text-slate-200 leading-relaxed">{item.summary}</p>
-              {item.videoPreviewNote && (
-                <p className="text-xs text-[#97CDE9]">{item.videoPreviewNote}</p>
-              )}
-            </div>
-          </div>
+            );
+          })()
         ) : item.type === 'faq' ? (
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
             <button

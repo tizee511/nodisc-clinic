@@ -325,8 +325,8 @@ export const AdminLayout: React.FC<{
 
       {/* Prototype Note */}
       {(!collapsed || isMobileDrawer) && (
-        <div className="px-4 py-2.5 bg-sky-50/70 border-b border-sky-100 text-[11px] text-[#093542] flex items-center gap-2">
-          <Activity className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
+        <div className="px-4 py-2.5 bg-[#F0F7FB] dark:bg-[#143344]/70 border-b border-sky-100 dark:border-[#334155] text-[11px] text-[#143344] dark:text-[#97CDE9] flex items-center gap-2">
+          <Activity className="w-3.5 h-3.5 text-[#1B4965] dark:text-[#5FA8D3] shrink-0" />
           <span className="truncate">
             {lang === 'ar'
               ? 'لوحة إدارة محاكاة مرتبطة بالموقع'
@@ -357,8 +357,8 @@ export const AdminLayout: React.FC<{
                     className={({ isActive }) =>
                       `flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-[#0F4C5C] text-white'
-                          : 'text-slate-700 hover:bg-slate-100 hover:text-[#0F4C5C]'
+                          ? 'bg-[#1B4965] text-white shadow-xs'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-[#F0F7FB] dark:hover:bg-[#143344] hover:text-[#1B4965] dark:hover:text-[#97CDE9]'
                       }`
                     }
                   >
@@ -388,9 +388,9 @@ export const AdminLayout: React.FC<{
       {/* Bottom Quick Switch / Logout */}
       <div className="p-3 border-t border-slate-200 space-y-2 shrink-0">
         {(!collapsed || isMobileDrawer) && (
-          <div className="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-            <p className="font-semibold text-slate-900 truncate">{currentUser.name}</p>
-            <p className="text-[11px] text-[#0F4C5C] font-medium">
+          <div className="px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#143344]/60 border border-slate-200 dark:border-[#334155] text-xs">
+            <p className="font-semibold text-slate-900 dark:text-white truncate">{currentUser.name}</p>
+            <p className="text-[11px] text-[#1B4965] dark:text-[#97CDE9] font-medium">
               {lang === 'ar' ? currentUser.roleLabelAr : currentUser.roleLabelEn}
             </p>
           </div>
@@ -495,7 +495,7 @@ export const AdminLayout: React.FC<{
               >
                 <Bell className="w-4 h-4" />
                 {totalNotifs > 0 && (
-                  <span className="absolute -top-1 -end-1 min-w-[1.1rem] h-4 px-1 rounded-full bg-[#0284C7] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1 -end-1 min-w-[1.1rem] h-4 px-1 rounded-full bg-[#1B4965] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {totalNotifs}
                   </span>
                 )}
@@ -607,9 +607,9 @@ export const AdminLayout: React.FC<{
               className="min-w-[36px] min-h-[34px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center gap-1"
             >
               {isDark ? (
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <Sun className="w-3.5 h-3.5 text-[#D4A843]" />
               ) : (
-                <Moon className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                <Moon className="w-3.5 h-3.5 text-[#1B4965]" />
               )}
               <span className="hidden sm:inline">
                 {isDark
@@ -626,7 +626,7 @@ export const AdminLayout: React.FC<{
             <button
               type="button"
               onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#334155] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 inline-flex items-center gap-1"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
@@ -635,7 +635,7 @@ export const AdminLayout: React.FC<{
             {/* Preview Public Website Button */}
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F4C5C] hover:bg-[#093542] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4965] hover:bg-[#143344] text-white text-xs font-semibold transition-colors whitespace-nowrap"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">
@@ -652,7 +652,7 @@ export const AdminLayout: React.FC<{
             aria-label={lang === 'ar' ? 'مسار التنقل' : 'Breadcrumb'}
             className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500"
           >
-            <Link to="/admin" className="hover:text-[#0F4C5C] font-medium">
+            <Link to="/admin" className="hover:text-[#1B4965] dark:hover:text-[#97CDE9] font-medium">
               {lang === 'ar' ? 'لوحة الإدارة' : 'Admin'}
             </Link>
             {activeGroup && location.pathname !== '/admin' && (

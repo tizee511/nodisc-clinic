@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { getLocalizedSpecializations } from '../data/specializations';
+import { clinicLocationsData } from '../data/locations';
 
 interface RouteMeta {
   title: string;
@@ -55,6 +57,19 @@ export const SeoHead: React.FC = () => {
         };
       }
 
+      if (pathname === '/patient-journey' || pathname === '/visit-guide') {
+        return {
+          title:
+            lang === 'ar'
+              ? `رحلة المريض ودليل التحضير للزيارة | ${brandName}`
+              : `Patient Journey & Visit Guide | ${brandName}`,
+          description:
+            lang === 'ar'
+              ? 'دليل المريض من طلب الموعد وإحضار أشعة الرنين المغناطيسي حتى العلاج التحفظي أو التدخل الدقيق والمتابعة.'
+              : 'Complete 8-step patient guide covering pre-visit MRI preparation, conservative evaluation, pain management, and follow-up.',
+        };
+      }
+
       if (pathname === '/departments') {
         return {
           title: lang === 'ar' ? `الأقسام الطبية الأربعة | ${brandName}` : `Medical Departments | ${brandName}`,
@@ -72,6 +87,17 @@ export const SeoHead: React.FC = () => {
           return {
             title: `${lang === 'ar' ? dept.nameAr : dept.nameEn} | ${brandName}`,
             description: dept.shortDesc,
+          };
+        }
+      }
+
+      if (pathname.startsWith('/specializations/')) {
+        const slug = pathname.replace('/specializations/', '');
+        const spec = getLocalizedSpecializations(lang).find((sp) => sp.slug === slug || sp.id === slug);
+        if (spec) {
+          return {
+            title: `${spec.title} | ${brandName}`,
+            description: spec.shortDescription.slice(0, 155),
           };
         }
       }
@@ -154,6 +180,17 @@ export const SeoHead: React.FC = () => {
         }
       }
 
+      if (pathname.startsWith('/locations/')) {
+        const slug = pathname.replace('/locations/', '');
+        const branch = clinicLocationsData.find((b) => b.slug === slug || b.id === slug);
+        if (branch) {
+          return {
+            title: `${lang === 'ar' ? branch.nameAr : branch.nameEn} | ${brandName}`,
+            description: lang === 'ar' ? branch.addressAr : branch.addressEn,
+          };
+        }
+      }
+
       if (pathname.startsWith('/locations')) {
         return {
           title: lang === 'ar' ? `الفروع والمواقع والخرائط | ${brandName}` : `Clinic Locations & Map | ${brandName}`,
@@ -185,47 +222,93 @@ export const SeoHead: React.FC = () => {
     upsertMetaTag('property', 'og:title', title);
     upsertMetaTag('property', 'og:description', description);
     upsertMetaTag('property', 'og:url', canonicalUrl);
+    upsertMetaTag('property', 'og:locale', lang === 'ar' ? 'ar_YE' : 'en_US');
     upsertMetaTag('name', 'twitter:title', title);
     upsertMetaTag('name', 'twitter:description', description);
     upsertCanonicalLink(canonicalUrl);
 
-    // Structured Data (Schema.org JSON-LD)
     const origin = window.location.origin;
-    const isDoctorRoute = pathname.startsWith('/doctors');
-    const schemaPayload = isDoctorRoute
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'Physician',
-          name: lang === 'ar' ? 'د. محمد عبدالله الجرباني' : 'Dr. Mohammed Abdullah Al-Jurbani',
-          medicalSpecialty: 'Neurosurgery',
-          url: canonicalUrl,
-          telephone: '+967784545908',
-          worksFor: {
-            '@type': 'MedicalClinic',
-            name: lang === 'ar' ? 'نوديسك كلينك' : 'NODISC Clinic',
-            url: origin,
+    const clinicEntity = {
+      '@type': 'MedicalClinic',
+      '@id': `${origin}/#clinic`,
+      name: lang === 'ar' ? 'نوديسك كلينك — د. محمد عبدالله الجرباني' : 'NODISC Clinic',
+      url: origin,
+      telephone: '+967784545908',
+      email: localizedConfig.contact.email,
+      medicalSpecialty: ['Neurological', 'PainManagement', 'PhysicalTherapy'],
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Taiz Street, Roundabout 45, Ibn Sina Medical Diagnostic Center',
+        addressLocality: "Sana'a",
+        addressCountry: 'YE',
+      },
+      sameAs: [
+        localizedConfig.contact.socialLinks?.facebook,
+        localizedConfig.contact.socialLinks?.instagram,
+        localizedConfig.contact.socialLinks?.youtube,
+      ].filter(Boolean),
+    };
+
+    const graphNodes: Record<string, unknown>[] = [clinicEntity];
+
+    if (pathname.startsWith('/doctors')) {
+      graphNodes.push({
+        '@type': 'Physician',
+        name: lang === 'ar' ? 'د. محمد عبدالله الجرباني' : 'Dr. Mohammed Abdullah Al-Jurbani',
+        medicalSpecialty: 'Neurosurgery',
+        url: canonicalUrl,
+        telephone: '+967784545908',
+        worksFor: { '@id': `${origin}/#clinic` },
+      });
+    } else {
+      graphNodes.push({
+        '@type': 'MedicalWebPage',
+        name: title,
+        description,
+        url: canonicalUrl,
+        inLanguage: lang,
+        about: { '@id': `${origin}/#clinic` },
+      });
+    }
+
+    const faqItems = library.filter((l) => l.type === 'faq' && l.faqAnswer);
+    if ((pathname === '/' || pathname.startsWith('/library')) && faqItems.length > 0) {
+      graphNodes.push({
+        '@type': 'FAQPage',
+        mainEntity: faqItems.slice(0, 8).map((f) => ({
+          '@type': 'Question',
+          name: f.title,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.faqAnswer,
           },
-        }
-      : {
-          '@context': 'https://schema.org',
-          '@type': 'MedicalClinic',
-          name: lang === 'ar' ? 'نوديسك كلينك — د. محمد عبدالله الجرباني' : 'NODISC Clinic',
-          url: canonicalUrl,
-          telephone: '+967784545908',
-          email: localizedConfig.contact.email,
-          medicalSpecialty: ['Neurological', 'PainManagement', 'PhysicalTherapy'],
-          address: {
-            '@type': 'PostalAddress',
-            streetAddress: 'Taiz Street, Roundabout 45, Ibn Sina Medical Diagnostic Center',
-            addressLocality: "Sana'a",
-            addressCountry: 'YE',
-          },
-          sameAs: [
-            localizedConfig.contact.socialLinks?.facebook,
-            localizedConfig.contact.socialLinks?.instagram,
-            localizedConfig.contact.socialLinks?.youtube,
-          ].filter(Boolean),
-        };
+        })),
+      });
+    }
+
+    const segments = pathname.split('/').filter(Boolean);
+    graphNodes.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'ar' ? 'الرئيسية' : 'Home',
+          item: `${origin}/`,
+        },
+        ...segments.map((seg, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 2,
+          name: decodeURIComponent(seg),
+          item: `${origin}/${segments.slice(0, idx + 1).join('/')}`,
+        })),
+      ],
+    });
+
+    const schemaPayload = {
+      '@context': 'https://schema.org',
+      '@graph': graphNodes,
+    };
 
     let ldScript = document.getElementById('nodisc-jsonld') as HTMLScriptElement | null;
     if (!ldScript) {

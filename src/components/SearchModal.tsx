@@ -1,9 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, X, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useClinic } from '../context/ClinicContext';
 import { getLocalizedSpecializations } from '../data/specializations';
+import { clinicLocationsData } from '../data/locations';
+import { HighlightText } from './HighlightText';
+import { matchesNormalizedQuery } from '../utils/arabicText';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -33,23 +36,33 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const { formatPrice } = useClinic();
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
+    if (!query.trim()) return [];
 
     const items: { id: string; typeLabel: string; title: string; subtitle: string; to: string }[] = [];
 
     if (!storeOnly) {
       departments.forEach((d) => {
         if (
-          d.nameAr.toLowerCase().includes(q) ||
-          d.nameEn.toLowerCase().includes(q) ||
-          d.shortDesc.toLowerCase().includes(q)
+          matchesNormalizedQuery(d.nameAr, query) ||
+          matchesNormalizedQuery(d.nameEn, query) ||
+          matchesNormalizedQuery(d.shortDesc, query)
         ) {
           items.push({
             id: `dept-${d.id}`,
             typeLabel: lang === 'ar' ? 'قسم طبي' : 'Department',
-            title: d.nameAr,
+            title: lang === 'ar' ? d.nameAr : d.nameEn,
             subtitle: d.shortDesc,
             to: `/departments/${d.slug}`,
           });
@@ -58,14 +71,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
       doctors.forEach((doc) => {
         if (
-          doc.nameAr.toLowerCase().includes(q) ||
-          doc.nameEn.toLowerCase().includes(q) ||
-          doc.roleTitle.toLowerCase().includes(q)
+          matchesNormalizedQuery(doc.nameAr, query) ||
+          matchesNormalizedQuery(doc.nameEn, query) ||
+          matchesNormalizedQuery(doc.roleTitle, query)
         ) {
           items.push({
             id: `doc-${doc.id}`,
             typeLabel: lang === 'ar' ? 'طبيب' : 'Physician',
-            title: doc.nameAr,
+            title: lang === 'ar' ? doc.nameAr : doc.nameEn,
             subtitle: doc.roleTitle,
             to: `/doctors/${doc.slug}`,
           });
@@ -73,7 +86,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       });
 
       services.forEach((srv) => {
-        if (srv.title.toLowerCase().includes(q) || srv.shortDesc.toLowerCase().includes(q)) {
+        if (
+          matchesNormalizedQuery(srv.title, query) ||
+          matchesNormalizedQuery(srv.shortDesc, query)
+        ) {
           items.push({
             id: `srv-${srv.id}`,
             typeLabel: lang === 'ar' ? 'خدمة طبية' : 'Medical Service',
@@ -85,7 +101,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       });
 
       library.forEach((lib) => {
-        if (lib.title.toLowerCase().includes(q) || lib.summary.toLowerCase().includes(q)) {
+        if (
+          matchesNormalizedQuery(lib.title, query) ||
+          matchesNormalizedQuery(lib.summary, query) ||
+          lib.tags?.some((tag) => matchesNormalizedQuery(tag, query))
+        ) {
           items.push({
             id: `lib-${lib.id}`,
             typeLabel: lib.typeLabel,
@@ -98,30 +118,47 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
       getLocalizedSpecializations(lang).forEach((spec) => {
         if (
-          spec.title.toLowerCase().includes(q) ||
-          spec.shortDescription.toLowerCase().includes(q) ||
-          spec.treatmentTypes.some((tItem) => tItem.toLowerCase().includes(q))
+          matchesNormalizedQuery(spec.title, query) ||
+          matchesNormalizedQuery(spec.shortDescription, query) ||
+          spec.treatmentTypes.some((tItem) => matchesNormalizedQuery(tItem, query))
         ) {
           items.push({
             id: `spec-${spec.id}`,
             typeLabel: lang === 'ar' ? 'تخصص دقيق' : 'Subspecialty',
             title: spec.title,
             subtitle: spec.shortDescription,
-            to: `/specializations?highlight=${spec.id}&q=${encodeURIComponent(spec.title)}`,
+            to: `/specializations/${spec.slug}`,
+          });
+        }
+      });
+
+      clinicLocationsData.forEach((loc) => {
+        if (
+          matchesNormalizedQuery(loc.nameAr, query) ||
+          matchesNormalizedQuery(loc.nameEn, query) ||
+          matchesNormalizedQuery(loc.addressAr, query) ||
+          matchesNormalizedQuery(loc.addressEn, query)
+        ) {
+          items.push({
+            id: `loc-${loc.id}`,
+            typeLabel: lang === 'ar' ? 'فرع' : 'Branch',
+            title: lang === 'ar' ? loc.nameAr : loc.nameEn,
+            subtitle: lang === 'ar' ? loc.addressAr : loc.addressEn,
+            to: `/locations/${loc.slug}`,
           });
         }
       });
     } else {
       storeMainSections.forEach((sec) => {
         if (
-          sec.nameAr.toLowerCase().includes(q) ||
-          (sec.nameEn || '').toLowerCase().includes(q) ||
-          (sec.description || '').toLowerCase().includes(q)
+          matchesNormalizedQuery(sec.nameAr, query) ||
+          matchesNormalizedQuery(sec.nameEn, query) ||
+          matchesNormalizedQuery(sec.description, query)
         ) {
           items.push({
             id: `sec-${sec.id}`,
             typeLabel: lang === 'ar' ? 'مجموعة رئيسية' : 'Store Group',
-            title: sec.nameAr,
+            title: lang === 'ar' ? sec.nameAr : sec.nameEn || sec.nameAr,
             subtitle: sec.description,
             to: `/store/category/${sec.slug}`,
           });
@@ -130,14 +167,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
       productCategories.forEach((cat) => {
         if (
-          cat.nameAr.toLowerCase().includes(q) ||
-          (cat.nameEn || '').toLowerCase().includes(q) ||
-          (cat.description || '').toLowerCase().includes(q)
+          matchesNormalizedQuery(cat.nameAr, query) ||
+          matchesNormalizedQuery(cat.nameEn, query) ||
+          matchesNormalizedQuery(cat.description, query)
         ) {
           items.push({
             id: `cat-${cat.id}`,
             typeLabel: lang === 'ar' ? 'تصنيف فرعي' : 'Subcategory',
-            title: cat.nameAr,
+            title: lang === 'ar' ? cat.nameAr : cat.nameEn || cat.nameAr,
             subtitle: cat.description,
             to: `/store/category/${cat.slug}`,
           });
@@ -147,9 +184,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     products.forEach((prd) => {
       if (
-        prd.name.toLowerCase().includes(q) ||
-        prd.shortDesc.toLowerCase().includes(q) ||
-        (prd.barcode && prd.barcode.toLowerCase().includes(q))
+        matchesNormalizedQuery(prd.name, query) ||
+        matchesNormalizedQuery(prd.shortDesc, query) ||
+        matchesNormalizedQuery(prd.barcode, query)
       ) {
         items.push({
           id: `prd-${prd.id}`,
@@ -268,9 +305,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     <div className="min-w-0">
                       <span className="text-xs text-[#3176A6] dark:text-[#5FA8D3] font-medium block">{item.typeLabel}</span>
                       <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC] truncate group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9]">
-                        {item.title}
+                        <HighlightText text={item.title} query={query} />
                       </p>
-                      <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] truncate mt-0.5">{item.subtitle}</p>
+                      <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] truncate mt-0.5">
+                        <HighlightText text={item.subtitle} query={query} />
+                      </p>
                     </div>
                     <ArrowIcon className="w-4 h-4 text-slate-400 shrink-0 group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9]" />
                   </Link>

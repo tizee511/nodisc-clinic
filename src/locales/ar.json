@@ -19,6 +19,7 @@
     "mediaCenter": "المركز الإعلامي",
     "locations": "الفروع والمواقع",
     "branchesAndContact": "الفروع والتواصل",
+    "patientJourney": "رحلة المريض ودليل الزيارة",
     "store": "المتجر",
     "contact": "تواصل معنا",
     "bookAppointment": "طلب موعد",
@@ -394,5 +395,36 @@
     "departmentsTitle": "الأقسام التخصصية",
     "supportTitle": "الدعم والمساندة",
     "legalNote": "جميع الحقوق محفوظة © 2026 نوديسك كلينك (NODISC Clinic)"
+  },
+  "patientJourney": {
+    "title": "رحلة المريض ودليل الزيارة",
+    "subtitle": "خطوات مترابطة من حجز الموعد حتى التعافي الكامل",
+    "checklistHeading": "قائمة التجهيز السريع قبل الزيارة",
+    "printGuide": "طباعة دليل الزيارة"
+  },
+  "about": {
+    "coreValuesHeading": "القيم الأساسية للمركز",
+    "goalsHeading": "الأهداف الاستراتيجية",
+    "qualityHeading": "معايير الجودة وسلامة المرضى"
+  },
+  "specializations": {
+    "fullDetailsCta": "التفاصيل الكاملة",
+    "interventionsHeading": "نطاق التدخلات والعلاجات",
+    "conservativePriority": "الأولوية للعلاج الآمن غير الجراحي"
+  },
+  "branches": {
+    "detailsCta": "صفحة الفرع التفصيلية",
+    "servicesAvailable": "الخدمات المتوفرة في هذا الفرع"
+  },
+  "video": {
+    "pendingNotice": "لم يُرفع رابط الفيديو الرسمي بعد — محتوى التوعية متاح في الملخص أدناه",
+    "writtenBriefing": "ملخص توعوي"
+  },
+  "disclaimer": {
+    "medicalNote": "المحتوى التوعوي لا يغني عن الفحص السريري أو التقييم الطبي المباشر.",
+    "fullLink": "الإخلاء الطبي الكامل"
+  },
+  "seo": {
+    "defaultLocale": "ar_YE"
   }
 }

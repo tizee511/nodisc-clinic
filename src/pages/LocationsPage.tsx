@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowLeft,
+  ArrowRight,
   Building2,
   Calendar,
   CheckCircle2,
@@ -18,7 +21,8 @@ import { getFilterTabClass, ScrollableFilterBar } from '../components/Scrollable
 import { EmergencyRedFlagsSection } from '../components/EmergencyRedFlagsSection';
 
 export const LocationsPage: React.FC = () => {
-  const { lang, t } = useLanguage();
+  const { lang, isRTL, t } = useLanguage();
+  const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
   const [cityFilter, setCityFilter] = useState<string>('all');
   const [selectedBranchId, setSelectedBranchId] = useState<string>(clinicLocationsData[0].id);
 
@@ -196,6 +200,14 @@ export const LocationsPage: React.FC = () => {
                     <span>{lang === 'ar' ? 'واتساب' : 'WhatsApp'}</span>
                   </a>
                 </div>
+
+                <Link
+                  to={`/locations/${loc.slug}`}
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] text-xs font-bold text-[#1B4965] dark:text-[#97CDE9] transition-colors"
+                >
+                  <span>{lang === 'ar' ? 'صفحة الفرع التفصيلية' : 'Branch Full Details'}</span>
+                  <ArrowIcon className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </article>
           );

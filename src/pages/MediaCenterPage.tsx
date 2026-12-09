@@ -6,12 +6,15 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  Image as ImageIcon,
+  Maximize2,
   MessageSquare,
   Newspaper,
   Play,
   Send,
   Star,
   Video,
+  X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useClinic } from '../context/ClinicContext';
@@ -19,7 +22,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { BookActionButton } from '../components/BookActionLink';
 
-type MediaTab = 'stories' | 'news' | 'videos' | 'reviews';
+type MediaTab = 'stories' | 'news' | 'videos' | 'gallery' | 'reviews';
 
 export const MediaCenterPage: React.FC = () => {
   const { lang, isRTL, t, stories, news, library, departments, localizedConfig } = useLanguage();
@@ -29,8 +32,9 @@ export const MediaCenterPage: React.FC = () => {
 
   const initialTab = (searchParams.get('tab') as MediaTab) || 'stories';
   const [activeTab, setActiveTab] = useState<MediaTab>(
-    ['stories', 'news', 'videos', 'reviews'].includes(initialTab) ? initialTab : 'stories'
+    ['stories', 'news', 'videos', 'gallery', 'reviews'].includes(initialTab) ? initialTab : 'stories'
   );
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   // Patient Review Form State
   const [selectedStoryId, setSelectedStoryId] = useState(stories[0]?.id || 'story-lumbar-recovery');
@@ -40,12 +44,41 @@ export const MediaCenterPage: React.FC = () => {
   const [reviewError, setReviewError] = useState('');
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
+  const galleryItems = localizedConfig.brand.clinicGallery;
+
   useEffect(() => {
     const tabParam = searchParams.get('tab') as MediaTab | null;
-    if (tabParam && ['stories', 'news', 'videos', 'reviews'].includes(tabParam)) {
+    if (tabParam && ['stories', 'news', 'videos', 'gallery', 'reviews'].includes(tabParam)) {
       setActiveTab(tabParam);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    if (lightboxIdx === null || galleryItems.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIdx(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIdx((prev) =>
+          prev === null
+            ? 0
+            : isRTL
+            ? (prev - 1 + galleryItems.length) % galleryItems.length
+            : (prev + 1) % galleryItems.length
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIdx((prev) =>
+          prev === null
+            ? 0
+            : isRTL
+            ? (prev + 1) % galleryItems.length
+            : (prev - 1 + galleryItems.length) % galleryItems.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, galleryItems.length, isRTL]);
 
   const handleTabChange = (tab: MediaTab) => {
     setActiveTab(tab);
@@ -118,6 +151,12 @@ export const MediaCenterPage: React.FC = () => {
       label: lang === 'ar' ? 'الفيديوهات التوعوية' : 'Educational Videos',
       icon: Video,
       count: videos.length,
+    },
+    {
+      key: 'gallery',
+      label: lang === 'ar' ? 'معرض صور المركز' : 'Clinic Facilities Gallery',
+      icon: ImageIcon,
+      count: galleryItems.length,
     },
     {
       key: 'reviews',
@@ -375,6 +414,11 @@ export const MediaCenterPage: React.FC = () => {
                             <span>{vid.videoDuration}</span>
                           </span>
                         )}
+                        {!vid.videoUrl && (
+                          <span className="absolute top-3 end-3 px-2.5 py-1 rounded-md bg-[#0B1F2B]/85 text-[#E0C279] text-[11px] font-bold">
+                            {lang === 'ar' ? 'ملخص توعوي' : 'Written Briefing'}
+                          </span>
+                        )}
                       </div>
                       <div className="p-5 space-y-2">
                         <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
@@ -395,6 +439,51 @@ export const MediaCenterPage: React.FC = () => {
                   </Link>
                 );
               })}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 3B: Clinic Facilities Photo Gallery */}
+        {activeTab === 'gallery' && (
+          <section className="space-y-6">
+            <div>
+              <h2 className="font-display font-bold text-2xl text-slate-900 dark:text-white">
+                {lang === 'ar' ? 'معرض صور مرافق نوديسك كلينك' : 'NODISC Clinic Facilities Photo Gallery'}
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                {lang === 'ar'
+                  ? 'اضغط على أي صورة للمعاينة المكبرة والتنقل عبر لوحة المفاتيح أو الأسهم.'
+                  : 'Select any photo for a full preview lightbox with keyboard and arrow navigation.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {galleryItems.map((img, idx) => (
+                <figure
+                  key={idx}
+                  className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-[#5FA8D3] overflow-hidden flex flex-col transition-all"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    aria-label={img.caption}
+                    className="relative w-full text-start"
+                  >
+                    <SafeImage
+                      src={img.url}
+                      alt={img.caption}
+                      aspectClass="aspect-[4/3]"
+                      className="transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute bottom-2.5 end-2.5 w-8 h-8 rounded-lg bg-[#0B1F2B]/80 text-white inline-flex items-center justify-center">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </span>
+                  </button>
+                  <figcaption className="p-3.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {img.caption}
+                  </figcaption>
+                </figure>
+              ))}
             </div>
           </section>
         )}
@@ -607,6 +696,65 @@ export const MediaCenterPage: React.FC = () => {
           </BookActionButton>
         </section>
       </div>
+
+      {/* Gallery Lightbox Modal */}
+      {lightboxIdx !== null && galleryItems[lightboxIdx] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={galleryItems[lightboxIdx].caption}
+          onClick={() => setLightboxIdx(null)}
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl rounded-2xl bg-white dark:bg-slate-900 overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700"
+          >
+            <div className="relative bg-slate-900">
+              <SafeImage
+                src={galleryItems[lightboxIdx].url}
+                alt={galleryItems[lightboxIdx].caption}
+                aspectClass="aspect-[16/10]"
+              />
+              <button
+                type="button"
+                onClick={() => setLightboxIdx(null)}
+                aria-label={lang === 'ar' ? 'إغلاق المعاينة' : 'Close preview'}
+                className="absolute top-3 end-3 w-10 h-10 rounded-xl bg-slate-950/75 hover:bg-slate-950 text-white inline-flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                {galleryItems[lightboxIdx].caption}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIdx((prev) =>
+                      prev === null ? 0 : (prev - 1 + galleryItems.length) % galleryItems.length
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#1B4965] dark:text-[#97CDE9]"
+                >
+                  {lang === 'ar' ? 'السابق' : 'Previous'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIdx((prev) => (prev === null ? 0 : (prev + 1) % galleryItems.length))
+                  }
+                  className="px-3 py-1.5 rounded-lg bg-[#1B4965] text-white text-xs font-bold"
+                >
+                  {lang === 'ar' ? 'التالي' : 'Next'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

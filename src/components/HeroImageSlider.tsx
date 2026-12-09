@@ -1,4 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { HeroSlideConfig } from '../types/clinic';
+import { heroSlidesSeed } from '../data/clinicExtendedData';
 import { SafeImage } from './SafeImage';
 import { useCarouselSwipe, useReducedMotionPref } from '../hooks/useCarouselSwipe';
 
@@ -10,38 +13,17 @@ interface HeroSlide {
 
 interface HeroImageSliderProps {
   primarySrc?: string | null;
+  slidesConfig?: HeroSlideConfig[];
   brandName: string;
   lang: 'ar' | 'en';
   isRTL: boolean;
 }
 
-const SLIDE_INTERVAL_MS = 4000;
-
-const EXTRA_CLINIC_SLIDES: HeroSlide[] = [
-  {
-    src: '/src/assets/images/dept_neurosurgery_suite_1795286629702.jpg',
-    captionAr: 'عيادة جراحة المخ والأعصاب والعمود الفقري',
-    captionEn: 'Neurosurgery & Spine MRI Consultation',
-  },
-  {
-    src: '/src/assets/images/dept_pain_clinic_1795286628900.jpg',
-    captionAr: 'وحدة علاج الألم التداخلي والتصوير الموجّه',
-    captionEn: 'Interventional Pain & Ultrasound Suite',
-  },
-  {
-    src: '/src/assets/images/dept_rehab_gym_1795286629619.jpg',
-    captionAr: 'مركز التأهيل الحركي والعلاج الطبيعي',
-    captionEn: 'Physiotherapy & Spine Rehabilitation',
-  },
-  {
-    src: '/src/assets/images/dept_pharmacy_counter_1795286630165.jpg',
-    captionAr: 'صيدلية نوديسك للمكملات والمستلزمات الطبية',
-    captionEn: 'NODISC Clinical Pharmacy & Support',
-  },
-];
+const SLIDE_INTERVAL_MS = 4800;
 
 export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
   primarySrc,
+  slidesConfig,
   brandName,
   lang,
   isRTL,
@@ -49,20 +31,57 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
   const reducedMotion = useReducedMotionPref();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
+  const [isUserPaused, setIsUserPaused] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const slides = useMemo<HeroSlide[]>(() => {
-    const mainSrc = primarySrc || '/src/assets/images/hero_nodisc_clinic_1795286630066.jpg';
-    const firstSlide: HeroSlide = {
-      src: mainSrc,
-      captionAr: 'الاستقبال الرئيسي · نوديسك كلينك',
-      captionEn: 'Main Reception · NODISC Clinic',
-    };
-    const extras = EXTRA_CLINIC_SLIDES.filter((s) => s.src !== mainSrc).slice(0, 3);
-    return [firstSlide, ...extras];
-  }, [primarySrc]);
+    const sourceSlides =
+      slidesConfig && slidesConfig.length > 0 ? slidesConfig : heroSlidesSeed;
+    const mapped = sourceSlides.map((s) => ({
+      src: s.image,
+      captionAr: s.captionAr,
+      captionEn: s.captionEn,
+    }));
+
+    if (primarySrc && !mapped.some((s) => s.src === primarySrc)) {
+      return [
+        {
+          src: primarySrc,
+          captionAr: 'الاستقبال الرئيسي · نوديسك كلينك',
+          captionEn: 'Main Reception · NODISC Clinic',
+        },
+        ...mapped,
+      ];
+    }
+
+    return mapped;
+  }, [primarySrc, slidesConfig]);
 
   const totalCount = slides.length;
   const maxIndex = Math.max(0, totalCount - 1);
+
+  useEffect(() => {
+    if (activeIndex > maxIndex) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, maxIndex]);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const handleNext = useCallback(() => {
     setActiveIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
@@ -79,7 +98,8 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
     onPrev: handlePrev,
   });
 
-  const autoPaused = isHoveredOrFocused || isDragging || reducedMotion;
+  const autoPaused =
+    isUserPaused || isHoveredOrFocused || isDragging || reducedMotion || !isInView;
 
   useEffect(() => {
     if (autoPaused || maxIndex === 0) return;
@@ -89,18 +109,32 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
     return () => window.clearInterval(timer);
   }, [autoPaused, maxIndex]);
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (isRTL) handlePrev();
+      else handleNext();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (isRTL) handleNext();
+      else handlePrev();
+    }
+  };
+
   const trackWidthPct = totalCount * 100;
   const translateXPct = (activeIndex * 100) / totalCount;
   const currentSlide = slides[activeIndex] || slides[0];
 
   return (
     <div
+      ref={containerRef}
       aria-label={lang === 'ar' ? 'معرض صور عيادات نوديسك كلينك' : 'NODISC Clinic Gallery'}
       aria-roledescription="carousel"
       onMouseEnter={() => setIsHoveredOrFocused(true)}
       onMouseLeave={() => setIsHoveredOrFocused(false)}
       onFocusCapture={() => setIsHoveredOrFocused(true)}
       onBlurCapture={() => setIsHoveredOrFocused(false)}
+      onKeyDown={handleKeyDown}
       className="relative rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] p-1.5 shadow-lg"
     >
       <span
@@ -140,8 +174,8 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
                   idx === 0
                     ? brandName
                     : lang === 'ar'
-                      ? slide.captionAr
-                      : slide.captionEn
+                    ? slide.captionAr
+                    : slide.captionEn
                 }
                 aspectClass="aspect-[16/10] sm:aspect-[16/10] lg:aspect-[4/3]"
                 className="w-full"
@@ -149,6 +183,45 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
             </div>
           ))}
         </div>
+
+        {/* Top Slide Controls (Prev / Pause-Play / Next) */}
+        {totalCount > 1 && (
+          <div className="absolute top-3 end-3 z-10 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label={lang === 'ar' ? 'الشريحة السابقة' : 'Previous slide'}
+              className="w-8 h-8 rounded-lg bg-[#0B1F2B]/75 hover:bg-[#0B1F2B] text-white inline-flex items-center justify-center backdrop-blur-xs transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsUserPaused((p) => !p)}
+              aria-pressed={isUserPaused}
+              aria-label={
+                isUserPaused
+                  ? lang === 'ar'
+                    ? 'تشغيل العرض التلقائي'
+                    : 'Resume autoplay'
+                  : lang === 'ar'
+                  ? 'إيقاف العرض التلقائي مؤقتًا'
+                  : 'Pause autoplay'
+              }
+              className="w-8 h-8 rounded-lg bg-[#0B1F2B]/75 hover:bg-[#0B1F2B] text-[#E0C279] inline-flex items-center justify-center backdrop-blur-xs transition-colors"
+            >
+              {isUserPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label={lang === 'ar' ? 'الشريحة التالية' : 'Next slide'}
+              className="w-8 h-8 rounded-lg bg-[#0B1F2B]/75 hover:bg-[#0B1F2B] text-white inline-flex items-center justify-center backdrop-blur-xs transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         <div
           dir={isRTL ? 'rtl' : 'ltr'}
@@ -158,14 +231,17 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
             {lang === 'ar' ? currentSlide.captionAr : currentSlide.captionEn}
           </p>
 
-          <div dir="ltr" aria-hidden="true" className="flex items-center gap-1.5 shrink-0">
+          <div dir="ltr" className="pointer-events-auto flex items-center gap-1.5 shrink-0">
             {slides.map((slide, idx) => {
               const isActive = idx === activeIndex;
               return (
-                <span
+                <button
                   key={slide.src + idx}
-                  className={`relative h-1 rounded-full overflow-hidden transition-all duration-300 ${
-                    isActive ? 'w-6 bg-white/35' : 'w-2 bg-white/45'
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`${lang === 'ar' ? 'انتقال للشريحة' : 'Go to slide'} ${idx + 1}`}
+                  className={`relative h-1.5 rounded-full overflow-hidden transition-all duration-300 ${
+                    isActive ? 'w-6 bg-white/35' : 'w-2 bg-white/45 hover:bg-white/75'
                   }`}
                 >
                   {isActive && (
@@ -181,7 +257,7 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
                       }
                     />
                   )}
-                </span>
+                </button>
               );
             })}
           </div>

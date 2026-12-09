@@ -19,6 +19,7 @@
     "mediaCenter": "Media Center",
     "locations": "Locations & Branches",
     "branchesAndContact": "Locations & Contact",
+    "patientJourney": "Patient Journey & Visit Guide",
     "store": "Pharmacy Store",
     "contact": "Contact Us",
     "bookAppointment": "Book Appointment",
@@ -394,5 +395,36 @@
     "departmentsTitle": "Departments",
     "supportTitle": "Support & Feedback",
     "legalNote": "All Rights Reserved © 2026 NODISC Clinic"
+  },
+  "patientJourney": {
+    "title": "Patient Journey & Visit Guide",
+    "subtitle": "Connected steps from appointment request to complete recovery",
+    "checklistHeading": "Pre-Visit Preparation Checklist",
+    "printGuide": "Print Visit Guide"
+  },
+  "about": {
+    "coreValuesHeading": "Our Clinical Core Values",
+    "goalsHeading": "Clinic Strategic Goals",
+    "qualityHeading": "Quality & Patient Safety Standards"
+  },
+  "specializations": {
+    "fullDetailsCta": "Full Details",
+    "interventionsHeading": "Care Pathways & Interventions",
+    "conservativePriority": "Conservative Care Priority"
+  },
+  "branches": {
+    "detailsCta": "Branch Full Details",
+    "servicesAvailable": "Available Services at This Branch"
+  },
+  "video": {
+    "pendingNotice": "Official Video Link Pending Upload — Educational Summary Below",
+    "writtenBriefing": "Written Briefing"
+  },
+  "disclaimer": {
+    "medicalNote": "Educational health information does not replace direct clinical evaluation.",
+    "fullLink": "Full Medical Disclaimer"
+  },
+  "seo": {
+    "defaultLocale": "en_US"
   }
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
@@ -10,12 +10,14 @@ import {
   Clock,
   Compass,
   Eye,
+  HeartHandshake,
   MapPin,
   Maximize2,
   MessageSquare,
   Newspaper,
   Phone,
   ShieldCheck,
+  Target,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -23,6 +25,11 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { DoctorPortraitFrame } from '../components/ClinicLogoMark';
 import { BookActionButton } from '../components/BookActionLink';
+import {
+  clinicCoreValues,
+  clinicStrategicGoals,
+  qualityAndSafetyStandards,
+} from '../data/clinicExtendedData';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -114,6 +121,25 @@ export const AboutPage: React.FC = () => {
   const gallery = localizedConfig.brand.clinicGallery;
   const activeGalleryItem =
     lightboxIndex !== null && gallery[lightboxIndex] ? gallery[lightboxIndex] : null;
+
+  useEffect(() => {
+    if (lightboxIndex === null || gallery.length === 0) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((prev) =>
+          prev === null ? 0 : isRTL ? (prev - 1 + gallery.length) % gallery.length : (prev + 1) % gallery.length
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIndex((prev) =>
+          prev === null ? 0 : isRTL ? (prev + 1) % gallery.length : (prev - 1 + gallery.length) % gallery.length
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [lightboxIndex, gallery.length, isRTL]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -346,6 +372,107 @@ export const AboutPage: React.FC = () => {
             </AnimatePresence>
           </div>
         </motion.section>
+
+        {/* Core Values, Strategic Goals & Quality/Safety Standards */}
+        <section className="space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Core Values */}
+            <div className="lg:col-span-7 bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] p-6 sm:p-7 space-y-5 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-xl bg-[#F0F7FB] dark:bg-[#0B1F2B] border border-[#BCE0EF] dark:border-[#334155] text-[#1B4965] dark:text-[#5FA8D3] inline-flex items-center justify-center shrink-0">
+                  <HeartHandshake className="w-4.5 h-4.5" />
+                </span>
+                <div>
+                  <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-[#F8FAFC]">
+                    {lang === 'ar' ? 'القيم الأساسية للمركز' : 'Our Clinical Core Values'}
+                  </h2>
+                  <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
+                    {lang === 'ar'
+                      ? 'المبادئ التي تحكم تعاملنا اليومي مع كل مراجع وأسرته'
+                      : 'Core principles guiding every patient interaction and treatment choice'}
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {clinicCoreValues.map((val, idx) => (
+                  <div
+                    key={val.id}
+                    className="rounded-xl bg-[#F8FAFC] dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] p-4 space-y-1.5"
+                  >
+                    <span className="font-mono text-[11px] font-bold text-[#D4A843] tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <h3 className="font-display font-bold text-sm text-[#1E293B] dark:text-[#F8FAFC]">
+                      {lang === 'ar' ? val.titleAr : val.titleEn}
+                    </h3>
+                    <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
+                      {lang === 'ar' ? val.descAr : val.descEn}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Strategic Goals */}
+            <div className="lg:col-span-5 bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] p-6 sm:p-7 space-y-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-xl bg-[#1B4965] text-[#D4A843] inline-flex items-center justify-center shrink-0">
+                    <Target className="w-4.5 h-4.5" />
+                  </span>
+                  <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-[#F8FAFC]">
+                    {lang === 'ar' ? 'الأهداف الاستراتيجية' : 'Clinic Strategic Goals'}
+                  </h2>
+                </div>
+                <ul className="space-y-3">
+                  {(lang === 'ar' ? clinicStrategicGoals.ar : clinicStrategicGoals.en).map(
+                    (goal, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F0F7FB]/60 dark:bg-[#0B1F2B] border border-[#BCE0EF]/60 dark:border-[#334155] text-xs sm:text-sm text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#1B4965] dark:text-[#5FA8D3] shrink-0 mt-0.5" />
+                        <span>{goal}</span>
+                      </li>
+                    )
+                  )}
+                </ul>
+              </div>
+              <Link
+                to="/patient-journey"
+                className="btn-interactive inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F0F7FB] dark:bg-[#0B1F2B] border border-[#BCE0EF] dark:border-[#334155] hover:border-[#5FA8D3] text-xs font-bold text-[#1B4965] dark:text-[#97CDE9]"
+              >
+                <span>{lang === 'ar' ? 'استعراض رحلة المريض في المركز' : 'Explore Patient Journey'}</span>
+                <ArrowIcon className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Quality & Patient Safety Standards */}
+          <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white via-white to-[#F0F7FB]/70 dark:from-[#1E293B] dark:via-[#1E293B] dark:to-[#0B1F2B] p-6 sm:p-7 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-[#1B4965] dark:text-[#D4A843]" />
+              <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-[#F8FAFC]">
+                {lang === 'ar' ? 'معايير الجودة وسلامة المرضى' : 'Quality & Patient Safety Standards'}
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {qualityAndSafetyStandards.map((std, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] p-4 space-y-1.5"
+                >
+                  <h3 className="font-display font-bold text-sm text-[#1B4965] dark:text-[#97CDE9]">
+                    {lang === 'ar' ? std.titleAr : std.titleEn}
+                  </h3>
+                  <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
+                    {lang === 'ar' ? std.descAr : std.descEn}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* Departments Overview */}
         <section className="space-y-6">

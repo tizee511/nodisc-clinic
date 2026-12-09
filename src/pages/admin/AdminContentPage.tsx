@@ -144,7 +144,7 @@ export const AdminContentPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(t.id)}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === t.id ? 'bg-[#0F4C5C] text-white' : 'text-slate-700 hover:bg-slate-100'
+                activeTab === t.id ? 'bg-[#1B4965] text-white' : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               {lang === 'ar' ? t.ar : t.en}
@@ -169,7 +169,7 @@ export const AdminContentPage: React.FC = () => {
                 status: canPublish ? 'published' : 'draft',
               })
             }
-            className="px-3.5 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إضافة مادة / سؤال' : 'Add Library Item'}</span>
@@ -192,7 +192,7 @@ export const AdminContentPage: React.FC = () => {
                 status: canPublish ? 'published' : 'draft',
               })
             }
-            className="px-3.5 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إضافة خبر جديد' : 'Add News'}</span>
@@ -219,7 +219,7 @@ export const AdminContentPage: React.FC = () => {
                 comments: [],
               })
             }
-            className="px-3.5 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إضافة قصة نجاح' : 'Add Story'}</span>
@@ -247,7 +247,7 @@ export const AdminContentPage: React.FC = () => {
                 onClick={() => setTypeFilter(f.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
                   typeFilter === f.id
-                    ? 'bg-[#0F4C5C] text-white border-[#0F4C5C]'
+                    ? 'bg-[#1B4965] text-white border-[#1B4965]'
                     : 'bg-white text-slate-700 border-slate-200'
                 }`}
               >
@@ -277,7 +277,7 @@ export const AdminContentPage: React.FC = () => {
                         <td className="px-4 py-3 font-semibold text-slate-900 max-w-xs truncate">
                           {item.title}
                         </td>
-                        <td className="px-4 py-3 text-[#0284C7] font-medium">{item.typeLabel}</td>
+                        <td className="px-4 py-3 text-[#3176A6] font-medium">{item.typeLabel}</td>
                         <td className="px-4 py-3 text-slate-600">{dept?.nameAr}</td>
                         <td className="px-4 py-3">
                           <span
@@ -357,7 +357,7 @@ export const AdminContentPage: React.FC = () => {
               <div key={n.id} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#0284C7] font-medium">{n.categoryLabel}</span>
+                    <span className="text-[#3176A6] font-medium">{n.categoryLabel}</span>
                     <span className="tabular-nums text-slate-500">{n.date}</span>
                   </div>
                   <h3 className="font-display font-bold text-base text-slate-900">{n.title}</h3>
@@ -412,7 +412,7 @@ export const AdminContentPage: React.FC = () => {
               <div key={st.id} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#0284C7] font-medium">{st.patientLabel}</span>
+                    <span className="text-[#3176A6] font-medium">{st.patientLabel}</span>
                     <span className="tabular-nums text-slate-500">{st.date}</span>
                   </div>
                   <h3 className="font-display font-bold text-base text-slate-900">{st.title}</h3>
@@ -473,7 +473,7 @@ export const AdminContentPage: React.FC = () => {
               </p>
             </div>
             {canEdit && (
-              <label className="px-4 py-2.5 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-2">
+              <label className="px-4 py-2.5 rounded-lg bg-[#1B4965] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-2">
                 <FileUp className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'رفع صورة / ملف جديد' : 'Upload Asset'}</span>
                 <input
@@ -590,6 +590,47 @@ export const AdminContentPage: React.FC = () => {
                   <option value="archived">مؤرشف</option>
                 </select>
               </div>
+              {editingLib.type === 'video' && (
+                <div className="p-3 rounded-lg bg-[#F0F7FB] border border-[#BCE0EF] space-y-2.5">
+                  <div>
+                    <label className="block font-semibold text-[#1B4965] mb-1">
+                      {lang === 'ar'
+                        ? 'رابط الفيديو الرسمي (YouTube أو MP4 مباشر)'
+                        : 'Official Video URL (YouTube or MP4)'}
+                    </label>
+                    <input
+                      type="url"
+                      dir="ltr"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value={editingLib.videoUrl || ''}
+                      onChange={(e) =>
+                        setEditingLib({ ...editingLib, videoUrl: e.target.value.trim() || undefined })
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-mono"
+                    />
+                    <p className="text-[11px] text-slate-600 mt-1">
+                      {lang === 'ar'
+                        ? 'عند ترك الرابط فارغًا، تعرض الصفحة تنبيهًا صريحًا بأن رابط الفيديو بانتظار الرفع دون تشغيل وهمي.'
+                        : 'If left blank, the public page displays an honest pending-upload notice without any simulated player.'}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-[#1B4965] mb-1">
+                      {lang === 'ar' ? 'مدة الفيديو (اختياري)' : 'Duration (Optional)'}
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      placeholder="04:30"
+                      value={editingLib.videoDuration || ''}
+                      onChange={(e) =>
+                        setEditingLib({ ...editingLib, videoDuration: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-mono"
+                    />
+                  </div>
+                </div>
+              )}
               <AdminImageField
                 label="الصورة المرفقة للمادة"
                 value={editingLib.image}
@@ -600,7 +641,7 @@ export const AdminContentPage: React.FC = () => {
               <button type="button" onClick={() => setEditingLib(null)} className="px-4 py-2 rounded-lg border border-slate-300 text-xs">
                 إلغاء
               </button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold">
+              <button type="submit" className="px-4 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold">
                 حفظ المادة
               </button>
             </div>
@@ -644,7 +685,7 @@ export const AdminContentPage: React.FC = () => {
               <button type="button" onClick={() => setEditingNews(null)} className="px-4 py-2 rounded-lg border border-slate-300 text-xs">
                 إلغاء
               </button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold">
+              <button type="submit" className="px-4 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold">
                 حفظ الخبر
               </button>
             </div>
@@ -688,7 +729,7 @@ export const AdminContentPage: React.FC = () => {
               <button type="button" onClick={() => setEditingStory(null)} className="px-4 py-2 rounded-lg border border-slate-300 text-xs">
                 إلغاء
               </button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold">
+              <button type="submit" className="px-4 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold">
                 حفظ القصة
               </button>
             </div>
@@ -706,7 +747,7 @@ export const AdminContentPage: React.FC = () => {
             )}
             <p className="text-sm text-slate-700 leading-relaxed">{previewItem.summary}</p>
             <div className="flex justify-end">
-              <button type="button" onClick={() => setPreviewItem(null)} className="px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold">
+              <button type="button" onClick={() => setPreviewItem(null)} className="px-4 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold">
                 إغلاق المعاينة
               </button>
             </div>

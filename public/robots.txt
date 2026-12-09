@@ -5,4 +5,4 @@ Disallow: /admin/
 Disallow: /store/account
 Disallow: /store/checkout
 
-Sitemap: /sitemap.xml
+Sitemap: https://nodisc-clinic.vercel.app/sitemap.xml

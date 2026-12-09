@@ -11,6 +11,16 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nodisc-clinic.vercel.app/patient-journey</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodisc-clinic.vercel.app/visit-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://nodisc-clinic.vercel.app/departments</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -40,8 +50,26 @@
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/brain-tumors</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/spine-spinal-cord</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/disc-herniation</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/spine-tumors</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/malformations</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/trauma-injuries</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/cerebral-hemorrhage</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/epilepsy-cp</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/chronic-pain</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/peripheral-nerves</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/infections</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/pediatric-neurosurgery</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/specializations/neuromuscular</loc><priority>0.8</priority></url>
   <url>
     <loc>https://nodisc-clinic.vercel.app/doctors</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nodisc-clinic.vercel.app/doctors/dr-mohammed-aljurbani</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -80,6 +108,9 @@
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+  <url><loc>https://nodisc-clinic.vercel.app/locations/sanaa-ibn-sina</loc><priority>0.85</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/locations/sanaa-zubairi</loc><priority>0.8</priority></url>
+  <url><loc>https://nodisc-clinic.vercel.app/locations/hudaydah</loc><priority>0.8</priority></url>
   <url>
     <loc>https://nodisc-clinic.vercel.app/contact</loc>
     <changefreq>monthly</changefreq>

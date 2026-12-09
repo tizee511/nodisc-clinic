@@ -8,7 +8,7 @@ import { HeroImageSlider } from '../HeroImageSlider';
 import { EASE_OUT_EXPO, GeometricTitleRule } from './HomeSectionHelpers';
 
 export const HomeHeroSection: React.FC = () => {
-  const { lang, isRTL, t, localizedConfig, homeHero } = useLanguage();
+  const { lang, isRTL, t, localizedConfig, homeHero, heroSlides } = useLanguage();
 
   const heroKicker = lang === 'ar' ? homeHero.kickerAr : t('home.heroKicker');
   const heroTitle = lang === 'ar' ? homeHero.titleAr : t('home.heroTitle');
@@ -114,6 +114,7 @@ export const HomeHeroSection: React.FC = () => {
           >
             <HeroImageSlider
               primarySrc={homeHero.heroImage || localizedConfig.brand.heroImage}
+              slidesConfig={heroSlides}
               brandName={localizedConfig.brand.nameAr}
               lang={lang}
               isRTL={isRTL}

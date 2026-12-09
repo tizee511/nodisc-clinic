@@ -9,7 +9,10 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  Clock,
+  MapPin,
   MessageSquare,
+  Printer,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
@@ -18,6 +21,8 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DoctorPortraitFrame } from '../components/ClinicLogoMark';
 import { BookActionButton } from '../components/BookActionLink';
 import { ClinicalTrustStrip } from '../components/ClinicalTrustStrip';
+import { clinicLocationsData } from '../data/locations';
+import { doctorCareerTimeline, doctorMembershipsNote } from '../data/clinicExtendedData';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -226,6 +231,15 @@ export const DoctorProfilePage: React.FC = () => {
                     <span>{t('nav.specializations')}</span>
                     <ArrowIcon className="w-4 h-4" />
                   </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="no-print btn-interactive justify-center min-h-[46px] inline-flex items-center gap-1.5 px-4 py-3 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0B1F2B] hover:border-[#5FA8D3] text-[#64748B] dark:text-[#CBD5E1] hover:text-[#1B4965] dark:hover:text-[#97CDE9] text-xs sm:text-sm font-bold whitespace-nowrap"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>{lang === 'ar' ? 'طباعة الملف التعريفي' : 'Print Profile'}</span>
+                  </button>
                 </div>
 
                 {/* Interactive Clinical Trust Strip */}
@@ -438,6 +452,120 @@ export const DoctorProfilePage: React.FC = () => {
             </div>
           </motion.section>
         </div>
+
+        {/* Career Timeline, Scientific Memberships & Working Branches Schedule */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Professional Career Timeline */}
+          <section className="lg:col-span-7 bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] p-6 space-y-5 shadow-xs">
+            <div>
+              <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-[#F8FAFC]">
+                {lang === 'ar' ? 'المسار المهني والإكلينيكي' : 'Clinical & Surgical Trajectory'}
+              </h2>
+              <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-1">
+                {lang === 'ar'
+                  ? 'محطات التخصص والممارسة السريرية المعتمدة في جراحة المخ والأعصاب'
+                  : 'Core phases of neurosurgical practice and multidisciplinary spine leadership'}
+              </p>
+            </div>
+            <ol className="space-y-4 border-s-2 border-[#BCE0EF] dark:border-[#334155] ps-5">
+              {doctorCareerTimeline.map((item, idx) => (
+                <li key={idx} className="relative space-y-1">
+                  <span
+                    aria-hidden="true"
+                    className="w-3 h-3 rounded-full bg-[#1B4965] dark:bg-[#5FA8D3] border-2 border-white dark:border-[#1E293B] absolute -start-[27px] top-1.5"
+                  />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#9B7125] dark:text-[#E0C279] block">
+                    {lang === 'ar' ? item.phaseAr : item.phaseEn}
+                  </span>
+                  <h3 className="font-display font-bold text-sm sm:text-base text-[#1E293B] dark:text-[#F8FAFC]">
+                    {lang === 'ar' ? item.titleAr : item.titleEn}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
+                    {lang === 'ar' ? item.descAr : item.descEn}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {/* Scientific Memberships & Outreach Note */}
+          <section className="lg:col-span-5 bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] p-6 space-y-4 shadow-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[#F0F7FB] dark:bg-[#0B1F2B] border border-[#BCE0EF] dark:border-[#334155] text-[#1B4965] dark:text-[#D4A843] inline-flex items-center justify-center shrink-0">
+                <Award className="w-4.5 h-4.5" />
+              </span>
+              <h2 className="font-display font-bold text-lg text-[#1E293B] dark:text-[#F8FAFC]">
+                {lang === 'ar' ? 'العضويات والمشاركات العلمية' : 'Scientific Memberships & Outreach'}
+              </h2>
+            </div>
+            <ul className="space-y-3">
+              {(lang === 'ar' ? doctorMembershipsNote.ar : doctorMembershipsNote.en).map(
+                (note, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] text-xs sm:text-sm text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-[#1B4965] dark:text-[#5FA8D3] shrink-0 mt-0.5" />
+                    <span>{note}</span>
+                  </li>
+                )
+              )}
+            </ul>
+          </section>
+        </div>
+
+        {/* Doctor Working Branches & Clinic Hours */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#1E293B] dark:text-[#F8FAFC]">
+                {lang === 'ar' ? 'فروع العيادة وجدول الاستقبال' : 'Consultation Branches & Clinic Hours'}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] mt-1">
+                {lang === 'ar'
+                  ? 'اختر الفرع المناسب لمراجعة العنوان التفصيلي أو حجز موعدك مسبقًا'
+                  : 'Select a branch to inspect full directions or confirm an advance booking'}
+              </p>
+            </div>
+            <Link
+              to="/locations"
+              className="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold text-[#1B4965] dark:text-[#97CDE9] hover:underline"
+            >
+              <span>{t('nav.locations')}</span>
+              <ArrowIcon className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {clinicLocationsData.map((loc) => (
+              <Link
+                key={loc.id}
+                to={`/locations/${loc.slug}`}
+                className="group bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] p-5 space-y-3 transition-all"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-display font-bold text-sm text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9]">
+                    {lang === 'ar' ? loc.nameAr : loc.nameEn}
+                  </span>
+                  {loc.isPrimary && (
+                    <span className="px-2 py-0.5 rounded-md bg-[#D4A843]/20 text-[#9B7125] dark:text-[#E0C279] text-[10px] font-bold shrink-0">
+                      {lang === 'ar' ? 'رئيسي' : 'Primary'}
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-1.5 text-xs text-[#64748B] dark:text-[#CBD5E1]">
+                  <p className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-[#5FA8D3] shrink-0 mt-0.5" />
+                    <span>{lang === 'ar' ? loc.addressAr : loc.addressEn}</span>
+                  </p>
+                  <p className="flex items-start gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#D4A843] shrink-0 mt-0.5" />
+                    <span>{lang === 'ar' ? loc.workingHoursAr : loc.workingHoursEn}</span>
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* Linked Services */}
         {linkedServices.length > 0 && (

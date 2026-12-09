@@ -43,6 +43,7 @@ import {
   Department,
   DepartmentId,
   Doctor,
+  HeroSlideConfig,
   HomepageSectionConfig,
   InventoryLogEntry,
   LibraryItem,
@@ -67,6 +68,8 @@ import {
   SupportMessageRecord,
   SurveyRecord,
 } from '../types/clinic';
+import { heroSlidesSeed } from '../data/clinicExtendedData';
+import { clinicContentService } from '../services/clinicContentService';
 
 export interface HomeHeroOverride {
   kickerAr: string;
@@ -93,6 +96,8 @@ interface DataStoreContextValue {
   setSiteConfigState: React.Dispatch<React.SetStateAction<SiteConfig>>;
   homepageSections: HomepageSectionConfig[];
   setHomepageSections: React.Dispatch<React.SetStateAction<HomepageSectionConfig[]>>;
+  heroSlides: HeroSlideConfig[];
+  setHeroSlides: React.Dispatch<React.SetStateAction<HeroSlideConfig[]>>;
   homeHero: HomeHeroOverride;
   setHomeHero: React.Dispatch<React.SetStateAction<HomeHeroOverride>>;
 
@@ -219,8 +224,36 @@ const nowStamp = () => {
 
 export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [siteConfigState, setSiteConfigState] = useState<SiteConfig>(initialSiteConfig);
-  const [homepageSections, setHomepageSections] = useState<HomepageSectionConfig[]>(homepageSectionsSeed);
+  const [homepageSections, setHomepageSectionsState] = useState<HomepageSectionConfig[]>(() => {
+    const draft = clinicContentService.loadDraftSnapshot();
+    if (!draft?.homepageSections || draft.homepageSections.length === 0) {
+      return homepageSectionsSeed;
+    }
+    const existingIds = new Set(draft.homepageSections.map((s) => s.id));
+    const missing = homepageSectionsSeed.filter((s) => !existingIds.has(s.id));
+    return [...draft.homepageSections, ...missing];
+  });
+  const [heroSlides, setHeroSlidesState] = useState<HeroSlideConfig[]>(() => {
+    const draft = clinicContentService.loadDraftSnapshot();
+    return draft?.heroSlides && draft.heroSlides.length > 0 ? draft.heroSlides : heroSlidesSeed;
+  });
   const [homeHero, setHomeHero] = useState<HomeHeroOverride>(initialHomeHero);
+
+  const setHomepageSections: React.Dispatch<React.SetStateAction<HomepageSectionConfig[]>> = (updater) => {
+    setHomepageSectionsState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      clinicContentService.saveDraftSnapshot({ homepageSections: next });
+      return next;
+    });
+  };
+
+  const setHeroSlides: React.Dispatch<React.SetStateAction<HeroSlideConfig[]>> = (updater) => {
+    setHeroSlidesState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      clinicContentService.saveDraftSnapshot({ heroSlides: next });
+      return next;
+    });
+  };
 
   const [departments, setDepartments] = useState<Department[]>(
     departmentsData.map((d, i) => ({ ...d, order: i + 1, status: 'published' }))
@@ -1051,8 +1084,10 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const resetAllDemoData = () => {
+    clinicContentService.clearDraftSnapshot();
     setSiteConfigState(initialSiteConfig);
-    setHomepageSections(homepageSectionsSeed);
+    setHomepageSectionsState(homepageSectionsSeed);
+    setHeroSlidesState(heroSlidesSeed);
     setHomeHero(initialHomeHero);
     setDepartments(departmentsData.map((d, i) => ({ ...d, order: i + 1, status: 'published' })));
     setDoctors(doctorsData.map((d) => ({ ...d, status: 'published' })));
@@ -1106,6 +1141,8 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setSiteConfigState,
         homepageSections,
         setHomepageSections,
+        heroSlides,
+        setHeroSlides,
         homeHero,
         setHomeHero,
         departments,

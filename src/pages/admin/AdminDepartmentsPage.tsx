@@ -156,7 +156,7 @@ export const AdminDepartmentsPage: React.FC = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-[#0F4C5C] text-white'
+                  ? 'bg-[#1B4965] text-white'
                   : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
@@ -188,7 +188,7 @@ export const AdminDepartmentsPage: React.FC = () => {
                 status: 'published',
               })
             }
-            className="px-3.5 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إضافة طبيب' : 'Add Physician'}</span>
@@ -213,7 +213,7 @@ export const AdminDepartmentsPage: React.FC = () => {
                 status: 'published',
               })
             }
-            className="px-3.5 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'إضافة خدمة طبية' : 'Add Service'}</span>
@@ -318,7 +318,7 @@ export const AdminDepartmentsPage: React.FC = () => {
                       <td className="px-4 py-3 font-semibold text-slate-900">
                         {doc.nameAr}
                         {doc.isFeatured && (
-                          <span className="ms-2 px-1.5 py-0.5 rounded bg-sky-50 text-[#0284C7] text-[10px]">
+                          <span className="ms-2 px-1.5 py-0.5 rounded bg-sky-50 text-[#3176A6] text-[10px]">
                             {lang === 'ar' ? 'بارز' : 'Featured'}
                           </span>
                         )}
@@ -514,7 +514,7 @@ export const AdminDepartmentsPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold inline-flex items-center gap-1"
+                className="px-4 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold inline-flex items-center gap-1"
               >
                 <Check className="w-3.5 h-3.5" />
                 {lang === 'ar' ? 'حفظ' : 'Save'}
@@ -611,7 +611,7 @@ export const AdminDepartmentsPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold"
               >
                 {lang === 'ar' ? 'حفظ' : 'Save'}
               </button>
@@ -711,7 +711,7 @@ export const AdminDepartmentsPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-lg bg-[#1B4965] text-white text-xs font-semibold"
               >
                 {lang === 'ar' ? 'حفظ' : 'Save'}
               </button>

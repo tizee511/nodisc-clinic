@@ -7,6 +7,7 @@ import { SafeImage } from '../components/SafeImage';
 import { getFilterTabClass, ScrollableFilterBar } from '../components/ScrollableFilterBar';
 import { EmergencyRedFlagsSection } from '../components/EmergencyRedFlagsSection';
 import { LibraryCategory } from '../types/clinic';
+import { matchesNormalizedQuery } from '../utils/arabicText';
 
 export const LibraryPage: React.FC = () => {
   const { lang, isRTL, t, library, departments } = useLanguage();
@@ -42,18 +43,19 @@ export const LibraryPage: React.FC = () => {
   ];
 
   const items = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     return library.filter((item) => {
       if (activeType !== 'all' && item.type !== activeType) return false;
       if (selectedDept !== 'all' && item.departmentId !== selectedDept) return false;
-      if (!q) return true;
+      if (!searchQuery.trim()) return true;
       return (
-        item.title.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.typeLabel.toLowerCase().includes(q) ||
-        item.tags?.some((tag) => tag.toLowerCase().includes(q)) ||
+        matchesNormalizedQuery(item.title, searchQuery) ||
+        matchesNormalizedQuery(item.summary, searchQuery) ||
+        matchesNormalizedQuery(item.typeLabel, searchQuery) ||
+        item.tags?.some((tag) => matchesNormalizedQuery(tag, searchQuery)) ||
         item.sections?.some(
-          (sec) => sec.heading.toLowerCase().includes(q) || sec.body.toLowerCase().includes(q)
+          (sec) =>
+            matchesNormalizedQuery(sec.heading, searchQuery) ||
+            matchesNormalizedQuery(sec.body, searchQuery)
         )
       );
     });

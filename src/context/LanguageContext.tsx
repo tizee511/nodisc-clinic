@@ -19,6 +19,7 @@ import {
   Campaign,
   Department,
   Doctor,
+  HeroSlideConfig,
   HomepageSectionConfig,
   LibraryItem,
   MedicalService,
@@ -43,6 +44,7 @@ interface LanguageContextValue {
   tArray: (path: string) => string[];
   localizedConfig: SiteConfig;
   homepageSections: HomepageSectionConfig[];
+  heroSlides: HeroSlideConfig[];
   homeHero: HomeHeroOverride;
   departments: Department[];
   doctors: Doctor[];
@@ -268,6 +270,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }));
 
   const homepageSections = [...store.homepageSections].sort((a, b) => a.order - b.order);
+  const heroSlides = [...store.heroSlides]
+    .filter((s) => s.active)
+    .sort((a, b) => a.order - b.order);
 
   return (
     <LanguageContext.Provider
@@ -280,6 +285,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         tArray,
         localizedConfig,
         homepageSections,
+        heroSlides,
         homeHero: store.homeHero,
         departments,
         doctors,

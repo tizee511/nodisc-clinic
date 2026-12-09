@@ -57,15 +57,68 @@
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
   --bg-elevated: #f0f7fb;
+  --bg-nav: rgba(255, 255, 255, 0.96);
   --text-primary: #1e293b;
   --text-secondary: #64748b;
+  --text-muted: #94a3b8;
   --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Interactive States */
+  --state-hover-bg: #f0f7fb;
+  --state-active-bg: #e0f0f7;
+  --state-focus-ring: #5fa8d3;
+  --state-disabled-bg: #f1f5f9;
+  --state-disabled-text: #94a3b8;
 
   /* Semantic Status Tokens */
   --status-success: #059669;
   --status-warning: #d97706;
   --status-error: #dc2626;
   --status-info: #0284c7;
+
+  /* Gradients */
+  --gradient-brand: linear-gradient(135deg, #0b1f2b 0%, #1b4965 60%, #143344 100%);
+  --gradient-soft: linear-gradient(180deg, #f8fafc 0%, #f0f7fb 100%);
+  --gradient-gold: linear-gradient(135deg, #d4a843 0%, #e0c279 100%);
+
+  /* Spacing Scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  /* Border Radius Scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(11, 31, 43, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(27, 73, 101, 0.08);
+  --shadow-lg: 0 14px 32px -8px rgba(11, 31, 43, 0.14);
+
+  /* Typography & Layout Scale */
+  --font-size-h1: clamp(1.75rem, 3.2vw, 2.75rem);
+  --font-size-h2: clamp(1.375rem, 2.4vw, 2.125rem);
+  --font-size-h3: clamp(1.125rem, 1.6vw, 1.375rem);
+  --container-max: 80rem;
+  --container-admin: 90rem;
+
+  /* Durations & Z-Index Layers */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --z-sticky: 40;
+  --z-dropdown: 45;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-toast: 70;
 
   /* Harmonized Legacy Aliases (Preserves Store / Book / Admin styles cleanly) */
   --color-petrol: #1b4965;
@@ -87,9 +140,22 @@ html.dark {
   --bg-deep: #0b1f2b;
   --bg-surface: #1e293b;
   --bg-elevated: #243449;
+  --bg-nav: rgba(11, 31, 43, 0.94);
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
   --border-subtle: #334155;
+  --border-strong: #475569;
+
+  --state-hover-bg: rgba(95, 168, 211, 0.14);
+  --state-active-bg: rgba(95, 168, 211, 0.24);
+  --state-focus-ring: #97cde9;
+  --state-disabled-bg: #1e293b;
+  --state-disabled-text: #64748b;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 4px 14px -2px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 16px 36px -8px rgba(0, 0, 0, 0.5);
 
   --color-petrol: #1b4965;
   --color-petrol-dark: #0b1f2b;
@@ -114,7 +180,13 @@ html.dark {
     max-width: 100%;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
-    transition: background-color 220ms ease, color 220ms ease;
+    transition: background-color var(--duration-base) ease, color var(--duration-base) ease;
+  }
+
+  html[lang="en"],
+  html[dir="ltr"] {
+    --font-display: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
+    --font-sans: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
   }
 
   body {
@@ -122,8 +194,9 @@ html.dark {
     overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    font-family: var(--font-sans);
     line-height: 1.65;
-    transition: background-color 220ms ease, color 220ms ease;
+    transition: background-color var(--duration-base) ease, color var(--duration-base) ease;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -158,8 +231,23 @@ html.dark body {
 
 /* Focus ring accessibility */
 :focus-visible {
-  outline: 2px solid var(--secondary);
+  outline: 2px solid var(--state-focus-ring);
   outline-offset: 2px;
+}
+
+/* Print stylesheet for Doctor Profile & Patient Journey guides */
+@media print {
+  header,
+  footer,
+  nav[aria-label],
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0b1f2b !important;
+  }
 }
 
 @keyframes dockModeEnter {

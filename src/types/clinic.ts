@@ -76,6 +76,7 @@ export interface LibraryItem {
   references?: { title: string; source: string }[];
   videoDuration?: string;
   videoPreviewNote?: string;
+  videoUrl?: string;
   faqAnswer?: string;
   relatedServiceIds?: string[];
   featuredOnHome?: boolean;
@@ -458,17 +459,32 @@ export interface HomepageSectionConfig {
     | 'hero'
     | 'campaign'
     | 'departments'
+    | 'whyChooseUs'
+    | 'subspecialties'
     | 'doctor'
     | 'services'
+    | 'patientJourney'
     | 'stories'
+    | 'reviews'
     | 'library'
     | 'news'
+    | 'branches'
     | 'faq'
-    | 'location';
+    | 'location'
+    | 'disclaimer';
   labelAr: string;
   labelEn: string;
   visible: boolean;
   order: number;
+}
+
+export interface HeroSlideConfig {
+  id: string;
+  image: string;
+  captionAr: string;
+  captionEn: string;
+  order: number;
+  active: boolean;
 }
 
 export interface ScheduleSettings {

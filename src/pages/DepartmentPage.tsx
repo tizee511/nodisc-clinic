@@ -8,6 +8,7 @@ import {
   Clock,
   FileUp,
   Phone,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import { SafeImage } from '../components/SafeImage';
 import { DoctorPortraitFrame } from '../components/ClinicLogoMark';
 import { BookActionButton } from '../components/BookActionLink';
 import { getLocalizedSpecializations } from '../data/specializations';
+import { departmentAccents } from '../theme/tokens';
 
 export const DepartmentPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -63,6 +65,9 @@ export const DepartmentPage: React.FC = () => {
     (sp) => sp.departmentId === dept.id
   );
 
+  const deptAccent =
+    departmentAccents[dept.id as keyof typeof departmentAccents] || departmentAccents.neurosurgery;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-12 space-y-12">
       <div>
@@ -74,11 +79,21 @@ export const DepartmentPage: React.FC = () => {
         />
 
         {/* 1. Department Intro */}
-        <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] overflow-hidden shadow-xs">
+        <div className="relative bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] overflow-hidden shadow-xs">
+          <div
+            aria-hidden="true"
+            className="h-1.5 w-full"
+            style={{
+              background: `linear-gradient(90deg, ${deptAccent.primary}, ${deptAccent.accent})`,
+            }}
+          />
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-5">
-              <div>
-                <span className="text-xs font-medium text-[#3176A6] dark:text-[#97CDE9] block mb-1" dir="ltr">
+              <div className="space-y-2">
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-bold ${deptAccent.badgeLight} ${deptAccent.badgeDark}`}
+                  dir="ltr"
+                >
                   {dept.nameEn}
                 </span>
                 <h1 className="font-display font-bold text-2xl sm:text-4xl text-[#1E293B] dark:text-[#F8FAFC]">
@@ -177,7 +192,7 @@ export const DepartmentPage: React.FC = () => {
             {deptSpecializations.slice(0, 6).map((sp) => (
               <Link
                 key={sp.id}
-                to={`/specializations?highlight=${sp.id}`}
+                to={`/specializations/${sp.slug}`}
                 className="rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] p-3.5 space-y-1 transition-colors"
               >
                 <p className="font-display font-bold text-sm text-[#1E293B] dark:text-[#F8FAFC]">
@@ -188,6 +203,25 @@ export const DepartmentPage: React.FC = () => {
                 </p>
               </Link>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Pharmacy-specific: Safety & Pharmacist Verification Note */}
+      {dept.isPharmacy && (
+        <section className="rounded-2xl border border-[#D4A843]/40 bg-[#FBF8EE]/80 dark:bg-[#0B1F2B] p-5 sm:p-6 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-[#9B7125] dark:text-[#D4A843] shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h2 className="font-display font-bold text-base text-[#1E293B] dark:text-[#F8FAFC]">
+              {lang === 'ar'
+                ? 'سلامة الصرف الدوائي واختيار الدعامات الطبية'
+                : 'Prescription Verification & Orthopedic Brace Sizing'}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
+              {lang === 'ar'
+                ? 'لا تُصرف الأدوية العصبية أو المسكنات الموصوفة إلا بعد مراجعة الوصفة الطبية المعتمدة، مع إشراف مباشر لاختيار مقاس المشدات القطنية والأطواق العنقية بما يناسب حالتك.'
+                : 'Neurological prescriptions are reviewed by our clinical pharmacist prior to dispensing, alongside guided sizing for lumbar corsets and cervical collars.'}
+            </p>
           </div>
         </section>
       )}
