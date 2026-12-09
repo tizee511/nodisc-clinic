@@ -32,6 +32,8 @@ export function calculateProductLoyaltyPoints(priceYER: number): number {
 
 interface BookingPrefill {
   departmentId?: DepartmentId | '';
+  specializationId?: string;
+  branchId?: string;
   serviceId?: string;
   doctorId?: string;
   fromSourceLabel?: string;

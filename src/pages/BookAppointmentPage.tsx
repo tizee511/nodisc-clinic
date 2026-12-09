@@ -21,6 +21,23 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useClinic } from '../context/ClinicContext';
 import { useDataStore } from '../context/DataStoreContext';
+import { clinicLocationsData } from '../data/locations';
+import { getLocalizedSpecializations } from '../data/specializations';
+import {
+  getBranchesForDepartment,
+  isPubliclyPublished,
+  matchesDepartment,
+  matchesDoctorBranch,
+  matchesServiceBranch,
+  matchesServiceSpecialization,
+} from '../utils/departmentRelations';
+import {
+  CustomSelect,
+  SearchableSelect,
+  toBranchOptions,
+  toDoctorOptions,
+  toServiceOptions,
+} from '../components/ui/select';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { WizardStepper } from '../components/WizardStepper';
 import { AppointmentSubmission, DepartmentId } from '../types/clinic';
@@ -42,9 +59,13 @@ export const BookAppointmentPage: React.FC = () => {
   const [lookupState, setLookupState] = useState<'idle' | 'found' | 'not_found' | 'autofilled'>('idle');
   const [matchedRecord, setMatchedRecord] = useState<AppointmentSubmission | null>(null);
 
-  // Step 2: Department, Service, Doctor
+  // Step 2: Department, Branch, Specialization, Service, Doctor
   const [departmentId, setDepartmentId] = useState<DepartmentId | ''>(
     bookingPrefill.departmentId || ''
+  );
+  const [branchId, setBranchId] = useState<string>(bookingPrefill.branchId || '');
+  const [specializationId, setSpecializationId] = useState<string>(
+    bookingPrefill.specializationId || ''
   );
   const [serviceId, setServiceId] = useState<string>(bookingPrefill.serviceId || '');
   const [doctorId, setDoctorId] = useState<string>(bookingPrefill.doctorId || '');
@@ -70,8 +91,16 @@ export const BookAppointmentPage: React.FC = () => {
   );
 
   useEffect(() => {
-    if (bookingPrefill.departmentId || bookingPrefill.serviceId || bookingPrefill.doctorId) {
+    if (
+      bookingPrefill.departmentId ||
+      bookingPrefill.branchId ||
+      bookingPrefill.specializationId ||
+      bookingPrefill.serviceId ||
+      bookingPrefill.doctorId
+    ) {
       if (bookingPrefill.departmentId) setDepartmentId(bookingPrefill.departmentId);
+      if (bookingPrefill.branchId) setBranchId(bookingPrefill.branchId);
+      if (bookingPrefill.specializationId) setSpecializationId(bookingPrefill.specializationId);
       if (bookingPrefill.serviceId) setServiceId(bookingPrefill.serviceId);
       if (bookingPrefill.doctorId) setDoctorId(bookingPrefill.doctorId);
       setPrefillSource(bookingPrefill.fromSourceLabel);
@@ -91,13 +120,33 @@ export const BookAppointmentPage: React.FC = () => {
     }
   }, [localizedConfig, visitType, preferredPeriod, patientStatus]);
 
-  const availableServices = departmentId
-    ? services.filter((s) => s.departmentId === departmentId)
-    : services;
+  const activeDepartmentObj = departments.find((d) => d.id === departmentId);
+  const localizedSpecs = getLocalizedSpecializations(lang);
 
-  const availableDoctors = departmentId
-    ? doctors.filter((d) => d.departmentId === departmentId)
-    : doctors;
+  const availableBranches = departmentId && activeDepartmentObj
+    ? getBranchesForDepartment(clinicLocationsData, activeDepartmentObj)
+    : clinicLocationsData;
+
+  const availableSpecs = departmentId
+    ? localizedSpecs.filter((sp) => matchesDepartment(sp, departmentId))
+    : localizedSpecs;
+
+  const availableServices = services.filter((s) => {
+    if (!isPubliclyPublished(s)) return false;
+    if (departmentId && !matchesDepartment(s, departmentId)) return false;
+    if (branchId && !matchesServiceBranch(s, branchId, clinicLocationsData)) return false;
+    if (specializationId && !matchesServiceSpecialization(s, specializationId, localizedSpecs)) {
+      return false;
+    }
+    return true;
+  });
+
+  const availableDoctors = doctors.filter((d) => {
+    if (!isPubliclyPublished(d)) return false;
+    if (departmentId && !matchesDepartment(d, departmentId)) return false;
+    if (branchId && !matchesDoctorBranch(d, branchId, clinicLocationsData)) return false;
+    return true;
+  });
 
   const closedDates = scheduleSettings.closedDates;
 
@@ -173,6 +222,16 @@ export const BookAppointmentPage: React.FC = () => {
     setDepartmentId(val);
     setServiceId('');
     setDoctorId('');
+    setSpecializationId('');
+    const nextDept = departments.find((d) => d.id === val);
+    const validBranches = nextDept
+      ? getBranchesForDepartment(clinicLocationsData, nextDept)
+      : clinicLocationsData;
+    if (branchId && !validBranches.some((b) => b.id === branchId)) {
+      setBranchId(validBranches[0]?.id || '');
+    } else if (!branchId && validBranches.length === 1) {
+      setBranchId(validBranches[0].id);
+    }
     setErrors((prev) => {
       const copy = { ...prev };
       delete copy.departmentId;
@@ -250,6 +309,8 @@ export const BookAppointmentPage: React.FC = () => {
       const submission: AppointmentSubmission = {
         referenceId: refId,
         departmentId: departmentId as DepartmentId,
+        specializationId: specializationId || undefined,
+        branchId: branchId || undefined,
         serviceId,
         doctorId,
         visitType,
@@ -278,6 +339,10 @@ export const BookAppointmentPage: React.FC = () => {
   };
 
   const selectedDeptObj = departments.find((d) => d.id === departmentId);
+  const selectedBranchObj = clinicLocationsData.find((b) => b.id === branchId);
+  const selectedSpecObj = localizedSpecs.find(
+    (sp) => sp.id === specializationId || sp.slug === specializationId
+  );
   const selectedServiceObj = services.find((s) => s.id === serviceId);
   const selectedDoctorObj = doctors.find((d) => d.id === doctorId);
 
@@ -713,20 +778,77 @@ export const BookAppointmentPage: React.FC = () => {
                       )}
                     </div>
 
+                    {/* Branch & Subspecialty Filters */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <SearchableSelect
+                          id="bk-branch"
+                          label={lang === 'ar' ? 'الفرع / الموقع (اختياري)' : 'Clinic Branch (Optional)'}
+                          value={branchId}
+                          onChange={(nextBranchId) => {
+                            setBranchId(nextBranchId);
+                            if (serviceId) {
+                              const currentSrv = services.find((s) => s.id === serviceId);
+                              if (
+                                currentSrv &&
+                                nextBranchId &&
+                                !matchesServiceBranch(currentSrv, nextBranchId, clinicLocationsData)
+                              ) {
+                                setServiceId('');
+                              }
+                            }
+                          }}
+                          placeholder={
+                            lang === 'ar' ? 'المركز الرئيسي أو الفرع المتاح' : 'All / Preferred Branch'
+                          }
+                          options={toBranchOptions(
+                            availableBranches,
+                            lang,
+                            lang === 'ar' ? 'كل الفروع المتاحة للقسم' : 'All Available Branches'
+                          )}
+                        />
+                      </div>
+
+                      {availableSpecs.length > 0 && (
+                        <div>
+                          <SearchableSelect
+                            id="bk-specialization"
+                            label={lang === 'ar' ? 'التخصص الدقيق (اختياري)' : 'Subspecialty (Optional)'}
+                            value={specializationId}
+                            onChange={(nextSpecId) => {
+                              setSpecializationId(nextSpecId);
+                            }}
+                            placeholder={
+                              lang === 'ar' ? 'تصفية حسب التخصص الدقيق' : 'All Subspecialties'
+                            }
+                            options={[
+                              {
+                                value: '',
+                                label: lang === 'ar' ? 'جميع التخصصات المرتبطة' : 'All Related Subspecialties',
+                              },
+                              ...availableSpecs.map((sp) => ({
+                                value: sp.id,
+                                label: sp.title,
+                                subtitle: sp.shortDescription,
+                                keywords: [sp.title, sp.slug, sp.shortDescription],
+                              })),
+                            ]}
+                          />
+                        </div>
+                      )}
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       {/* Service */}
                       <div>
-                        <label
-                          htmlFor="bk-service"
-                          className="block text-sm font-semibold text-slate-800 mb-1.5"
-                        >
-                          {t('booking.fields.service')} *
-                        </label>
-                        <select
+                        <SearchableSelect
                           id="bk-service"
+                          required
+                          label={t('booking.fields.service')}
                           value={serviceId}
-                          onChange={(e) => {
-                            const nextSrvId = e.target.value;
+                          error={errors.serviceId}
+                          placeholder={t('booking.fields.selectService')}
+                          onChange={(nextSrvId) => {
                             setServiceId(nextSrvId);
                             setErrors((prev) => {
                               const copy = { ...prev };
@@ -739,45 +861,29 @@ export const BookAppointmentPage: React.FC = () => {
                               if (matched.doctorId) setDoctorId(matched.doctorId);
                             }
                           }}
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white ${
-                            errors.serviceId ? 'border-red-500' : 'border-slate-300'
-                          }`}
-                        >
-                          <option value="">{t('booking.fields.selectService')}</option>
-                          {availableServices.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.title}
-                            </option>
-                          ))}
-                        </select>
-                        {errors.serviceId && (
-                          <p className="text-xs text-red-600 mt-1">{errors.serviceId}</p>
-                        )}
+                          options={toServiceOptions(
+                            availableServices,
+                            lang,
+                            t('booking.fields.selectService')
+                          )}
+                        />
                       </div>
 
                       {/* Doctor */}
                       <div>
-                        <label
-                          htmlFor="bk-doctor"
-                          className="block text-sm font-semibold text-slate-800 mb-1.5"
-                        >
-                          {t('booking.fields.doctor')}
-                        </label>
-                        <div className="relative">
-                          <select
-                            id="bk-doctor"
-                            value={doctorId}
-                            onChange={(e) => setDoctorId(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                          >
-                            <option value="">{t('booking.fields.selectDoctor')}</option>
-                            {availableDoctors.map((doc) => (
-                              <option key={doc.id} value={doc.id}>
-                                {doc.nameAr}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
+                        <CustomSelect
+                          id="bk-doctor"
+                          label={t('booking.fields.doctor')}
+                          value={doctorId}
+                          onChange={(nextDocId) => setDoctorId(nextDocId)}
+                          placeholder={t('booking.fields.selectDoctor')}
+                          clearable
+                          options={toDoctorOptions(
+                            availableDoctors,
+                            lang,
+                            t('booking.fields.selectDoctor')
+                          )}
+                        />
                       </div>
                     </div>
                   </motion.div>
@@ -1164,6 +1270,26 @@ export const BookAppointmentPage: React.FC = () => {
                       {selectedDeptObj?.nameAr || '—'}
                     </dd>
                   </div>
+                  {selectedBranchObj && (
+                    <div>
+                      <dt className="text-xs text-slate-500">
+                        {lang === 'ar' ? 'الفرع المختار' : 'Branch'}
+                      </dt>
+                      <dd className="text-xs font-medium text-slate-800 mt-0.5">
+                        {lang === 'ar' ? selectedBranchObj.nameAr : selectedBranchObj.nameEn}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedSpecObj && (
+                    <div>
+                      <dt className="text-xs text-slate-500">
+                        {lang === 'ar' ? 'التخصص الدقيق' : 'Subspecialty'}
+                      </dt>
+                      <dd className="text-xs font-medium text-slate-800 mt-0.5">
+                        {selectedSpecObj.title}
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt className="text-xs text-slate-500">{t('booking.fields.service')}</dt>
                     <dd className="font-semibold text-slate-900 mt-0.5">

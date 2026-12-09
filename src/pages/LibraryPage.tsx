@@ -8,6 +8,7 @@ import { getFilterTabClass, ScrollableFilterBar } from '../components/Scrollable
 import { EmergencyRedFlagsSection } from '../components/EmergencyRedFlagsSection';
 import { LibraryCategory } from '../types/clinic';
 import { matchesNormalizedQuery } from '../utils/arabicText';
+import { CustomSelect, toDepartmentOptions } from '../components/ui/select';
 
 export const LibraryPage: React.FC = () => {
   const { lang, isRTL, t, library, departments } = useLanguage();
@@ -118,19 +119,19 @@ export const LibraryPage: React.FC = () => {
           <label htmlFor="lib-dept-filter" className="sr-only">
             {lang === 'ar' ? 'تصفية حسب القسم' : 'Filter by department'}
           </label>
-          <select
+          <CustomSelect
             id="lib-dept-filter"
+            ariaLabel={lang === 'ar' ? 'تصفية حسب القسم' : 'Filter by department'}
             value={selectedDept}
-            onChange={(e) => setSelectedDept(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#5FA8D3]"
-          >
-            <option value="all">{lang === 'ar' ? 'جميع الأقسام الطبية' : 'All Clinical Departments'}</option>
-            {departments.map((dept) => (
-              <option key={dept.id} value={dept.id}>
-                {lang === 'ar' ? dept.nameAr : dept.nameEn}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedDept}
+            options={[
+              {
+                value: 'all',
+                label: lang === 'ar' ? 'جميع الأقسام الطبية' : 'All Clinical Departments',
+              },
+              ...toDepartmentOptions(departments, lang),
+            ]}
+          />
         </div>
       </div>
 

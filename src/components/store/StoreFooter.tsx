@@ -15,6 +15,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { getShortWalletLabel, WalletBrandIcon } from '../PaymentMethodIcons';
 import { StoreLogoBadge } from './StoreLogoMark';
+import { CustomSelect } from '../ui/select';
 
 export const StoreFooter: React.FC = () => {
   const { lang, isRTL, setLang, t, localizedConfig, storeMainSections } = useLanguage();
@@ -96,18 +97,20 @@ export const StoreFooter: React.FC = () => {
                 <label htmlFor="store-footer-currency" className="text-slate-400">
                   {t('common.currencyLabel')}:
                 </label>
-                <select
+                <CustomSelect
                   id="store-footer-currency"
+                  ariaLabel={t('common.currencyLabel')}
+                  size="sm"
+                  mobileBottomSheet={false}
                   value={currencyCode}
-                  onChange={(e) => setCurrencyCode(e.target.value)}
-                  className="bg-slate-900/80 border border-slate-700 rounded px-2 py-1 text-xs text-white"
-                >
-                  {Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => (
-                    <option key={code} value={code}>
-                      {info.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCurrencyCode}
+                  options={Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => ({
+                    value: code,
+                    label: info.label,
+                  }))}
+                  className="min-w-[145px]"
+                  triggerClassName="!bg-slate-900/90 !border-slate-700 !text-white hover:!border-sky-400 min-h-[34px] py-1 px-2.5 text-xs rounded-lg"
+                />
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-slate-400">{t('nav.languageLabel')}:</span>

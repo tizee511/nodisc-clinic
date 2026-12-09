@@ -25,6 +25,7 @@ import { SearchModal } from '../SearchModal';
 import { AnnouncementTicker, TickerItem } from '../AnnouncementTicker';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 import { StoreGlyph, StoreLogoBadge, StoreLogoMark } from './StoreLogoMark';
+import { CustomSelect } from '../ui/select';
 
 export const StoreHeader: React.FC = () => {
   const { lang, isRTL, setLang, t, localizedConfig, storeMainSections, products } = useLanguage();
@@ -172,18 +173,20 @@ export const StoreHeader: React.FC = () => {
               <label htmlFor="store-header-currency" className="sr-only">
                 {t('common.currencyLabel')}
               </label>
-              <select
+              <CustomSelect
                 id="store-header-currency"
+                ariaLabel={t('common.currencyLabel')}
+                size="sm"
+                mobileBottomSheet={false}
                 value={currencyCode}
-                onChange={(e) => setCurrencyCode(e.target.value)}
-                className="header-control bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg px-2 py-1 text-xs font-medium text-white focus:outline-none"
-              >
-                {Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => (
-                  <option key={code} value={code} className="text-slate-900">
-                    {info.label}
-                  </option>
-                ))}
-              </select>
+                onChange={setCurrencyCode}
+                options={Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => ({
+                  value: code,
+                  label: info.label,
+                }))}
+                className="min-w-[130px]"
+                triggerClassName="!bg-white/10 hover:!bg-white/15 !border-white/20 !text-white min-h-[32px] py-1 px-2 text-xs rounded-lg"
+              />
             </div>
             <button
               type="button"
@@ -376,18 +379,18 @@ export const StoreHeader: React.FC = () => {
             <div className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 sm:px-3 py-3 space-y-4">
               {/* Currency Selector */}
               <div className="pb-3 border-b border-white/10">
-                <select
-                  aria-label={t('common.currencyLabel')}
+                <CustomSelect
+                  ariaLabel={t('common.currencyLabel')}
+                  size="sm"
+                  mobileBottomSheet={false}
                   value={currencyCode}
-                  onChange={(e) => setCurrencyCode(e.target.value)}
-                  className="header-control w-full px-2.5 py-1.5 rounded-lg border border-white/20 bg-[#04181F] text-[11px] font-medium text-white focus:outline-none focus:border-sky-400"
-                >
-                  {Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => (
-                    <option key={code} value={code} className="text-slate-900 bg-white">
-                      {info.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCurrencyCode}
+                  options={Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => ({
+                    value: code,
+                    label: info.label,
+                  }))}
+                  triggerClassName="!bg-[#04181F] !border-white/20 !text-white min-h-[36px] py-1.5 px-2.5 text-xs rounded-lg"
+                />
               </div>
 
               {/* Primary Store Links */}

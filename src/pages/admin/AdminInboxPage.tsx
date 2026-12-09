@@ -13,6 +13,7 @@ import {
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { CustomSelect } from '../../components/ui/select';
 
 type InboxTab = 'messages' | 'comments' | 'careers' | 'surveys';
 
@@ -255,10 +256,13 @@ export const AdminInboxPage: React.FC = () => {
                       </h3>
                     </div>
 
-                    <select
+                    <CustomSelect
+                      ariaLabel={lang === 'ar' ? `حالة الرسالة ${msg.id}` : `Status for ${msg.id}`}
+                      size="sm"
+                      mobileBottomSheet={false}
                       value={msg.status}
-                      onChange={(e) => {
-                        const next = e.target.value as 'new' | 'in_progress' | 'closed';
+                      onChange={(val) => {
+                        const next = val as 'new' | 'in_progress' | 'closed';
                         updateSupportMessage(msg.id, { status: next });
                         setFeedback(
                           lang === 'ar'
@@ -266,12 +270,13 @@ export const AdminInboxPage: React.FC = () => {
                             : `Updated message ${msg.id} status.`
                         );
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white"
-                    >
-                      <option value="new">{lang === 'ar' ? 'جديد' : 'New'}</option>
-                      <option value="in_progress">{lang === 'ar' ? 'قيد المتابعة' : 'In Progress'}</option>
-                      <option value="closed">{lang === 'ar' ? 'تمت المعالجة / مغلق' : 'Closed'}</option>
-                    </select>
+                      className="min-w-[170px]"
+                      options={[
+                        { value: 'new', label: lang === 'ar' ? 'جديد' : 'New' },
+                        { value: 'in_progress', label: lang === 'ar' ? 'قيد المتابعة' : 'In Progress' },
+                        { value: 'closed', label: lang === 'ar' ? 'تمت المعالجة / مغلق' : 'Closed' },
+                      ]}
+                    />
                   </div>
 
                   <p className="text-sm text-slate-700 bg-slate-50 rounded-lg p-3 border border-slate-100">

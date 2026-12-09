@@ -20,6 +20,7 @@ export interface ClinicLocationItem {
   hoursNoteEn: string;
   isPrimary: boolean;
   scheduleType: 'daily' | 'scheduled' | 'outreach';
+  departmentIds: string[];
   mapQueriesAr: string[];
   mapQueriesEn: string[];
   servicesAr: string[];
@@ -48,6 +49,7 @@ export const clinicLocationsData: ClinicLocationItem[] = [
     hoursNoteEn: 'Primary neurosurgery consultations, pain management unit, physiotherapy, and NODISC Pharmacy.',
     isPrimary: true,
     scheduleType: 'daily',
+    departmentIds: ['neurosurgery', 'pain', 'rehabilitation', 'pharmacy'],
     mapQueriesAr: [
       'مركز ابن سيناء الطبي التشخيصي شارع تعز صنعاء',
       'جولة 45 شارع تعز صنعاء',
@@ -94,6 +96,7 @@ export const clinicLocationsData: ClinicLocationItem[] = [
     hoursNoteEn: 'Please confirm your exact consultation slot by phone prior to visiting.',
     isPrimary: false,
     scheduleType: 'scheduled',
+    departmentIds: ['neurosurgery', 'pain'],
     mapQueriesAr: [
       'شارع الزبيري المستشفى الجمهوري صنعاء',
       'شارع الزبيري صنعاء اليمن',
@@ -136,6 +139,7 @@ export const clinicLocationsData: ClinicLocationItem[] = [
     hoursNoteEn: 'Visit dates follow Dr. Al-Jurbani’s periodic outreach schedule and require phone confirmation.',
     isPrimary: false,
     scheduleType: 'outreach',
+    departmentIds: ['neurosurgery', 'pain'],
     mapQueriesAr: [
       'شارع صنعاء الحديدة اليمن',
       'الحديدة اليمن',

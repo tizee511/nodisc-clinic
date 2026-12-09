@@ -5,6 +5,8 @@ import { DepartmentId } from '../types/clinic';
 
 interface BookActionButtonProps {
   departmentId?: DepartmentId;
+  specializationId?: string;
+  branchId?: string;
   serviceId?: string;
   doctorId?: string;
   sourceLabel?: string;
@@ -15,6 +17,8 @@ interface BookActionButtonProps {
 
 export const BookActionButton: React.FC<BookActionButtonProps> = ({
   departmentId,
+  specializationId,
+  branchId,
   serviceId,
   doctorId,
   sourceLabel,
@@ -28,6 +32,8 @@ export const BookActionButton: React.FC<BookActionButtonProps> = ({
   const handleClick = () => {
     setBookingPrefill({
       departmentId: departmentId || '',
+      specializationId: specializationId || '',
+      branchId: branchId || '',
       serviceId: serviceId || '',
       doctorId: doctorId || '',
       fromSourceLabel: sourceLabel,

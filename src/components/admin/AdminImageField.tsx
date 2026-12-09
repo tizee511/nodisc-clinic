@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image as ImageIcon, Upload, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { CustomSelect } from '../ui/select';
 
 interface AdminImageFieldProps {
   label: string;
@@ -76,26 +77,28 @@ export const AdminImageField: React.FC<AdminImageFieldProps> = ({
           </div>
 
           {presets && presets.length > 0 && (
-            <select
+            <CustomSelect
+              ariaLabel={label}
+              size="sm"
+              mobileBottomSheet={false}
               value={presets.some((p) => p.url === value) ? value || '' : '__custom__'}
-              onChange={(e) => {
-                if (e.target.value !== '__custom__') {
-                  onChange(e.target.value);
+              onChange={(val) => {
+                if (val !== '__custom__') {
+                  onChange(val);
                 }
               }}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
-            >
-              {presets.map((p) => (
-                <option key={p.url} value={p.url}>
-                  {p.label}
-                </option>
-              ))}
-              {value && !presets.some((p) => p.url === value) && (
-                <option value="__custom__">
-                  {lang === 'ar' ? 'صورة مخصصة / مرفوعة' : 'Custom / Uploaded Image'}
-                </option>
-              )}
-            </select>
+              options={[
+                ...presets.map((p) => ({ value: p.url, label: p.label })),
+                ...(value && !presets.some((p) => p.url === value)
+                  ? [
+                      {
+                        value: '__custom__',
+                        label: lang === 'ar' ? 'صورة مخصصة / مرفوعة' : 'Custom / Uploaded Image',
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           )}
 
           {allowUrlInput && (

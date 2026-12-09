@@ -21,6 +21,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { LOYALTY_POINT_VALUE_YER, useClinic } from '../../context/ClinicContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { OrderFulfillmentStatus, OrderRecord } from '../../types/clinic';
+import { SearchableSelect } from '../../components/ui/select';
 
 type AccountTab = 'orders' | 'reminders' | 'wallet' | 'profile';
 
@@ -579,25 +580,28 @@ export const StoreAccountPage: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {lang === 'ar' ? 'اختر من منتجات الصيدلية (اختياري)' : 'Pick from Store (Optional)'}
                 </label>
-                <select
+                <SearchableSelect
+                  ariaLabel={lang === 'ar' ? 'اختر من منتجات الصيدلية' : 'Pick from Store'}
+                  size="sm"
                   value={remProductId}
-                  onChange={(e) => {
-                    const pid = e.target.value;
+                  onChange={(pid) => {
                     setRemProductId(pid);
                     const found = products.find((p) => p.id === pid);
                     if (found) setRemName(found.name);
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm"
-                >
-                  <option value="">
-                    {lang === 'ar' ? '— أو اكتب اسم الدواء يدوياً أدناه —' : '— Or type name below —'}
-                  </option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    {
+                      value: '',
+                      label: lang === 'ar' ? '— أو اكتب اسم الدواء يدوياً أدناه —' : '— Or type name below —',
+                    },
+                    ...products.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                      subtitle: p.unit,
+                      keywords: [p.name, p.shortDesc, p.barcode || ''],
+                    })),
+                  ]}
+                />
               </div>
 
               <div>
@@ -818,17 +822,16 @@ export const StoreAccountPage: React.FC = () => {
                     <span>{lang === 'ar' ? 'المحافظة' : 'Governorate'}</span>
                   </span>
                 </label>
-                <select
+                <SearchableSelect
+                  ariaLabel={lang === 'ar' ? 'المحافظة' : 'Governorate'}
+                  clearable={false}
                   value={governorate}
-                  onChange={(e) => setGovernorate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                >
-                  {(lang === 'ar' ? YEMEN_GOVERNORATES_AR : YEMEN_GOVERNORATES_EN).map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setGovernorate}
+                  options={(lang === 'ar' ? YEMEN_GOVERNORATES_AR : YEMEN_GOVERNORATES_EN).map((g) => ({
+                    value: g,
+                    label: g,
+                  }))}
+                />
               </div>
 
               <div>

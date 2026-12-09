@@ -7,6 +7,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { BookActionButton } from '../components/BookActionLink';
 import { getFilterTabClass, ScrollableFilterBar } from '../components/ScrollableFilterBar';
+import { CustomSelect } from '../components/ui/select';
 
 export const StoriesPage: React.FC = () => {
   const { lang, isRTL, t, stories, departments } = useLanguage();
@@ -417,18 +418,17 @@ export const StoryDetailPage: React.FC = () => {
                 >
                   {t('stories.ratingLabel')}
                 </label>
-                <select
+                <CustomSelect
                   id="comment-rating"
-                  value={rating}
-                  onChange={(e) => setRating(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
-                >
-                  {[5, 4, 3, 2, 1].map((n) => (
-                    <option key={n} value={n}>
-                      {n} / 5
-                    </option>
-                  ))}
-                </select>
+                  ariaLabel={t('stories.ratingLabel')}
+                  value={String(rating)}
+                  onChange={(val) => setRating(Number(val))}
+                  mobileBottomSheet={false}
+                  options={[5, 4, 3, 2, 1].map((n) => ({
+                    value: String(n),
+                    label: `${n} / 5`,
+                  }))}
+                />
               </div>
             </div>
 

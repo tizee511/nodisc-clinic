@@ -1,6 +1,73 @@
-export type DepartmentId = 'neurosurgery' | 'pain' | 'rehabilitation' | 'pharmacy';
+export type CoreDepartmentId = 'neurosurgery' | 'pain' | 'rehabilitation' | 'pharmacy';
+export type DepartmentId = CoreDepartmentId | (string & {});
 
 export type PublishStatus = 'published' | 'draft' | 'archived';
+
+export type DepartmentSectionId =
+  | 'overview'
+  | 'specializations'
+  | 'workAreas'
+  | 'services'
+  | 'doctors'
+  | 'patientJourney'
+  | 'equipment'
+  | 'gallery'
+  | 'pharmacyShowcase'
+  | 'campaigns'
+  | 'stories'
+  | 'reviews'
+  | 'library'
+  | 'locations'
+  | 'faq'
+  | 'cta';
+
+export interface DepartmentSectionConfig {
+  id: DepartmentSectionId;
+  labelAr: string;
+  labelEn: string;
+  visible: boolean;
+  order: number;
+}
+
+export interface DepartmentBrandTheme {
+  primary: string;
+  accent: string;
+  gold?: string;
+}
+
+export interface DepartmentHeroConfig {
+  badgeAr?: string;
+  badgeEn?: string;
+  subtitleAr?: string;
+  subtitleEn?: string;
+  secondaryCtaLabelAr?: string;
+  secondaryCtaLabelEn?: string;
+  secondaryCtaTo?: string;
+}
+
+export interface DepartmentWorkArea {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  summaryAr: string;
+  summaryEn: string;
+  relatedSpecializationSlug?: string;
+}
+
+export interface DepartmentPatientJourneyStep {
+  stepNumber: number;
+  titleAr: string;
+  titleEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+}
+
+export interface DepartmentSeoMeta {
+  titleAr?: string;
+  titleEn?: string;
+  descriptionAr?: string;
+  descriptionEn?: string;
+}
 
 export interface Department {
   id: DepartmentId;
@@ -8,17 +75,30 @@ export interface Department {
   nameAr: string;
   nameEn: string;
   shortDesc: string;
+  shortDescEn?: string;
   fullOverview: string;
+  fullOverviewEn?: string;
   scopeItems: string[];
+  scopeItemsEn?: string[];
   image: string;
-  gallery?: { url: string; caption: string }[];
-  equipmentList?: { name: string; purpose: string }[];
+  gallery?: { url: string; caption: string; captionEn?: string }[];
+  equipmentList?: { name: string; nameEn?: string; purpose: string; purposeEn?: string }[];
   contactNote: string;
+  contactNoteEn?: string;
   workingHoursNote: string;
+  workingHoursNoteEn?: string;
   ctaLabel: string;
+  ctaLabelEn?: string;
   isPharmacy?: boolean;
   order?: number;
   status?: PublishStatus;
+  theme?: DepartmentBrandTheme;
+  heroConfig?: DepartmentHeroConfig;
+  workAreas?: DepartmentWorkArea[];
+  patientJourneySteps?: DepartmentPatientJourneyStep[];
+  branchIds?: string[];
+  sectionSettings?: DepartmentSectionConfig[];
+  seo?: DepartmentSeoMeta;
 }
 
 export interface Doctor {
@@ -28,6 +108,9 @@ export interface Doctor {
   nameEn: string;
   roleTitle: string;
   departmentId: DepartmentId;
+  departmentIds?: DepartmentId[];
+  branchIds?: string[];
+  specializationIds?: string[];
   imageUrl: string | null;
   imagePlaceholderNote: string;
   bio: string;
@@ -45,6 +128,9 @@ export interface MedicalService {
   slug: string;
   title: string;
   departmentId: DepartmentId;
+  departmentIds?: DepartmentId[];
+  specializationIds?: string[];
+  branchIds?: string[];
   doctorId: string | null;
   teamLabel?: string;
   shortDesc: string;
@@ -65,6 +151,7 @@ export interface LibraryItem {
   typeLabel: string;
   title: string;
   departmentId: DepartmentId;
+  departmentIds?: DepartmentId[];
   doctorId?: string;
   authorName?: string;
   publishedAt: string;
@@ -93,6 +180,7 @@ export interface NewsItem {
   body: string[];
   image: string;
   departmentId?: DepartmentId;
+  departmentIds?: DepartmentId[];
   status?: PublishStatus;
   featuredOnHome?: boolean;
 }
@@ -111,6 +199,7 @@ export interface SuccessStory {
   slug: string;
   title: string;
   departmentId: DepartmentId;
+  departmentIds?: DepartmentId[];
   doctorId?: string;
   serviceId?: string;
   patientLabel: string;
@@ -133,6 +222,8 @@ export interface Campaign {
   slug: string;
   title: string;
   departmentId: DepartmentId;
+  departmentIds?: DepartmentId[];
+  branchIds?: string[];
   doctorId?: string;
   serviceSummary: string;
   dayLabel: string;
@@ -247,6 +338,8 @@ export interface AppointmentActionLog {
 export interface AppointmentSubmission {
   referenceId: string;
   departmentId: DepartmentId;
+  specializationId?: string;
+  branchId?: string;
   serviceId: string;
   doctorId: string;
   visitType: string;
@@ -489,7 +582,7 @@ export interface HeroSlideConfig {
 
 export interface ScheduleSettings {
   slotCapacityPerPeriod: number;
-  departmentCapacities: Record<DepartmentId, number>;
+  departmentCapacities: Record<string, number>;
   closedDates: string[];
   smsTemplateConfirmedAr: string;
   smsTemplateConfirmedEn: string;

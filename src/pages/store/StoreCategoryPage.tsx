@@ -9,6 +9,7 @@ import { getFilterTabClass, ScrollableFilterBar } from '../../components/Scrolla
 import { StoreMainGroupsFilterBar } from '../../components/store/StoreMainGroupsFilterBar';
 import { StockStatusBadge } from '../../components/store/StockStatusBadge';
 import { BarcodeScannerModal } from '../../components/store/BarcodeScannerModal';
+import { CustomSelect, SearchableSelect } from '../../components/ui/select';
 
 export const StoreCategoryPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -182,38 +183,41 @@ export const StoreCategoryPage: React.FC = () => {
             </button>
           </div>
 
-          <select
-            aria-label={lang === 'ar' ? 'المجموعة الرئيسية' : 'Main Group'}
+          <CustomSelect
+            ariaLabel={lang === 'ar' ? 'المجموعة الرئيسية' : 'Main Group'}
+            size="sm"
             value={selectedMainSecId}
-            onChange={(e) => {
-              setSelectedMainSecId(e.target.value);
+            onChange={(val) => {
+              setSelectedMainSecId(val);
               setSelectedCatId('all');
             }}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white"
-          >
-            <option value="all">{lang === 'ar' ? 'كل المجموعات الرئيسية' : 'All Groups'}</option>
-            {storeMainSections.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nameAr}
-              </option>
-            ))}
-          </select>
+            className="w-full sm:w-48"
+            options={[
+              { value: 'all', label: lang === 'ar' ? 'كل المجموعات الرئيسية' : 'All Groups' },
+              ...storeMainSections.map((s) => ({
+                value: s.id,
+                label: lang === 'ar' ? s.nameAr : s.nameEn || s.nameAr,
+              })),
+            ]}
+          />
 
-          <select
-            aria-label={t('store.filter.category')}
+          <SearchableSelect
+            ariaLabel={t('store.filter.category')}
+            size="sm"
+            clearable={false}
             value={selectedCatId}
-            onChange={(e) => setSelectedCatId(e.target.value)}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white"
-          >
-            <option value="all">{t('store.allProducts')}</option>
-            {productCategories
-              .filter((c) => selectedMainSecId === 'all' || c.mainSectionId === selectedMainSecId)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nameAr}
-                </option>
-              ))}
-          </select>
+            onChange={setSelectedCatId}
+            className="w-full sm:w-52"
+            options={[
+              { value: 'all', label: t('store.allProducts') },
+              ...productCategories
+                .filter((c) => selectedMainSecId === 'all' || c.mainSectionId === selectedMainSecId)
+                .map((c) => ({
+                  value: c.id,
+                  label: lang === 'ar' ? c.nameAr : c.nameEn || c.nameAr,
+                })),
+            ]}
+          />
 
           <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
             <input
@@ -230,16 +234,20 @@ export const StoreCategoryPage: React.FC = () => {
           <label htmlFor="sort-select" className="text-xs text-slate-500 shrink-0">
             {t('store.filter.sortBy')}:
           </label>
-          <select
+          <CustomSelect
             id="sort-select"
+            ariaLabel={t('store.filter.sortBy')}
+            size="sm"
+            mobileBottomSheet={false}
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')}
-            className="flex-1 sm:flex-initial min-w-0 max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white"
-          >
-            <option value="featured">{t('store.filter.sortFeatured')}</option>
-            <option value="price-asc">{t('store.filter.sortPriceAsc')}</option>
-            <option value="price-desc">{t('store.filter.sortPriceDesc')}</option>
-          </select>
+            onChange={(val) => setSortBy(val as 'featured' | 'price-asc' | 'price-desc')}
+            className="flex-1 sm:w-48"
+            options={[
+              { value: 'featured', label: t('store.filter.sortFeatured') },
+              { value: 'price-asc', label: t('store.filter.sortPriceAsc') },
+              { value: 'price-desc', label: t('store.filter.sortPriceDesc') },
+            ]}
+          />
         </div>
       </div>
 

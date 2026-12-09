@@ -35,6 +35,7 @@ import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { WalletBrandIcon } from '../../components/PaymentMethodIcons';
 import { WizardStepper } from '../../components/WizardStepper';
 import { OrderRecord } from '../../types/clinic';
+import { CustomSelect } from '../../components/ui/select';
 
 type CheckoutStep = 1 | 2 | 3 | 4;
 
@@ -1155,10 +1156,13 @@ export const CheckoutPage: React.FC = () => {
                                 <label className="block text-xs font-semibold text-slate-700">
                                   {t('store.checkout.splitMethod1')} (YER)
                                 </label>
-                                <select
+                                <CustomSelect
+                                  ariaLabel={t('store.checkout.splitMethod1')}
+                                  size="sm"
+                                  mobileBottomSheet={false}
                                   value={splitMethod1}
-                                  onChange={(e) => {
-                                    setSplitMethod1(e.target.value);
+                                  onChange={(val) => {
+                                    setSplitMethod1(val);
                                     if (errors.split) {
                                       setErrors((prev) => {
                                         const copy = { ...prev };
@@ -1167,17 +1171,17 @@ export const CheckoutPage: React.FC = () => {
                                       });
                                     }
                                   }}
-                                  className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-                                >
-                                  <option value={localizedConfig.payment.codLabel}>
-                                    {localizedConfig.payment.codLabel}
-                                  </option>
-                                  {networks.map((n) => (
-                                    <option key={n.id} value={n.name}>
-                                      {n.name}
-                                    </option>
-                                  ))}
-                                </select>
+                                  options={[
+                                    {
+                                      value: localizedConfig.payment.codLabel,
+                                      label: localizedConfig.payment.codLabel,
+                                    },
+                                    ...networks.map((n) => ({
+                                      value: n.name,
+                                      label: n.name,
+                                    })),
+                                  ]}
+                                />
                                 <input
                                   type="number"
                                   min={1}
@@ -1191,10 +1195,13 @@ export const CheckoutPage: React.FC = () => {
                                 <label className="block text-xs font-semibold text-slate-700">
                                   {t('store.checkout.splitMethod2')} (YER)
                                 </label>
-                                <select
+                                <CustomSelect
+                                  ariaLabel={t('store.checkout.splitMethod2')}
+                                  size="sm"
+                                  mobileBottomSheet={false}
                                   value={splitMethod2}
-                                  onChange={(e) => {
-                                    setSplitMethod2(e.target.value);
+                                  onChange={(val) => {
+                                    setSplitMethod2(val);
                                     if (errors.split) {
                                       setErrors((prev) => {
                                         const copy = { ...prev };
@@ -1203,17 +1210,17 @@ export const CheckoutPage: React.FC = () => {
                                       });
                                     }
                                   }}
-                                  className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-                                >
-                                  {networks.map((n) => (
-                                    <option key={n.id} value={n.name}>
-                                      {n.name}
-                                    </option>
-                                  ))}
-                                  <option value={localizedConfig.payment.codLabel}>
-                                    {localizedConfig.payment.codLabel}
-                                  </option>
-                                </select>
+                                  options={[
+                                    ...networks.map((n) => ({
+                                      value: n.name,
+                                      label: n.name,
+                                    })),
+                                    {
+                                      value: localizedConfig.payment.codLabel,
+                                      label: localizedConfig.payment.codLabel,
+                                    },
+                                  ]}
+                                />
                                 <input
                                   type="number"
                                   min={1}

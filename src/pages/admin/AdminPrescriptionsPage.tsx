@@ -7,6 +7,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { PRESCRIPTION_STATUS_LABELS } from '../../utils/adminLabels';
 import { PrescriptionStatus, PrescriptionSubmission } from '../../types/clinic';
+import { CustomSelect, SearchableSelect } from '../../components/ui/select';
 
 export const AdminPrescriptionsPage: React.FC = () => {
   const {
@@ -106,18 +107,20 @@ export const AdminPrescriptionsPage: React.FC = () => {
               className="ps-9 pe-3 py-2 rounded-lg border border-slate-300 text-xs w-full"
             />
           </div>
-          <select
+          <CustomSelect
+            ariaLabel={lang === 'ar' ? 'تصفية حسب حالة الوصفة' : 'Filter by status'}
+            size="sm"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">كل الحالات</option>
-            {Object.entries(PRESCRIPTION_STATUS_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {lang === 'ar' ? v.ar : v.en}
-              </option>
-            ))}
-          </select>
+            onChange={setStatusFilter}
+            className="w-full sm:w-48"
+            options={[
+              { value: 'all', label: 'كل الحالات' },
+              ...Object.entries(PRESCRIPTION_STATUS_LABELS).map(([k, v]) => ({
+                value: k,
+                label: lang === 'ar' ? v.ar : v.en,
+              })),
+            ]}
+          />
         </div>
         <span className="text-xs text-slate-500 tabular-nums">{filtered.length} وصفة</span>
       </div>
@@ -239,22 +242,22 @@ export const AdminPrescriptionsPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">حالة الوصفة</label>
-                    <select
+                    <CustomSelect
+                      ariaLabel="حالة الوصفة"
+                      size="sm"
+                      mobileBottomSheet={false}
                       value={selectedRx.status}
-                      onChange={(e) =>
+                      onChange={(val) =>
                         updatePrescription(selectedRx.referenceId, {
-                          status: e.target.value as PrescriptionStatus,
+                          status: val as PrescriptionStatus,
                           pharmacistNote,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
-                    >
-                      {Object.entries(PRESCRIPTION_STATUS_LABELS).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v.ar}
-                        </option>
-                      ))}
-                    </select>
+                      options={Object.entries(PRESCRIPTION_STATUS_LABELS).map(([k, v]) => ({
+                        value: k,
+                        label: v.ar,
+                      }))}
+                    />
                   </div>
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">ملاحظة الصيدلي</label>
@@ -279,17 +282,20 @@ export const AdminPrescriptionsPage: React.FC = () => {
                     </h3>
 
                     <div className="flex gap-2 text-xs">
-                      <select
+                      <SearchableSelect
+                        ariaLabel="اختيار صنف من الصيدلية"
+                        size="sm"
+                        clearable={false}
                         value={addProdId}
-                        onChange={(e) => setAddProdId(e.target.value)}
-                        className="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white"
-                      >
-                        {products.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({formatPrice(p.priceYER)})
-                          </option>
-                        ))}
-                      </select>
+                        onChange={setAddProdId}
+                        className="flex-1 min-w-0"
+                        options={products.map((p) => ({
+                          value: p.id,
+                          label: p.name,
+                          subtitle: formatPrice(p.priceYER),
+                          keywords: [p.name, p.shortDesc, p.barcode || ''],
+                        }))}
+                      />
                       <button
                         type="button"
                         onClick={addCatalogItem}
@@ -348,22 +354,28 @@ export const AdminPrescriptionsPage: React.FC = () => {
                     )}
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <select
+                      <CustomSelect
+                        ariaLabel="طريقة الاستلام"
+                        size="sm"
+                        mobileBottomSheet={false}
                         value={deliveryMethod}
-                        onChange={(e) => setDeliveryMethod(e.target.value as 'delivery' | 'pickup')}
-                        className="px-3 py-2 rounded-lg border border-slate-300 bg-white"
-                      >
-                        <option value="pickup">استلام من الصيدلية</option>
-                        <option value="delivery">توصيل للمنزل</option>
-                      </select>
-                      <select
+                        onChange={(val) => setDeliveryMethod(val as 'delivery' | 'pickup')}
+                        options={[
+                          { value: 'pickup', label: 'استلام من الصيدلية' },
+                          { value: 'delivery', label: 'توصيل للمنزل' },
+                        ]}
+                      />
+                      <CustomSelect
+                        ariaLabel="طريقة الدفع"
+                        size="sm"
+                        mobileBottomSheet={false}
                         value={paymentMode}
-                        onChange={(e) => setPaymentMode(e.target.value as 'cod' | 'epayment')}
-                        className="px-3 py-2 rounded-lg border border-slate-300 bg-white"
-                      >
-                        <option value="cod">الدفع عند الاستلام</option>
-                        <option value="epayment">دفع إلكتروني</option>
-                      </select>
+                        onChange={(val) => setPaymentMode(val as 'cod' | 'epayment')}
+                        options={[
+                          { value: 'cod', label: 'الدفع عند الاستلام' },
+                          { value: 'epayment', label: 'دفع إلكتروني' },
+                        ]}
+                      />
                     </div>
 
                     <button

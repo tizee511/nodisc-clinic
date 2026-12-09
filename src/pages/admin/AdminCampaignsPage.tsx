@@ -5,6 +5,7 @@ import { AdminImageField } from '../../components/admin/AdminImageField';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { Campaign, CampaignStatus, DepartmentId } from '../../types/clinic';
+import { CustomSelect, SearchableSelect, toDepartmentOptions } from '../../components/ui/select';
 
 export const AdminCampaignsPage: React.FC = () => {
   const {
@@ -65,16 +66,24 @@ export const AdminCampaignsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <select
+          <CustomSelect
+            ariaLabel={lang === 'ar' ? 'قاعدة احتساب سعة الحملات' : 'Campaign Capacity Policy'}
+            size="sm"
+            mobileBottomSheet={false}
             value={campaignCapacityPolicy}
-            onChange={(e) =>
-              setCampaignCapacityPolicy(e.target.value as 'confirmed_only' | 'all_active')
-            }
-            className="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-medium"
-          >
-            <option value="confirmed_only">احتساب الطلبات المؤكدة فقط (Confirmed Only)</option>
-            <option value="all_active">احتساب كل الطلبات النشطة (Confirmed + Pending)</option>
-          </select>
+            onChange={(val) => setCampaignCapacityPolicy(val as 'confirmed_only' | 'all_active')}
+            className="min-w-[270px]"
+            options={[
+              {
+                value: 'confirmed_only',
+                label: 'احتساب الطلبات المؤكدة فقط (Confirmed Only)',
+              },
+              {
+                value: 'all_active',
+                label: 'احتساب كل الطلبات النشطة (Confirmed + Pending)',
+              },
+            ]}
+          />
 
           {canManage && (
             <button
@@ -276,19 +285,16 @@ export const AdminCampaignsPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">القسم</label>
-                  <select
+                  <SearchableSelect
+                    ariaLabel="القسم"
+                    size="sm"
+                    clearable={false}
                     value={editingCamp.departmentId}
-                    onChange={(e) =>
-                      setEditingCamp({ ...editingCamp, departmentId: e.target.value as DepartmentId })
+                    onChange={(val) =>
+                      setEditingCamp({ ...editingCamp, departmentId: val as DepartmentId })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                  >
-                    {departments.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.nameAr}
-                      </option>
-                    ))}
-                  </select>
+                    options={toDepartmentOptions(departments, lang)}
+                  />
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">إجمالي السعة (مقاعد)</label>
@@ -305,18 +311,21 @@ export const AdminCampaignsPage: React.FC = () => {
               </div>
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">الحالة التشغيلية</label>
-                <select
+                <CustomSelect
+                  ariaLabel="الحالة التشغيلية"
+                  size="sm"
+                  mobileBottomSheet={false}
                   value={editingCamp.status}
-                  onChange={(e) =>
-                    setEditingCamp({ ...editingCamp, status: e.target.value as CampaignStatus })
+                  onChange={(val) =>
+                    setEditingCamp({ ...editingCamp, status: val as CampaignStatus })
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                >
-                  <option value="open">مفتوحة للتسجيل</option>
-                  <option value="full">مكتملة</option>
-                  <option value="scheduled">مجدولة</option>
-                  <option value="ended">منتهية</option>
-                </select>
+                  options={[
+                    { value: 'open', label: 'مفتوحة للتسجيل' },
+                    { value: 'full', label: 'مكتملة' },
+                    { value: 'scheduled', label: 'مجدولة' },
+                    { value: 'ended', label: 'منتهية' },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">وصف الخدمة المجانية *</label>

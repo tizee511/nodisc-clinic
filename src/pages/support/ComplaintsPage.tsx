@@ -3,6 +3,7 @@ import { Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useDataStore } from '../../context/DataStoreContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { CustomSelect } from '../../components/ui/select';
 
 export const ComplaintsPage: React.FC = () => {
   const { lang, t, tArray } = useLanguage();
@@ -86,18 +87,14 @@ export const ComplaintsPage: React.FC = () => {
             >
               {t('supportPages.complaintType')}
             </label>
-            <select
+            <CustomSelect
               id="cmp-type"
+              ariaLabel={t('supportPages.complaintType')}
               value={msgType}
-              onChange={(e) => setMsgType(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-            >
-              {types.map((tp) => (
-                <option key={tp} value={tp}>
-                  {tp}
-                </option>
-              ))}
-            </select>
+              onChange={setMsgType}
+              mobileBottomSheet={false}
+              options={types.map((tp) => ({ value: tp, label: tp }))}
+            />
           </div>
 
           <div>

@@ -26,6 +26,7 @@ import {
   OfferCadence,
   resolveOfferCadence,
 } from '../../utils/offers';
+import { CustomSelect } from '../../components/ui/select';
 
 type OfferTypeFilter = 'all' | 'discount' | 'bundle' | 'medical';
 type CadenceFilter = 'all' | OfferCadence;
@@ -500,25 +501,29 @@ export const StoreOffersPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <select
-            aria-label={lang === 'ar' ? 'تصنيف حسب المجموعة' : 'Filter by group'}
+          <CustomSelect
+            ariaLabel={lang === 'ar' ? 'تصنيف حسب المجموعة' : 'Filter by group'}
+            size="sm"
             value={selectedSectionId}
-            onChange={(e) => setSelectedSectionId(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-medium text-slate-700"
-          >
-            <option value="all">
-              {lang === 'ar' ? 'كل المجموعات' : 'All Store Groups'}
-            </option>
-            {storeMainSections.map((sec) => {
-              const count = cadenceScopedOffers.filter((p) => p.mainSectionId === sec.id).length;
-              if (count === 0) return null;
-              return (
-                <option key={sec.id} value={sec.id}>
-                  {sec.nameAr} ({count})
-                </option>
-              );
-            })}
-          </select>
+            onChange={setSelectedSectionId}
+            className="w-48 sm:w-56"
+            options={[
+              {
+                value: 'all',
+                label: lang === 'ar' ? 'كل المجموعات' : 'All Store Groups',
+              },
+              ...storeMainSections
+                .map((sec) => {
+                  const count = cadenceScopedOffers.filter((p) => p.mainSectionId === sec.id).length;
+                  if (count === 0) return null;
+                  return {
+                    value: sec.id,
+                    label: `${lang === 'ar' ? sec.nameAr : sec.nameEn || sec.nameAr} (${count})`,
+                  };
+                })
+                .filter((x): x is { value: string; label: string } => x !== null),
+            ]}
+          />
 
           <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
             {lang === 'ar'

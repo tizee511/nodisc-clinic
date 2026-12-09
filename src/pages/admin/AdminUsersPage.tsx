@@ -6,6 +6,7 @@ import { useDataStore } from '../../context/DataStoreContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { PERMISSION_LABELS, ROLE_META } from '../../utils/adminLabels';
 import { PermissionKey, RoleId } from '../../types/clinic';
+import { CustomSelect } from '../../components/ui/select';
 
 const ROLE_IDS: RoleId[] = ['admin', 'editor', 'reception', 'store_manager', 'reports_viewer'];
 const PERM_KEYS = Object.keys(PERMISSION_LABELS) as PermissionKey[];
@@ -129,10 +130,13 @@ export const AdminUsersPage: React.FC = () => {
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <select
+                        <CustomSelect
+                          ariaLabel={lang === 'ar' ? `دور ${u.name}` : `Role for ${u.name}`}
+                          size="sm"
+                          mobileBottomSheet={false}
                           value={u.roleId}
-                          onChange={(e) => {
-                            const nextRole = e.target.value as RoleId;
+                          onChange={(val) => {
+                            const nextRole = val as RoleId;
                             const meta = ROLE_META[nextRole];
                             setUsers((prev) =>
                               prev.map((x) =>
@@ -148,14 +152,12 @@ export const AdminUsersPage: React.FC = () => {
                             );
                             recordAudit('المستخدمون', `تعديل دور ${u.name}`, meta.ar);
                           }}
-                          className="px-2.5 py-1 rounded-lg border border-slate-300 text-xs bg-white"
-                        >
-                          {ROLE_IDS.map((rid) => (
-                            <option key={rid} value={rid}>
-                              {lang === 'ar' ? ROLE_META[rid].ar : ROLE_META[rid].en}
-                            </option>
-                          ))}
-                        </select>
+                          className="min-w-[155px]"
+                          options={ROLE_IDS.map((rid) => ({
+                            value: rid,
+                            label: lang === 'ar' ? ROLE_META[rid].ar : ROLE_META[rid].en,
+                          }))}
+                        />
                       </td>
                       <td className="px-4 py-3">
                         <button
@@ -245,17 +247,17 @@ export const AdminUsersPage: React.FC = () => {
             <label className="block text-xs font-medium text-slate-700 mb-1">
               {lang === 'ar' ? 'الدور الوظيفي' : 'Role'}
             </label>
-            <select
+            <CustomSelect
+              ariaLabel={lang === 'ar' ? 'الدور الوظيفي' : 'Role'}
+              size="sm"
+              mobileBottomSheet={false}
               value={newRole}
-              onChange={(e) => setNewRole(e.target.value as RoleId)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-            >
-              {ROLE_IDS.map((rid) => (
-                <option key={rid} value={rid}>
-                  {lang === 'ar' ? ROLE_META[rid].ar : ROLE_META[rid].en}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setNewRole(val as RoleId)}
+              options={ROLE_IDS.map((rid) => ({
+                value: rid,
+                label: lang === 'ar' ? ROLE_META[rid].ar : ROLE_META[rid].en,
+              }))}
+            />
           </div>
           <button
             type="submit"

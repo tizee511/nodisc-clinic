@@ -21,6 +21,7 @@ import { useClinic } from '../context/ClinicContext';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { BookActionButton } from '../components/BookActionLink';
+import { CustomSelect, SearchableSelect } from '../components/ui/select';
 
 type MediaTab = 'stories' | 'news' | 'videos' | 'gallery' | 'reviews';
 
@@ -594,18 +595,17 @@ export const MediaCenterPage: React.FC = () => {
                     >
                       {lang === 'ar' ? 'الحالة أو القسم المرتبط' : 'Related Recovery Pathway'}
                     </label>
-                    <select
+                    <SearchableSelect
                       id="mc-story"
+                      ariaLabel={lang === 'ar' ? 'الحالة أو القسم المرتبط' : 'Related Recovery Pathway'}
                       value={selectedStoryId}
-                      onChange={(e) => setSelectedStoryId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
-                    >
-                      {stories.map((st) => (
-                        <option key={st.id} value={st.id}>
-                          {st.title}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setSelectedStoryId}
+                      clearable={false}
+                      options={stories.map((st) => ({
+                        value: st.id,
+                        label: st.title,
+                      }))}
+                    />
                   </div>
                 )}
 
@@ -632,18 +632,17 @@ export const MediaCenterPage: React.FC = () => {
                   >
                     {t('stories.ratingLabel')}
                   </label>
-                  <select
+                  <CustomSelect
                     id="mc-rating"
-                    value={rating}
-                    onChange={(e) => setRating(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
-                  >
-                    {[5, 4, 3, 2, 1].map((n) => (
-                      <option key={n} value={n}>
-                        {n} / 5
-                      </option>
-                    ))}
-                  </select>
+                    ariaLabel={t('stories.ratingLabel')}
+                    value={String(rating)}
+                    onChange={(val) => setRating(Number(val))}
+                    mobileBottomSheet={false}
+                    options={[5, 4, 3, 2, 1].map((n) => ({
+                      value: String(n),
+                      label: `${n} / 5`,
+                    }))}
+                  />
                 </div>
 
                 <div>

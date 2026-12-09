@@ -3,6 +3,7 @@ import { Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useDataStore } from '../../context/DataStoreContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { CustomSelect } from '../../components/ui/select';
 
 export const SurveyPage: React.FC = () => {
   const { lang, t, localizedConfig } = useLanguage();
@@ -47,41 +48,39 @@ export const SurveyPage: React.FC = () => {
             className="space-y-5"
           >
             <div>
-              <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
+              <label
+                htmlFor="survey-clarity"
+                className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2"
+              >
                 {lang === 'ar'
                   ? '1. مدى وضوح المعلومات والأقسام في الموقع (من 1 إلى 5)'
                   : '1. Clarity of information and departments (1 to 5)'}
               </label>
-              <select
-                value={clarity}
-                onChange={(e) => setClarity(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-              >
-                {[5, 4, 3, 2, 1].map((v) => (
-                  <option key={v} value={v}>
-                    {v} / 5
-                  </option>
-                ))}
-              </select>
+              <CustomSelect
+                id="survey-clarity"
+                value={String(clarity)}
+                onChange={(val) => setClarity(Number(val))}
+                mobileBottomSheet={false}
+                options={[5, 4, 3, 2, 1].map((v) => ({ value: String(v), label: `${v} / 5` }))}
+              />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
+              <label
+                htmlFor="survey-ease"
+                className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2"
+              >
                 {lang === 'ar'
                   ? '2. سهولة الوصول إلى طلب الموعد والمتجر (من 1 إلى 5)'
                   : '2. Ease of reaching Appointment Booking and Pharmacy Store (1 to 5)'}
               </label>
-              <select
-                value={ease}
-                onChange={(e) => setEase(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-              >
-                {[5, 4, 3, 2, 1].map((v) => (
-                  <option key={v} value={v}>
-                    {v} / 5
-                  </option>
-                ))}
-              </select>
+              <CustomSelect
+                id="survey-ease"
+                value={String(ease)}
+                onChange={(val) => setEase(Number(val))}
+                mobileBottomSheet={false}
+                options={[5, 4, 3, 2, 1].map((v) => ({ value: String(v), label: `${v} / 5` }))}
+              />
             </div>
 
             <div>

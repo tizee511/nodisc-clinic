@@ -104,6 +104,10 @@ interface DataStoreContextValue {
   // Core Clinic Entities
   departments: Department[];
   setDepartments: React.Dispatch<React.SetStateAction<Department[]>>;
+  draftDepartments: Department[];
+  saveDepartmentDraft: (dept: Department) => void;
+  publishDepartment: (deptOrId: Department | string) => void;
+  discardDepartmentDraft: (deptId: string) => void;
   doctors: Doctor[];
   setDoctors: React.Dispatch<React.SetStateAction<Doctor[]>>;
   services: MedicalService[];
@@ -255,9 +259,89 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   };
 
-  const [departments, setDepartments] = useState<Department[]>(
-    departmentsData.map((d, i) => ({ ...d, order: i + 1, status: 'published' }))
-  );
+  const [departments, setDepartmentsState] = useState<Department[]>(() => {
+    const draft = clinicContentService.loadDraftSnapshot();
+    if (draft?.departmentsPublished && draft.departmentsPublished.length > 0) {
+      return draft.departmentsPublished;
+    }
+    return departmentsData.map((d, i) => ({ ...d, order: i + 1, status: 'published' }));
+  });
+
+  const [draftDepartments, setDraftDepartmentsState] = useState<Department[]>(() => {
+    const draft = clinicContentService.loadDraftSnapshot();
+    if (draft?.departmentsDraft && draft.departmentsDraft.length > 0) {
+      return draft.departmentsDraft;
+    }
+    if (draft?.departmentsPublished && draft.departmentsPublished.length > 0) {
+      return draft.departmentsPublished;
+    }
+    return departmentsData.map((d, i) => ({ ...d, order: i + 1, status: 'published' }));
+  });
+
+  const setDepartments: React.Dispatch<React.SetStateAction<Department[]>> = (updater) => {
+    setDepartmentsState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      clinicContentService.saveDraftSnapshot({ departmentsPublished: next });
+      return next;
+    });
+  };
+
+  const saveDepartmentDraft = (dept: Department) => {
+    setDraftDepartmentsState((prev) => {
+      const exists = prev.some((d) => d.id === dept.id);
+      const next = exists
+        ? prev.map((d) => (d.id === dept.id ? dept : d))
+        : [...prev, { ...dept, order: prev.length + 1 }];
+      clinicContentService.saveDraftSnapshot({ departmentsDraft: next });
+      return next;
+    });
+    recordAudit('الأقسام', 'حفظ مسودة قسم', dept.nameAr);
+  };
+
+  const publishDepartment = (deptOrId: Department | string) => {
+    const targetId = typeof deptOrId === 'string' ? deptOrId : deptOrId.id;
+    const resolvedDept: Department | undefined =
+      typeof deptOrId === 'string'
+        ? draftDepartments.find((d) => d.id === targetId) ||
+          departments.find((d) => d.id === targetId)
+        : deptOrId;
+    if (!resolvedDept) return;
+
+    const publishedRecord: Department = {
+      ...resolvedDept,
+      status: resolvedDept.status === 'archived' ? 'archived' : 'published',
+    };
+
+    setDraftDepartmentsState((prev) => {
+      const exists = prev.some((d) => d.id === publishedRecord.id);
+      const next = exists
+        ? prev.map((d) => (d.id === publishedRecord.id ? publishedRecord : d))
+        : [...prev, publishedRecord];
+      clinicContentService.saveDraftSnapshot({ departmentsDraft: next });
+      return next;
+    });
+
+    setDepartmentsState((prev) => {
+      const exists = prev.some((d) => d.id === publishedRecord.id);
+      const next = exists
+        ? prev.map((d) => (d.id === publishedRecord.id ? publishedRecord : d))
+        : [...prev, publishedRecord];
+      clinicContentService.saveDraftSnapshot({ departmentsPublished: next });
+      return next;
+    });
+
+    recordAudit('الأقسام', 'نشر بيانات قسم', publishedRecord.nameAr);
+  };
+
+  const discardDepartmentDraft = (deptId: string) => {
+    const published = departments.find((d) => d.id === deptId);
+    setDraftDepartmentsState((prev) => {
+      const next = published ? prev.map((d) => (d.id === deptId ? published : d)) : prev.filter((d) => d.id !== deptId);
+      clinicContentService.saveDraftSnapshot({ departmentsDraft: next });
+      return next;
+    });
+    recordAudit('الأقسام', 'إلغاء مسودة قسم والعودة للمنشور', published?.nameAr || deptId);
+  };
   const [doctors, setDoctors] = useState<Doctor[]>(
     doctorsData.map((d) => ({ ...d, status: 'published' }))
   );
@@ -1089,7 +1173,9 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setHomepageSectionsState(homepageSectionsSeed);
     setHeroSlidesState(heroSlidesSeed);
     setHomeHero(initialHomeHero);
-    setDepartments(departmentsData.map((d, i) => ({ ...d, order: i + 1, status: 'published' })));
+    const seedDepts = departmentsData.map((d, i) => ({ ...d, order: i + 1, status: 'published' as const }));
+    setDepartmentsState(seedDepts);
+    setDraftDepartmentsState(seedDepts);
     setDoctors(doctorsData.map((d) => ({ ...d, status: 'published' })));
     setServices(servicesData.map((s) => ({ ...s, status: 'published' })));
     setLibrary(libraryData.map((l) => ({ ...l, status: 'published' })));
@@ -1147,6 +1233,10 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setHomeHero,
         departments,
         setDepartments,
+        draftDepartments,
+        saveDepartmentDraft,
+        publishDepartment,
+        discardDepartmentDraft,
         doctors,
         setDoctors,
         services,

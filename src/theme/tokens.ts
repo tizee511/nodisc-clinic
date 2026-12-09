@@ -61,32 +61,152 @@ export const semanticColors = {
   },
 } as const;
 
-export const departmentAccents = {
+export interface DepartmentAccentTheme {
+  primary: string;
+  accent: string;
+  gold: string;
+  /** High-contrast foreground text color suitable for Light Mode surfaces */
+  lightText: string;
+  /** Soft background tint for Light Mode */
+  lightTint: string;
+  /** Soft border color for Light Mode */
+  lightBorder: string;
+  /** High-contrast foreground text color suitable for Dark Mode surfaces (#0F172A / #1E293B) */
+  darkText: string;
+  /** Soft background tint for Dark Mode */
+  darkTint: string;
+  /** Soft border color for Dark Mode */
+  darkBorder: string;
+  /** Prebuilt badge classes preserving compatibility */
+  badgeLight: string;
+  badgeDark: string;
+}
+
+export const departmentAccents: Record<string, DepartmentAccentTheme> = {
   neurosurgery: {
     primary: '#1B4965',
     accent: '#5FA8D3',
+    gold: '#D4A843',
+    lightText: '#1B4965',
+    lightTint: '#F0F7FB',
+    lightBorder: 'rgba(27, 73, 101, 0.22)',
+    darkText: '#93C5FD',
+    darkTint: 'rgba(27, 73, 101, 0.28)',
+    darkBorder: 'rgba(95, 168, 211, 0.35)',
     badgeLight: 'bg-[#F0F7FB] text-[#1B4965] border-[#1B4965]/20',
     badgeDark: 'dark:bg-[#143344] dark:text-[#97CDE9] dark:border-[#5FA8D3]/30',
   },
   pain: {
-    primary: '#143344',
-    accent: '#D4A843',
-    badgeLight: 'bg-[#FBF8EE] text-[#9B7125] border-[#D4A843]/30',
-    badgeDark: 'dark:bg-[#1B4965]/30 dark:text-[#E0C279] dark:border-[#D4A843]/35',
+    primary: '#115E59',
+    accent: '#2DD4BF',
+    gold: '#D4A843',
+    lightText: '#115E59',
+    lightTint: '#F0FDFA',
+    lightBorder: 'rgba(17, 94, 89, 0.24)',
+    darkText: '#5EEAD4',
+    darkTint: 'rgba(17, 94, 89, 0.28)',
+    darkBorder: 'rgba(45, 212, 191, 0.35)',
+    badgeLight: 'bg-teal-50 text-[#115E59] border-[#115E59]/25',
+    badgeDark: 'dark:bg-teal-950/60 dark:text-[#5EEAD4] dark:border-[#2DD4BF]/35',
   },
   rehabilitation: {
-    primary: '#1B6B9C',
-    accent: '#059669',
-    badgeLight: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    badgeDark: 'dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-700/40',
+    primary: '#166534',
+    accent: '#86EFAC',
+    gold: '#D4A843',
+    lightText: '#166534',
+    lightTint: '#F0FDF4',
+    lightBorder: 'rgba(22, 101, 52, 0.24)',
+    darkText: '#86EFAC',
+    darkTint: 'rgba(22, 101, 52, 0.28)',
+    darkBorder: 'rgba(134, 239, 172, 0.35)',
+    badgeLight: 'bg-emerald-50 text-[#166534] border-[#166534]/25',
+    badgeDark: 'dark:bg-emerald-950/50 dark:text-[#86EFAC] dark:border-[#86EFAC]/35',
   },
   pharmacy: {
-    primary: '#1B4965',
-    accent: '#4392C3',
-    badgeLight: 'bg-sky-50 text-[#1B4965] border-sky-200',
-    badgeDark: 'dark:bg-[#143344] dark:text-[#97CDE9] dark:border-[#5FA8D3]/30',
+    primary: '#1D4ED8',
+    accent: '#93C5FD',
+    gold: '#D4A843',
+    lightText: '#1E40AF',
+    lightTint: '#EFF6FF',
+    lightBorder: 'rgba(29, 78, 216, 0.24)',
+    darkText: '#93C5FD',
+    darkTint: 'rgba(29, 78, 216, 0.26)',
+    darkBorder: 'rgba(147, 197, 253, 0.35)',
+    badgeLight: 'bg-blue-50 text-[#1E40AF] border-blue-200',
+    badgeDark: 'dark:bg-blue-950/50 dark:text-[#93C5FD] dark:border-[#93C5FD]/35',
   },
-} as const;
+};
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const clean = hex.replace('#', '').trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+  const int = parseInt(clean, 16);
+  return { r: (int >> 16) & 255, g: (int >> 8) & 255, b: int & 255 };
+}
+
+function getRelativeLuminance(hex: string): number {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return 0.2;
+  const channel = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
+}
+
+export function getContrastRatio(hex1: string, hex2: string): number {
+  const l1 = getRelativeLuminance(hex1);
+  const l2 = getRelativeLuminance(hex2);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Resolves WCAG AA calibrated accent tokens for built-in or newly added custom departments.
+ */
+export function resolveDepartmentAccent(
+  deptId: string,
+  customTheme?: { primary: string; accent: string; gold?: string }
+): DepartmentAccentTheme {
+  const preset = departmentAccents[deptId];
+  if (!customTheme) {
+    return preset || departmentAccents.neurosurgery;
+  }
+
+  const primary = customTheme.primary || preset?.primary || brandColors.primary;
+  const accent = customTheme.accent || preset?.accent || brandColors.secondary;
+  const gold = customTheme.gold || preset?.gold || brandColors.gold;
+
+  // Ensure Light Mode foreground >= 4.5:1 against #FFFFFF / #F8FAFC
+  const lightText =
+    getContrastRatio(primary, '#FFFFFF') >= 4.5
+      ? primary
+      : preset?.lightText || brandColors.primary;
+
+  // Ensure Dark Mode foreground >= 4.5:1 against #0F172A / #1E293B
+  const darkText =
+    getContrastRatio(accent, '#1E293B') >= 4.5
+      ? accent
+      : preset?.darkText || '#93C5FD';
+
+  const primaryRgb = hexToRgb(primary) || { r: 27, g: 73, b: 101 };
+  const accentRgb = hexToRgb(accent) || { r: 95, g: 168, b: 211 };
+
+  return {
+    primary,
+    accent,
+    gold,
+    lightText,
+    lightTint: `rgba(${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}, 0.07)`,
+    lightBorder: `rgba(${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}, 0.22)`,
+    darkText,
+    darkTint: `rgba(${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}, 0.28)`,
+    darkBorder: `rgba(${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}, 0.36)`,
+    badgeLight: preset?.badgeLight || 'bg-slate-50 text-[#1B4965] border-slate-200',
+    badgeDark: preset?.badgeDark || 'dark:bg-slate-800 dark:text-[#97CDE9] dark:border-slate-700',
+  };
+}
 
 export const spacingScale = {
   xs: '0.25rem', // 4px

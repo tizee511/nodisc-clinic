@@ -203,7 +203,21 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const departments = isEn
-    ? activeDepartments.map((d) => ({ ...d, ...(enDepartments[d.id] || {}) }))
+    ? activeDepartments.map((d) => {
+        const staticEn = enDepartments[d.id] || {};
+        return {
+          ...d,
+          ...staticEn,
+          nameAr: d.nameEn || staticEn.nameAr || d.nameAr,
+          nameEn: d.nameAr || staticEn.nameEn || d.nameEn,
+          shortDesc: d.shortDescEn || staticEn.shortDesc || d.shortDesc,
+          fullOverview: d.fullOverviewEn || staticEn.fullOverview || d.fullOverview,
+          scopeItems: d.scopeItemsEn && d.scopeItemsEn.length > 0 ? d.scopeItemsEn : staticEn.scopeItems || d.scopeItems,
+          contactNote: d.contactNoteEn || staticEn.contactNote || d.contactNote,
+          workingHoursNote: d.workingHoursNoteEn || staticEn.workingHoursNote || d.workingHoursNote,
+          ctaLabel: d.ctaLabelEn || staticEn.ctaLabel || d.ctaLabel,
+        };
+      })
     : activeDepartments;
 
   const activeDoctors = store.doctors.filter((d) => d.status !== 'archived' && d.status !== 'draft');

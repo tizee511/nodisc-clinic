@@ -1,4 +1,4 @@
-import { HeroSlideConfig, HomepageSectionConfig } from '../types/clinic';
+import { Department, HeroSlideConfig, HomepageSectionConfig } from '../types/clinic';
 
 export const PUBLIC_CMS_STORAGE_KEY = 'nodisc_public_cms_v1';
 
@@ -44,6 +44,8 @@ export interface PublicCmsDraftSnapshot {
   savedAt: string;
   homepageSections?: HomepageSectionConfig[];
   heroSlides?: HeroSlideConfig[];
+  departmentsPublished?: Department[];
+  departmentsDraft?: Department[];
   seoDefaults?: {
     siteNameAr: string;
     siteNameEn: string;

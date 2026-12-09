@@ -15,6 +15,7 @@ import { useDataStore } from '../../context/DataStoreContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { APPOINTMENT_STATUS_LABELS } from '../../utils/adminLabels';
 import { AppointmentStatus, AppointmentSubmission } from '../../types/clinic';
+import { CustomSelect, toDepartmentOptions } from '../../components/ui/select';
 
 export const AdminBookingsPage: React.FC = () => {
   const {
@@ -133,31 +134,32 @@ export const AdminBookingsPage: React.FC = () => {
             />
           </div>
 
-          <select
+          <CustomSelect
+            ariaLabel={lang === 'ar' ? 'تصفية حسب القسم' : 'Filter by department'}
+            size="sm"
             value={deptFilter}
-            onChange={(e) => setDeptFilter(e.target.value)}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">{lang === 'ar' ? 'كل الأقسام' : 'All Departments'}</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.nameAr}
-              </option>
-            ))}
-          </select>
+            onChange={setDeptFilter}
+            className="w-full sm:w-48"
+            options={[
+              { value: 'all', label: lang === 'ar' ? 'كل الأقسام' : 'All Departments' },
+              ...toDepartmentOptions(departments, lang),
+            ]}
+          />
 
-          <select
+          <CustomSelect
+            ariaLabel={lang === 'ar' ? 'تصفية حسب الحالة' : 'Filter by status'}
+            size="sm"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">{lang === 'ar' ? 'كل الحالات' : 'All Statuses'}</option>
-            {Object.entries(APPOINTMENT_STATUS_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {lang === 'ar' ? v.ar : v.en}
-              </option>
-            ))}
-          </select>
+            onChange={setStatusFilter}
+            className="w-full sm:w-44"
+            options={[
+              { value: 'all', label: lang === 'ar' ? 'كل الحالات' : 'All Statuses' },
+              ...Object.entries(APPOINTMENT_STATUS_LABELS).map(([k, v]) => ({
+                value: k,
+                label: lang === 'ar' ? v.ar : v.en,
+              })),
+            ]}
+          />
 
           <input
             type="date"
@@ -428,14 +430,23 @@ export const AdminBookingsPage: React.FC = () => {
                 </div>
                 <div className="text-xs">
                   <label className="block font-semibold text-slate-700 mb-1">الفترة</label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="الفترة"
+                    size="sm"
+                    mobileBottomSheet={false}
                     value={drawerPeriod}
-                    onChange={(e) => setDrawerPeriod(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                  >
-                    <option value="الفترة الصباحية (09:00 – 01:30)">الفترة الصباحية (09:00 – 01:30)</option>
-                    <option value="الفترة المسائية (04:00 – 08:30)">الفترة المسائية (04:00 – 08:30)</option>
-                  </select>
+                    onChange={setDrawerPeriod}
+                    options={[
+                      {
+                        value: 'الفترة الصباحية (09:00 – 01:30)',
+                        label: 'الفترة الصباحية (09:00 – 01:30)',
+                      },
+                      {
+                        value: 'الفترة المسائية (04:00 – 08:30)',
+                        label: 'الفترة المسائية (04:00 – 08:30)',
+                      },
+                    ]}
+                  />
                 </div>
                 <div className="text-xs">
                   <label className="block font-semibold text-slate-700 mb-1">ملاحظة داخلية للاستقبال</label>

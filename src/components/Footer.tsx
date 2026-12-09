@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useClinic } from '../context/ClinicContext';
 import { ClinicLogoMark } from './ClinicLogoMark';
 import { getShortWalletLabel, WalletBrandIcon } from './PaymentMethodIcons';
+import { CustomSelect } from './ui/select';
 
 export const Footer: React.FC = () => {
   const { lang, setLang, t, localizedConfig, departments } = useLanguage();
@@ -104,18 +105,20 @@ export const Footer: React.FC = () => {
                 <label htmlFor="footer-currency" className="text-slate-400">
                   {t('common.currencyLabel')}:
                 </label>
-                <select
+                <CustomSelect
                   id="footer-currency"
+                  ariaLabel={t('common.currencyLabel')}
+                  size="sm"
+                  mobileBottomSheet={false}
                   value={currencyCode}
-                  onChange={(e) => setCurrencyCode(e.target.value)}
-                  className="bg-[#143344] border border-[#334155] rounded px-2 py-1 text-xs text-white"
-                >
-                  {Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => (
-                    <option key={code} value={code}>
-                      {info.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCurrencyCode}
+                  options={Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => ({
+                    value: code,
+                    label: info.label,
+                  }))}
+                  className="min-w-[145px]"
+                  triggerClassName="!bg-[#143344] !border-[#334155] !text-white hover:!border-[#5FA8D3] min-h-[34px] py-1 px-2.5 text-xs rounded-lg"
+                />
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-slate-400">{t('nav.languageLabel')}:</span>

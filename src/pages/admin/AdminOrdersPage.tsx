@@ -15,6 +15,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { ORDER_STATUS_LABELS } from '../../utils/adminLabels';
 import { OrderFulfillmentStatus, OrderRecord } from '../../types/clinic';
+import { CustomSelect } from '../../components/ui/select';
 
 export const AdminOrdersPage: React.FC = () => {
   const {
@@ -112,18 +113,20 @@ export const AdminOrdersPage: React.FC = () => {
             />
           </div>
 
-          <select
+          <CustomSelect
+            ariaLabel="تصفية حسب حالة التنفيذ"
+            size="sm"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">كل حالات التنفيذ</option>
-            {Object.entries(ORDER_STATUS_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {lang === 'ar' ? v.ar : v.en}
-              </option>
-            ))}
-          </select>
+            onChange={setStatusFilter}
+            className="w-full sm:w-52"
+            options={[
+              { value: 'all', label: 'كل حالات التنفيذ' },
+              ...Object.entries(ORDER_STATUS_LABELS).map(([k, v]) => ({
+                value: k,
+                label: lang === 'ar' ? v.ar : v.en,
+              })),
+            ]}
+          />
         </div>
 
         <span className="text-xs text-slate-500 tabular-nums">عدد الطلبات: {filtered.length}</span>
@@ -402,18 +405,21 @@ export const AdminOrdersPage: React.FC = () => {
 
               {canManage && (
                 <form onSubmit={handleAddPayment} className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <select
+                  <CustomSelect
+                    ariaLabel="طريقة التحصيل"
+                    size="sm"
+                    mobileBottomSheet={false}
                     value={newPayMethod}
-                    onChange={(e) => {
-                      const val = e.target.value as 'cod' | 'epayment';
-                      setNewPayMethod(val);
-                      setNewPayLabel(val === 'cod' ? 'تحصيل نقدي' : 'تحويل محفظة إلكترونية');
+                    onChange={(val) => {
+                      const next = val as 'cod' | 'epayment';
+                      setNewPayMethod(next);
+                      setNewPayLabel(next === 'cod' ? 'تحصيل نقدي' : 'تحويل محفظة إلكترونية');
                     }}
-                    className="px-2.5 py-2 rounded border border-slate-300 bg-white"
-                  >
-                    <option value="cod">تحصيل نقدي</option>
-                    <option value="epayment">دفع إلكتروني</option>
-                  </select>
+                    options={[
+                      { value: 'cod', label: 'تحصيل نقدي' },
+                      { value: 'epayment', label: 'دفع إلكتروني' },
+                    ]}
+                  />
                   <input
                     type="number"
                     min={1}
