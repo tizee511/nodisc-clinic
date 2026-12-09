@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
+import { Award, Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { STORE_COUPONS, useClinic } from '../../context/ClinicContext';
+import {
+  LOYALTY_MIN_REDEEM_POINTS,
+  LOYALTY_POINT_VALUE_YER,
+  STORE_COUPONS,
+  useClinic,
+} from '../../context/ClinicContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { SafeImage } from '../../components/SafeImage';
 
@@ -15,6 +20,12 @@ export const CartPage: React.FC = () => {
     couponDiscountYER,
     applyCoupon,
     clearCoupon,
+    loyaltyPoints,
+    redeemPointsEnabled,
+    toggleRedeemPoints,
+    pointsToRedeem,
+    loyaltyDiscountYER,
+    cartEarnablePoints,
     updateCartQuantity,
     removeFromCart,
     clearCart,
@@ -28,7 +39,8 @@ export const CartPage: React.FC = () => {
     cartSubtotalYER >= localizedConfig.payment.freeDeliveryThresholdYER || cart.length === 0
       ? 0
       : localizedConfig.payment.deliveryFeeYER;
-  const totalYER = Math.max(0, cartSubtotalYER - couponDiscountYER) + deliveryFee;
+  const totalYER =
+    Math.max(0, cartSubtotalYER - couponDiscountYER - loyaltyDiscountYER) + deliveryFee;
 
   const handleApplyCoupon = (code: string) => {
     const res = applyCoupon(code);
@@ -270,6 +282,59 @@ export const CartPage: React.FC = () => {
                 {couponMsg && !appliedCoupon && (
                   <p className={`text-[11px] ${couponMsg.ok ? 'text-emerald-700' : 'text-red-600'}`}>
                     {couponMsg.text}
+                  </p>
+                )}
+              </div>
+
+              {loyaltyDiscountYER > 0 && (
+                <div className="flex justify-between text-emerald-700 font-medium">
+                  <span>
+                    {lang === 'ar'
+                      ? `خصم نقاط الولاء (${pointsToRedeem} نقطة)`
+                      : `Loyalty Discount (${pointsToRedeem} pts)`}
+                  </span>
+                  <span className="tabular-nums">-{formatPrice(loyaltyDiscountYER)}</span>
+                </div>
+              )}
+
+              {/* Loyalty Points Redemption & Earning Box */}
+              <div className="p-3 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2 text-emerald-800 font-bold">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Award className="w-4 h-4 shrink-0" />
+                    <span>
+                      {lang === 'ar'
+                        ? `رصيدك: ${loyaltyPoints} نقطة`
+                        : `Your Balance: ${loyaltyPoints} pts`}
+                    </span>
+                  </span>
+                  <span className="text-[11px]">
+                    +{cartEarnablePoints} {lang === 'ar' ? 'نقطة مكتسبة' : 'pts earned'}
+                  </span>
+                </div>
+
+                {loyaltyPoints >= LOYALTY_MIN_REDEEM_POINTS ? (
+                  <label className="flex items-center justify-between gap-2 pt-1 border-t border-emerald-200/60 cursor-pointer text-slate-800">
+                    <span className="font-medium">
+                      {lang === 'ar'
+                        ? `استبدال النقاط (خصم حتى ${formatPrice(
+                            loyaltyPoints * LOYALTY_POINT_VALUE_YER
+                          )})`
+                        : `Redeem points (up to ${formatPrice(
+                            loyaltyPoints * LOYALTY_POINT_VALUE_YER
+                          )})`}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={redeemPointsEnabled}
+                      onChange={toggleRedeemPoints}
+                    />
+                  </label>
+                ) : (
+                  <p className="text-[11px] text-emerald-700">
+                    {lang === 'ar'
+                      ? `الحد الأدنى للاستبدال ${LOYALTY_MIN_REDEEM_POINTS} نقطة.`
+                      : `Minimum ${LOYALTY_MIN_REDEEM_POINTS} pts required to redeem.`}
                   </p>
                 )}
               </div>

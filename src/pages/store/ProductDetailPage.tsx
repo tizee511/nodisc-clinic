@@ -1,8 +1,20 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
+import {
+  Award,
+  BellRing,
+  Check,
+  Heart,
+  Minus,
+  Plus,
+  QrCode,
+  ShoppingBag,
+  Sparkles,
+  Stethoscope,
+  Zap,
+} from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { useClinic } from '../../context/ClinicContext';
+import { calculateProductLoyaltyPoints, useClinic } from '../../context/ClinicContext';
 import { useDataStore } from '../../context/DataStoreContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { SafeImage } from '../../components/SafeImage';
@@ -12,11 +24,19 @@ import {
 } from '../../components/store/ProductReviewsSection';
 import { RelatedProductsCarousel } from '../../components/store/RelatedProductsCarousel';
 import { StockStatusBadge } from '../../components/store/StockStatusBadge';
+import { PharmacistConsultModal } from '../../components/store/PharmacistConsultModal';
+import { isProductOnOffer, resolveOfferCadence } from '../../utils/offers';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { lang, t, products, productCategories, storeMainSections } = useLanguage();
-  const { addToCart, formatPrice, isInWishlist, toggleWishlist } = useClinic();
+  const {
+    addToCart,
+    formatPrice,
+    isInWishlist,
+    toggleWishlist,
+    addMedicationReminder,
+  } = useClinic();
   const { getProductReviews } = useDataStore();
 
   const product = products.find((p) => p.slug === slug || p.id === slug);
@@ -25,6 +45,8 @@ export const ProductDetailPage: React.FC = () => {
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+  const [consultOpen, setConsultOpen] = useState(false);
+  const [reminderSaved, setReminderSaved] = useState(false);
 
   React.useEffect(() => {
     setSelectedOption(product?.options?.[0]);
@@ -159,9 +181,25 @@ export const ProductDetailPage: React.FC = () => {
               <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1">
                 {product.name}
               </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                {t('store.product.unit')}: {product.unit}
-              </p>
+              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-500">
+                <span>
+                  {t('store.product.unit')}: {product.unit}
+                </span>
+                {product.barcode && (
+                  <span
+                    dir="ltr"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono font-semibold text-slate-700"
+                  >
+                    <QrCode className="w-3 h-3 text-[#0F4C5C]" />
+                    {product.barcode}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
+                  <Award className="w-3 h-3" />+
+                  {calculateProductLoyaltyPoints(product.priceYER) * qty}{' '}
+                  {lang === 'ar' ? 'نقطة ولاء' : 'Loyalty pts'}
+                </span>
+              </div>
 
               {/* Clickable Star Rating Summary */}
               <a
@@ -211,7 +249,28 @@ export const ProductDetailPage: React.FC = () => {
               )}
               {product.offerLabelAr && (
                 <span className="text-xs font-semibold text-rose-700">
-                  {product.offerLabelAr}
+                  {lang === 'ar' ? product.offerLabelAr : product.offerLabelEn || product.offerLabelAr}
+                </span>
+              )}
+              {isProductOnOffer(product) && (
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold ${
+                    resolveOfferCadence(product) === 'daily'
+                      ? 'bg-amber-100 text-amber-900 border border-amber-200'
+                      : 'bg-sky-50 text-[#0F4C5C] border border-sky-200'
+                  }`}
+                >
+                  {resolveOfferCadence(product) === 'daily' ? (
+                    <>
+                      <Zap className="w-3 h-3 shrink-0" />
+                      <span>{lang === 'ar' ? 'عرض يومي' : 'Daily Deal'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3 shrink-0" />
+                      <span>{lang === 'ar' ? 'عرض موسمي' : 'Seasonal Offer'}</span>
+                    </>
+                  )}
                 </span>
               )}
             </div>
@@ -385,6 +444,59 @@ export const ProductDetailPage: React.FC = () => {
                 </button>
               </div>
             )}
+            {/* Smart Pharmacy Actions: Ask Pharmacist & Dose Reminder */}
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setConsultOpen(true)}
+                className="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50/75 hover:bg-[#0F4C5C] text-[#0F4C5C] hover:text-white text-xs font-bold transition-colors"
+              >
+                <Stethoscope className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'ar' ? 'اسأل الصيدلي عن هذا المنتج' : 'Ask Pharmacist'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  addMedicationReminder({
+                    medicationName: product.name,
+                    dosageNote:
+                      lang === 'ar'
+                        ? 'وفق إرشادات الصيدلي — جرعة يومية'
+                        : 'As advised by pharmacist — daily intake',
+                    times: ['09:00'],
+                    productId: product.id,
+                  });
+                  setReminderSaved(true);
+                  setTimeout(() => setReminderSaved(false), 3000);
+                }}
+                className={`btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors ${
+                  reminderSaved
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'border-amber-200 bg-amber-50/75 hover:bg-amber-100 text-amber-800'
+                }`}
+              >
+                {reminderSaved ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>
+                      {lang === 'ar'
+                        ? 'أُضيف لمنبه الأدوية (09:00)'
+                        : 'Added to Reminders (09:00)'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <BellRing className="w-3.5 h-3.5" />
+                    <span>
+                      {lang === 'ar' ? 'تذكير بموعد الجرعة' : 'Add Dose Reminder'}
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -394,6 +506,13 @@ export const ProductDetailPage: React.FC = () => {
 
       {/* Sequential Related Products Carousel Below Customer Reviews */}
       <RelatedProductsCarousel currentProduct={product} />
+
+      <PharmacistConsultModal
+        isOpen={consultOpen}
+        onClose={() => setConsultOpen(false)}
+        productName={product.name}
+        productBarcode={product.barcode}
+      />
     </div>
   );
 };

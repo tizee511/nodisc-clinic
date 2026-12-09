@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, Search, ShoppingBag } from 'lucide-react';
+import { Check, QrCode, Search, ShoppingBag } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
@@ -8,6 +8,7 @@ import { SafeImage } from '../../components/SafeImage';
 import { getFilterTabClass, ScrollableFilterBar } from '../../components/ScrollableFilterBar';
 import { StoreMainGroupsFilterBar } from '../../components/store/StoreMainGroupsFilterBar';
 import { StockStatusBadge } from '../../components/store/StockStatusBadge';
+import { BarcodeScannerModal } from '../../components/store/BarcodeScannerModal';
 
 export const StoreCategoryPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -27,6 +28,7 @@ export const StoreCategoryPage: React.FC = () => {
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
   const [query, setQuery] = useState('');
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  const [barcodeOpen, setBarcodeOpen] = useState(false);
 
   // Sync if URL changes
   React.useEffect(() => {
@@ -50,7 +52,12 @@ export const StoreCategoryPage: React.FC = () => {
       if (selectedMainSecId !== 'all' && p.mainSectionId !== selectedMainSecId) return false;
       if (selectedCatId !== 'all' && p.categoryId !== selectedCatId) return false;
       if (inStockOnly && !p.inStock) return false;
-      if (q && !p.name.toLowerCase().includes(q) && !p.shortDesc.toLowerCase().includes(q)) {
+      if (
+        q &&
+        !p.name.toLowerCase().includes(q) &&
+        !p.shortDesc.toLowerCase().includes(q) &&
+        !(p.barcode && p.barcode.toLowerCase().includes(q))
+      ) {
         return false;
       }
       return true;
@@ -153,15 +160,26 @@ export const StoreCategoryPage: React.FC = () => {
       {/* Filter & Sort Controls */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="w-full lg:w-auto flex flex-wrap items-center gap-3">
-          <div className="relative w-full sm:w-56">
-            <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('store.searchPlaceholder')}
-              className="ps-9 pe-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm w-full"
-            />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-56">
+              <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('store.searchPlaceholder')}
+                className="ps-9 pe-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm w-full"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setBarcodeOpen(true)}
+              aria-label={lang === 'ar' ? 'البحث بالباركود' : 'Barcode Scan'}
+              title={lang === 'ar' ? 'البحث بالباركود' : 'Barcode Scan'}
+              className="p-2 rounded-lg border border-slate-300 bg-sky-50 text-[#0F4C5C] hover:bg-[#0F4C5C] hover:text-white transition-colors shrink-0"
+            >
+              <QrCode className="w-4 h-4" />
+            </button>
           </div>
 
           <select
@@ -326,6 +344,8 @@ export const StoreCategoryPage: React.FC = () => {
           })}
         </div>
       )}
+
+      <BarcodeScannerModal isOpen={barcodeOpen} onClose={() => setBarcodeOpen(false)} />
     </div>
   );
 };

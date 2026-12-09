@@ -3,12 +3,12 @@ import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export const getFilterTabClass = (isActive: boolean, compact = false) =>
-  `btn-interactive inline-flex items-center gap-1.5 rounded-xl font-semibold border whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C5C] ${
+  `btn-interactive inline-flex items-center gap-1.5 rounded-xl font-semibold border whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5FA8D3] ${
     compact ? 'px-3.5 py-1.5 text-xs' : 'px-4 py-2 text-xs sm:text-sm'
   } ${
     isActive
-      ? 'btn-sheen bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white border-[#0284C7] shadow-[0_6px_16px_-4px_rgba(2,132,199,0.45)]'
-      : 'bg-white/90 text-slate-700 border-slate-200/80 hover:text-[#0F4C5C] hover:border-[#0F4C5C]/40 hover:bg-sky-50/90 shadow-2xs'
+      ? 'btn-sheen bg-gradient-to-r from-[#1B4965] to-[#143344] text-white border-[#1B4965] dark:from-[#1B4965] dark:to-[#2787BE] dark:border-[#5FA8D3] shadow-[0_6px_16px_-4px_rgba(27,73,101,0.4)]'
+      : 'bg-white/95 dark:bg-[#1E293B] text-[#1E293B] dark:text-[#CBD5E1] border-[#E2E8F0] dark:border-[#334155] hover:text-[#1B4965] dark:hover:text-[#97CDE9] hover:border-[#5FA8D3] hover:bg-[#F0F7FB] dark:hover:bg-[#243449] shadow-2xs'
   }`;
 
 interface ScrollableFilterBarProps {
@@ -153,15 +153,15 @@ export const ScrollableFilterBar: React.FC<ScrollableFilterBarProps> = ({
 
   const containerSurfaceClass =
     surface === 'featured'
-      ? 'bg-gradient-to-b from-white via-white to-sky-50/55 border border-[#0F4C5C]/25 rounded-2xl p-2 shadow-[0_12px_30px_-12px_rgba(15,76,92,0.28)] ring-2 ring-sky-200/45'
+      ? 'bg-gradient-to-b from-white via-white to-[#F0F7FB] dark:from-[#1E293B] dark:via-[#1E293B] dark:to-[#0B1F2B] border border-[#1B4965]/25 dark:border-[#334155] rounded-2xl p-2 shadow-[0_12px_30px_-12px_rgba(27,73,101,0.25)] ring-2 ring-[#5FA8D3]/25 dark:ring-[#5FA8D3]/15'
       : surface === 'elevated'
-      ? 'bg-gradient-to-b from-white to-sky-50/30 border border-[#0F4C5C]/22 rounded-2xl p-1.5 shadow-[0_10px_26px_-10px_rgba(15,76,92,0.22)] ring-1 ring-sky-200/40'
-      : 'bg-slate-50/90 border border-slate-200/90 rounded-xl p-1.5 shadow-xs ring-1 ring-white/70';
+      ? 'bg-gradient-to-b from-white to-[#F0F7FB]/50 dark:from-[#1E293B] dark:to-[#0B1F2B]/80 border border-[#E2E8F0] dark:border-[#334155] rounded-2xl p-1.5 shadow-[0_10px_26px_-10px_rgba(27,73,101,0.18)] ring-1 ring-[#5FA8D3]/20 dark:ring-0'
+      : 'bg-slate-50/90 dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] rounded-xl p-1.5 shadow-xs ring-1 ring-white/70 dark:ring-0';
 
   const fadeFrom =
     surface === 'inset'
-      ? 'from-slate-50 via-slate-50/80'
-      : 'from-white via-white/80';
+      ? 'from-slate-50 via-slate-50/80 dark:from-[#0B1F2B] dark:via-[#0B1F2B]/80'
+      : 'from-white via-white/80 dark:from-[#1E293B] dark:via-[#1E293B]/80';
 
   const arrowBtnSize = surface === 'featured' ? 'w-9 h-9' : 'w-9 h-9 sm:w-8 sm:h-8';
 
@@ -171,12 +171,12 @@ export const ScrollableFilterBar: React.FC<ScrollableFilterBarProps> = ({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#0284C7]/35 to-transparent"
+        className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#5FA8D3]/45 to-transparent"
       />
       {shouldShowIcon && (
         <span
           aria-hidden="true"
-          className="hidden sm:inline-flex w-8 h-8 rounded-xl bg-sky-50 border border-sky-200/70 text-[#0F4C5C] items-center justify-center shrink-0 ms-0.5"
+          className="hidden sm:inline-flex w-8 h-8 rounded-xl bg-[#F0F7FB] dark:bg-[#0B1F2B] border border-[#BCE0EF] dark:border-[#334155] text-[#1B4965] dark:text-[#5FA8D3] items-center justify-center shrink-0 ms-0.5"
         >
           <SlidersHorizontal className="w-4 h-4" />
         </span>

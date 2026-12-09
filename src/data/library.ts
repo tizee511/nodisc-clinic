@@ -9,11 +9,16 @@ export const libraryData: LibraryItem[] = [
     title: 'الانزلاق الغضروفي القطني وآلام عرق النسا',
     departmentId: 'neurosurgery',
     doctorId: 'dr-mohammed-aljurbani',
-    authorName: 'د. محمد الجرباني (محتوى تعريفي تجريبي)',
+    authorName: 'د. محمد عبدالله الجرباني',
     publishedAt: '2026-11-10',
     readTime: '4 دقائق قراءة',
     summary: 'تعرّف على آلية حدوث الانزلاق الغضروفي أسفل الظهر، وأبرز الأعراض العصبية، ومتى يكون العلاج التحفظي كافيًا ومتى ندرس التدخل المجهري.',
     image: '/src/assets/images/dept_neurosurgery_suite_1795286629702.jpg',
+    tags: ['الانزلاق الغضروفي', 'عرق النسا', 'العمود الفقري القطني', 'الجراحة المجهرية'],
+    references: [
+      { title: 'Diagnosis and Treatment of Lumbar Disc Herniation with Radiculopathy', source: 'North American Spine Society (NASS) Clinical Guidelines' },
+      { title: 'Herniated Disk Overview & Conservative Care', source: 'Mayo Clinic Medical Education' },
+    ],
     sections: [
       {
         heading: 'ما هو الانزلاق الغضروفي القطني؟',
@@ -44,6 +49,11 @@ export const libraryData: LibraryItem[] = [
     readTime: '3 دقائق قراءة',
     summary: 'نظرة مبسطة حول الفرق بين المسكنات الفموية طويلة الأمد والتدخلات الموضعية الدقيقة لتهدئة جذور الأعصاب والمفاصل.',
     image: '/src/assets/images/dept_pain_clinic_1795286628900.jpg',
+    tags: ['علاج الألم التداخلي', 'حقن الأعصاب', 'تخفيف الالتهاب'],
+    references: [
+      { title: 'Pain Rehabilitation & Interventional Spine Care Standards', source: 'Mayo Clinic Pain Rehabilitation Framework' },
+      { title: 'Epidural & Selective Nerve Root Block Guidance', source: 'International Spine Intervention Society' },
+    ],
     sections: [
       {
         heading: 'لماذا لا تكفي المسكنات الفموية أحيانًا؟',
@@ -65,11 +75,15 @@ export const libraryData: LibraryItem[] = [
     title: 'إجراء تحرير العصب واستئصال الغضروف المجهري',
     departmentId: 'neurosurgery',
     doctorId: 'dr-mohammed-aljurbani',
-    authorName: 'د. محمد الجرباني',
+    authorName: 'د. محمد عبدالله الجرباني',
     publishedAt: '2026-10-28',
     readTime: '4 دقائق قراءة',
     summary: 'تعريف مبسط بالإجراء الجراحي المجهري لتحرير جذر العصب المضغوط ومراحل التحضير والتعافي اللاحقة.',
     image: '/src/assets/images/dept_neurosurgery_suite_1795286629702.jpg',
+    tags: ['جراحة مجهرية', 'تحرير العصب', 'التعافي بعد الجراحة'],
+    references: [
+      { title: 'Microdiscectomy Surgical Overview & Patient Recovery', source: 'American Association of Neurological Surgeons (AANS)' },
+    ],
     sections: [
       {
         heading: 'الهدف من الإجراء',
@@ -77,7 +91,7 @@ export const libraryData: LibraryItem[] = [
       },
       {
         heading: 'فترة ما بعد الإجراء والتأهيل',
-        body: 'يخضع المراجع لبرنامج مشي مبكر وتوجيهات حركية بإشراف فريق الجراحة والتأهيل لضمان عودة تدريجية وآمنة للأنشطة اليومية. الأرقام والمدد التفصيلية تُحدد لكل حالة أثناء الاستشارة.',
+        body: 'يخضع المراجع لبرنامج مشي مبكر وتوجيهات حركية بإشراف فريق الجراحة والتأهيل لضمان عودة تدريجية وآمنة للأنشطة اليومية. المدد التفصيلية للتعافي تُحدد لكل حالة بناءً على التقييم السريري.',
       },
     ],
     relatedServiceIds: ['srv-microdiscectomy', 'srv-rehab-postop'],
@@ -163,6 +177,10 @@ export const libraryData: LibraryItem[] = [
     readTime: '3 دقائق قراءة',
     summary: 'متى يكون ألم الرقبة ناتجًا عن شد عضلي ومتى يرتبط بضغط غضروفي عنقي يتطلب فحصًا متخصصًا.',
     image: '/src/assets/images/dept_rehab_gym_1795286629619.jpg',
+    tags: ['الفقرات العنقية', 'آلام الرقبة', 'تنميل اليدين'],
+    references: [
+      { title: 'Cervical Radiculopathy Evaluation & Management', source: 'NASS Spine Clinical Practice Guidelines' },
+    ],
     sections: [
       {
         heading: 'التمييز الأولي للأعراض',

@@ -11,29 +11,34 @@ export const ClinicLogoMark: React.FC<{ compact?: boolean; tone?: 'light' | 'dar
 
   if (localizedConfig.brand.logoUrl) {
     return (
-      <span className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
-        <img
-          src={localizedConfig.brand.logoUrl}
-          alt={localizedConfig.brand.nameAr}
-          referrerPolicy="no-referrer"
-          className={`h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-contain bg-white p-0.5 shrink-0 ${
-            isDark ? 'border border-white/25 shadow-xs' : 'border border-slate-200/80'
+      <span className="inline-flex items-center gap-2.5 min-w-0">
+        <span
+          className={`h-9 w-9 sm:h-10 sm:w-10 rounded-xl p-1 flex items-center justify-center shrink-0 transition-colors ${
+            isDark
+              ? 'bg-white/10 border border-[#D4A843]/40 shadow-xs'
+              : 'bg-[#F0F7FB] dark:bg-[#143344] border border-[#1B4965]/15 dark:border-[#5FA8D3]/30'
           }`}
-        />
+        >
+          <img
+            src={localizedConfig.brand.logoUrl}
+            alt={localizedConfig.brand.nameAr}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-contain drop-shadow-xs"
+          />
+        </span>
         <span className="flex flex-col leading-tight min-w-0">
           <span
             className={`font-display font-bold text-sm sm:text-lg truncate ${
-              isDark ? 'text-white' : 'text-slate-900'
+              isDark ? 'text-white' : 'text-[#1E293B] dark:text-[#F8FAFC]'
             }`}
           >
             {localizedConfig.brand.nameAr}
           </span>
           {!compact && (
             <span
-              className={`hidden min-[360px]:block text-[10px] sm:text-[11px] font-medium truncate ${
-                isDark ? 'text-sky-300' : ''
+              className={`hidden min-[360px]:block text-[10px] sm:text-[11px] font-semibold truncate ${
+                isDark ? 'text-[#E0C279]' : 'text-[#1B4965] dark:text-[#97CDE9]'
               }`}
-              style={isDark ? undefined : { color: 'var(--color-petrol)' }}
               dir="ltr"
             >
               {localizedConfig.brand.nameEn}
@@ -47,12 +52,11 @@ export const ClinicLogoMark: React.FC<{ compact?: boolean; tone?: 'light' | 'dar
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
       <span
-        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 ${
+        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
           isDark
-            ? 'bg-white/15 border border-sky-300/35 text-[#7DD3FC] shadow-xs'
-            : 'text-white'
+            ? 'bg-white/15 border border-[#D4A843]/40 text-[#E0C279]'
+            : 'bg-[#1B4965] text-white'
         }`}
-        style={isDark ? undefined : { backgroundColor: 'var(--color-petrol)' }}
         aria-hidden="true"
       >
         <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2">
@@ -62,17 +66,16 @@ export const ClinicLogoMark: React.FC<{ compact?: boolean; tone?: 'light' | 'dar
       <span className="flex flex-col leading-tight min-w-0">
         <span
           className={`font-display font-bold text-sm sm:text-lg truncate ${
-            isDark ? 'text-white' : 'text-slate-900'
+            isDark ? 'text-white' : 'text-[#1E293B] dark:text-[#F8FAFC]'
           }`}
         >
           {localizedConfig.brand.nameAr}
         </span>
         {!compact && (
           <span
-            className={`hidden min-[360px]:block text-[10px] sm:text-[11px] font-medium truncate ${
-              isDark ? 'text-sky-300' : ''
+            className={`hidden min-[360px]:block text-[10px] sm:text-[11px] font-semibold truncate ${
+              isDark ? 'text-[#97CDE9]' : 'text-[#1B4965] dark:text-[#97CDE9]'
             }`}
-            style={isDark ? undefined : { color: 'var(--color-petrol)' }}
             dir="ltr"
           >
             {localizedConfig.brand.nameEn}
@@ -102,7 +105,9 @@ export const DoctorPortraitFrame: React.FC<DoctorPortraitFrameProps> = ({
 
   if (imageUrl && !imgError) {
     return (
-      <div className={`${dimensions} rounded-2xl overflow-hidden border border-slate-200 bg-slate-100`}>
+      <div
+        className={`${dimensions} rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-[#334155] bg-[#F0F7FB] dark:bg-[#143344]`}
+      >
         <img
           src={imageUrl}
           alt={name}
@@ -116,17 +121,17 @@ export const DoctorPortraitFrame: React.FC<DoctorPortraitFrameProps> = ({
 
   return (
     <div
-      className={`${dimensions} rounded-2xl border border-slate-200 bg-gradient-to-b from-sky-50/80 to-slate-100 flex flex-col items-center justify-center p-6 text-center`}
+      className={`${dimensions} rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-b from-[#F0F7FB] to-[#E2E8F0]/50 dark:from-[#143344] dark:to-[#0B1F2B] flex flex-col items-center justify-center p-6 text-center`}
     >
-      <div className="w-20 h-20 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#0F4C5C] mb-3 shadow-xs">
+      <div className="w-20 h-20 rounded-full bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] flex items-center justify-center text-[#1B4965] dark:text-[#97CDE9] mb-3 shadow-xs">
         <Stethoscope className="w-9 h-9" strokeWidth={1.5} />
       </div>
-      <p className="font-display font-bold text-slate-900 text-base">{name}</p>
-      <p className="text-xs text-slate-500 mt-1.5 max-w-[26ch] leading-relaxed">
+      <p className="font-display font-bold text-[#1E293B] dark:text-[#F8FAFC] text-base">{name}</p>
+      <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-1.5 max-w-[26ch] leading-relaxed">
         {placeholderNote}
       </p>
-      <span className="mt-3 text-[11px] text-[#0F4C5C] font-medium">
-        {lang === 'ar' ? 'حقل صورة قابل للاستبدال' : 'Replaceable portrait slot'}
+      <span className="mt-3 text-[11px] text-[#1B4965] dark:text-[#D4A843] font-medium">
+        {lang === 'ar' ? 'صورة الاستشاري' : 'Consultant Portrait'}
       </span>
     </div>
   );

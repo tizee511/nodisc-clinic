@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Search, X, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useClinic } from '../context/ClinicContext';
+import { getLocalizedSpecializations } from '../data/specializations';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -94,6 +95,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           });
         }
       });
+
+      getLocalizedSpecializations(lang).forEach((spec) => {
+        if (
+          spec.title.toLowerCase().includes(q) ||
+          spec.shortDescription.toLowerCase().includes(q) ||
+          spec.treatmentTypes.some((tItem) => tItem.toLowerCase().includes(q))
+        ) {
+          items.push({
+            id: `spec-${spec.id}`,
+            typeLabel: lang === 'ar' ? 'تخصص دقيق' : 'Subspecialty',
+            title: spec.title,
+            subtitle: spec.shortDescription,
+            to: `/specializations?highlight=${spec.id}&q=${encodeURIComponent(spec.title)}`,
+          });
+        }
+      });
     } else {
       storeMainSections.forEach((sec) => {
         if (
@@ -129,10 +146,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
 
     products.forEach((prd) => {
-      if (prd.name.toLowerCase().includes(q) || prd.shortDesc.toLowerCase().includes(q)) {
+      if (
+        prd.name.toLowerCase().includes(q) ||
+        prd.shortDesc.toLowerCase().includes(q) ||
+        (prd.barcode && prd.barcode.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `prd-${prd.id}`,
-          typeLabel: lang === 'ar' ? 'منتج صيدلاني' : 'Pharmacy Product',
+          typeLabel: prd.barcode
+            ? `${lang === 'ar' ? 'منتج صيدلاني' : 'Pharmacy Product'} · ${prd.barcode}`
+            : lang === 'ar'
+              ? 'منتج صيدلاني'
+              : 'Pharmacy Product',
           title: prd.name,
           subtitle: `${formatPrice(prd.priceYER)} · ${prd.shortDesc}`,
           to: `/store/product/${prd.slug}`,
@@ -184,10 +209,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+        className="w-full max-w-2xl bg-white dark:bg-[#1E293B] rounded-xl border border-[#E2E8F0] dark:border-[#334155] shadow-xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <form onSubmit={handleSubmit} className="flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-slate-200">
+        <form onSubmit={handleSubmit} className="flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#E2E8F0] dark:border-[#334155]">
           <Search className="w-5 h-5 text-slate-400 shrink-0" />
           <input
             type="search"
@@ -195,13 +220,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={storeOnly ? t('store.searchPlaceholder') : t('common.searchPlaceholder')}
-            className="w-full text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            className="header-control w-full bg-transparent text-base text-[#1E293B] dark:text-[#F8FAFC] placeholder:text-slate-400 focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label={t('common.cancel')}
-            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition-colors shrink-0"
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -210,7 +235,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <div className="max-h-[60dvh] sm:max-h-96 overflow-y-auto overscroll-contain p-4">
           {!query.trim() ? (
             <div className="text-center py-6 space-y-3">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#64748B] dark:text-[#CBD5E1]">
                 {storeOnly ? t('store.searchPlaceholder') : t('common.searchPlaceholder')}
               </p>
               <div className="flex flex-wrap justify-center gap-2">
@@ -219,7 +244,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-sky-50 hover:text-[#0F4C5C] text-slate-700 rounded-md transition-colors"
+                    className="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-[#0B1F2B] hover:bg-[#F0F7FB] dark:hover:bg-[#243449] hover:text-[#1B4965] dark:hover:text-[#97CDE9] text-[#1E293B] dark:text-[#CBD5E1] rounded-md transition-colors"
                   >
                     {term}
                   </button>
@@ -228,26 +253,26 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             </div>
           ) : results.length === 0 ? (
             <div className="text-center py-8 space-y-2">
-              <p className="text-sm font-medium text-slate-800">{t('common.noResults')}</p>
-              <p className="text-xs text-slate-500">{t('common.tryAgain')}</p>
+              <p className="text-sm font-medium text-[#1E293B] dark:text-[#F8FAFC]">{t('common.noResults')}</p>
+              <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">{t('common.tryAgain')}</p>
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100 dark:divide-slate-700/70">
               {results.map((item) => (
                 <li key={item.id}>
                   <Link
                     to={item.to}
                     onClick={onClose}
-                    className="flex items-center justify-between gap-4 py-3 px-2 rounded-lg hover:bg-slate-50 transition-colors group"
+                    className="flex items-center justify-between gap-4 py-3 px-2 rounded-lg hover:bg-[#F0F7FB] dark:hover:bg-[#0B1F2B] transition-colors group"
                   >
                     <div className="min-w-0">
-                      <span className="text-xs text-[#0284C7] font-medium block">{item.typeLabel}</span>
-                      <p className="text-sm font-semibold text-slate-900 truncate group-hover:text-[#0F4C5C]">
+                      <span className="text-xs text-[#3176A6] dark:text-[#5FA8D3] font-medium block">{item.typeLabel}</span>
+                      <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC] truncate group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9]">
                         {item.title}
                       </p>
-                      <p className="text-xs text-slate-500 truncate mt-0.5">{item.subtitle}</p>
+                      <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] truncate mt-0.5">{item.subtitle}</p>
                     </div>
-                    <ArrowIcon className="w-4 h-4 text-slate-400 shrink-0 group-hover:text-[#0F4C5C]" />
+                    <ArrowIcon className="w-4 h-4 text-slate-400 shrink-0 group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9]" />
                   </Link>
                 </li>
               ))}
@@ -255,7 +280,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           )}
         </div>
 
-        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#0B1F2B] border-t border-[#E2E8F0] dark:border-[#334155] flex items-center justify-between text-xs text-[#64748B] dark:text-[#CBD5E1]">
           <span>
             {storeOnly
               ? lang === 'ar'
@@ -272,7 +297,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 : `/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`
             }
             onClick={onClose}
-            className="font-semibold text-[#0F4C5C] hover:underline whitespace-nowrap"
+            className="font-semibold text-[#1B4965] dark:text-[#97CDE9] hover:underline whitespace-nowrap"
           >
             {storeOnly
               ? t('store.allProducts')

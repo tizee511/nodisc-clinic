@@ -72,6 +72,8 @@ export interface LibraryItem {
   summary: string;
   image: string;
   sections?: { heading: string; body: string }[];
+  tags?: string[];
+  references?: { title: string; source: string }[];
   videoDuration?: string;
   videoPreviewNote?: string;
   faqAnswer?: string;
@@ -184,6 +186,7 @@ export interface Product {
   offerLabelEn?: string;
   offerExpiresAt?: string;
   offerType?: 'discount' | 'bundle' | 'medical';
+  offerCadence?: 'daily' | 'seasonal';
   wholesalePriceYER?: number;
   inStock: boolean;
   stockQty: number;
@@ -328,6 +331,10 @@ export interface OrderRecord {
   deliveryFee: number;
   paymentFee: number;
   total: number;
+  earnedPoints?: number;
+  redeemedPoints?: number;
+  loyaltyDiscountYER?: number;
+  walletDeductionYER?: number;
   fulfillmentStatus: OrderFulfillmentStatus;
   stockReserved?: boolean;
   linkedPrescriptionRef?: string;
@@ -471,3 +478,33 @@ export interface ScheduleSettings {
   smsTemplateConfirmedAr: string;
   smsTemplateConfirmedEn: string;
 }
+
+export interface CustomerProfile {
+  fullName: string;
+  phone: string;
+  governorate: string;
+  address: string;
+  email?: string;
+}
+
+export interface LoyaltyTransaction {
+  id: string;
+  type: 'earn' | 'redeem' | 'bonus';
+  points: number;
+  descriptionAr: string;
+  descriptionEn: string;
+  orderNumber?: string;
+  timestamp: string;
+}
+
+export interface MedicationReminder {
+  id: string;
+  medicationName: string;
+  dosageNote: string;
+  times: string[];
+  productId?: string;
+  active: boolean;
+  lastTakenDate?: string;
+  createdAt: string;
+}
+

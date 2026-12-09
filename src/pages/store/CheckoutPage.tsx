@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Award,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
@@ -24,7 +25,12 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { useClinic } from '../../context/ClinicContext';
+import {
+  calculateProductLoyaltyPoints,
+  LOYALTY_MIN_REDEEM_POINTS,
+  LOYALTY_POINT_VALUE_YER,
+  useClinic,
+} from '../../context/ClinicContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { WalletBrandIcon } from '../../components/PaymentMethodIcons';
 import { WizardStepper } from '../../components/WizardStepper';
@@ -47,6 +53,16 @@ export const CheckoutPage: React.FC = () => {
     couponDiscountYER,
     applyCoupon,
     clearCoupon,
+    customerProfile,
+    loyaltyPoints,
+    redeemPointsEnabled,
+    toggleRedeemPoints,
+    pointsToRedeem,
+    loyaltyDiscountYER,
+    walletBalanceYER,
+    useWalletEnabled,
+    toggleUseWallet,
+    completeOrderRewards,
     currencyCode,
     formatPrice,
     clearCart,
@@ -62,10 +78,13 @@ export const CheckoutPage: React.FC = () => {
   // Step 1: Fulfillment
   const [deliveryMethod, setDeliveryMethod] = useState<'delivery' | 'pickup'>('delivery');
 
-  // Step 2: Recipient
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
+  // Step 2: Recipient (prefilled from customer profile when saved)
+  const [customerName, setCustomerName] = useState(customerProfile.fullName || '');
+  const [phone, setPhone] = useState(customerProfile.phone || '');
+  const [address, setAddress] = useState(
+    customerProfile.address ||
+      (customerProfile.governorate ? `${customerProfile.governorate}` : '')
+  );
   const [notes, setNotes] = useState('');
 
   // Step 3: Payment
@@ -95,7 +114,16 @@ export const CheckoutPage: React.FC = () => {
       ? localizedConfig.payment.codFeeYER
       : localizedConfig.payment.ePaymentFeeYER;
 
-  const totalYER = Math.max(0, cartSubtotalYER - couponDiscountYER) + deliveryFee + paymentFee;
+  const preWalletTotalYER =
+    Math.max(0, cartSubtotalYER - couponDiscountYER - loyaltyDiscountYER) + deliveryFee + paymentFee;
+  const walletDeductionYER = useWalletEnabled ? Math.min(walletBalanceYER, preWalletTotalYER) : 0;
+  const totalYER = Math.max(0, preWalletTotalYER - walletDeductionYER);
+  const earnedOrderPoints =
+    cartSubtotalYER > 0
+      ? calculateProductLoyaltyPoints(
+          Math.max(0, cartSubtotalYER - couponDiscountYER - loyaltyDiscountYER)
+        )
+      : 0;
 
   const freeDeliveryThreshold = localizedConfig.payment.freeDeliveryThresholdYER;
   const remainingForFreeDelivery = Math.max(0, freeDeliveryThreshold - cartSubtotalYER);
@@ -363,11 +391,21 @@ export const CheckoutPage: React.FC = () => {
         deliveryFee,
         paymentFee,
         total: totalYER,
+        earnedPoints: earnedOrderPoints,
+        redeemedPoints: pointsToRedeem > 0 ? pointsToRedeem : undefined,
+        loyaltyDiscountYER: loyaltyDiscountYER > 0 ? loyaltyDiscountYER : undefined,
+        walletDeductionYER: walletDeductionYER > 0 ? walletDeductionYER : undefined,
         fulfillmentStatus: 'pending_review',
         stockReserved: false,
       };
 
       setLastOrder(order);
+      completeOrderRewards({
+        orderNumber: order.orderNumber,
+        earnedPoints: earnedOrderPoints,
+        redeemedPoints: pointsToRedeem,
+        walletUsedYER: walletDeductionYER,
+      });
       clearCart();
       setIsSubmitting(false);
       navigate('/store/order-result');
@@ -1675,10 +1713,73 @@ export const CheckoutPage: React.FC = () => {
               )}
             </div>
 
+            {/* Loyalty Points & Wallet Credits Controls */}
+            <div className="pt-2 border-t border-slate-100 space-y-2 text-xs">
+              {loyaltyPoints >= LOYALTY_MIN_REDEEM_POINTS && (
+                <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-emerald-50/75 border border-emerald-200/80 cursor-pointer">
+                  <span className="inline-flex items-center gap-1.5 text-emerald-800 font-semibold">
+                    <Award className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {lang === 'ar'
+                        ? `استخدام نقاط الولاء (${loyaltyPoints} = ${formatPrice(
+                            loyaltyPoints * LOYALTY_POINT_VALUE_YER
+                          )})`
+                        : `Redeem ${loyaltyPoints} pts`}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={redeemPointsEnabled}
+                    onChange={toggleRedeemPoints}
+                  />
+                </label>
+              )}
+
+              {walletBalanceYER > 0 && (
+                <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-sky-50/75 border border-sky-200/80 cursor-pointer">
+                  <span className="inline-flex items-center gap-1.5 text-[#0F4C5C] font-semibold">
+                    <Wallet className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {lang === 'ar'
+                        ? `الخصم من رصيد المحفظة (${formatPrice(walletBalanceYER)})`
+                        : `Pay with Wallet (${formatPrice(walletBalanceYER)})`}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={useWalletEnabled}
+                    onChange={toggleUseWallet}
+                  />
+                </label>
+              )}
+            </div>
+
+            {loyaltyDiscountYER > 0 && (
+              <div className="flex justify-between text-emerald-700 font-medium">
+                <span>
+                  {lang === 'ar'
+                    ? `خصم نقاط الولاء (${pointsToRedeem})`
+                    : `Loyalty (${pointsToRedeem} pts)`}
+                </span>
+                <span className="tabular-nums">-{formatPrice(loyaltyDiscountYER)}</span>
+              </div>
+            )}
+
+            {walletDeductionYER > 0 && (
+              <div className="flex justify-between text-[#0F4C5C] font-medium">
+                <span>{lang === 'ar' ? 'المخصوم من المحفظة' : 'Wallet Deduction'}</span>
+                <span className="tabular-nums">-{formatPrice(walletDeductionYER)}</span>
+              </div>
+            )}
+
             <div className="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-slate-100">
               <span>{t('store.cart.total')}</span>
               <span className="text-[#0F4C5C] tabular-nums">{formatPrice(totalYER)}</span>
             </div>
+            <p className="text-[11px] font-semibold text-emerald-700 text-end">
+              +{earnedOrderPoints}{' '}
+              {lang === 'ar' ? 'نقطة ولاء ستُضاف لحسابك' : 'loyalty points will be added'}
+            </p>
           </div>
 
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs space-y-1.5">

@@ -3,21 +3,28 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DataStoreProvider } from './context/DataStoreContext';
-import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { ClinicProvider } from './context/ClinicContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
+import { DepartmentsPage } from './pages/DepartmentsPage';
 import { DepartmentPage } from './pages/DepartmentPage';
+import { SpecializationsPage } from './pages/SpecializationsPage';
 import { DoctorsPage } from './pages/DoctorsPage';
 import { DoctorProfilePage } from './pages/DoctorProfilePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { LibraryDetailPage } from './pages/LibraryDetailPage';
+import { MediaCenterPage } from './pages/MediaCenterPage';
+import { LocationsPage } from './pages/LocationsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { NewsDetailPage, NewsPage } from './pages/NewsPage';
 import { StoriesPage, StoryDetailPage } from './pages/StoriesPage';
 import { BookAppointmentPage } from './pages/BookAppointmentPage';
@@ -31,6 +38,7 @@ import { CartPage } from './pages/store/CartPage';
 import { CheckoutPage } from './pages/store/CheckoutPage';
 import { OrderResultPage } from './pages/store/OrderResultPage';
 import { PrescriptionOrderPage } from './pages/store/PrescriptionOrderPage';
+import { StoreAccountPage } from './pages/store/StoreAccountPage';
 import { StorePoliciesPage } from './pages/store/StorePoliciesPage';
 import {
   CareersPage,
@@ -58,36 +66,6 @@ import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 
-const NotFoundPage: React.FC = () => {
-  const { lang, t } = useLanguage();
-  return (
-    <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-      <h1 className="font-display font-bold text-3xl text-slate-900">
-        {lang === 'ar' ? 'الصفحة غير موجودة' : 'Page Not Found'}
-      </h1>
-      <p className="text-sm text-slate-600">
-        {lang === 'ar'
-          ? 'يمكنك العودة إلى الصفحة الرئيسية أو استخدام البحث للوصول إلى المحتوى المطلوب.'
-          : 'Return to the home page or use search to find the section you need.'}
-      </p>
-      <div className="flex justify-center gap-3 pt-2">
-        <Link
-          to="/"
-          className="px-5 py-2.5 rounded-lg bg-[#0F4C5C] text-white text-sm font-semibold"
-        >
-          {t('nav.home')}
-        </Link>
-        <Link
-          to="/search"
-          className="px-5 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium"
-        >
-          {t('nav.search')}
-        </Link>
-      </div>
-    </div>
-  );
-};
-
 export default function App() {
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
@@ -102,9 +80,11 @@ export default function App() {
   }, []);
 
   return (
-    <DataStoreProvider>
-      <LanguageProvider>
-        <ClinicProvider>
+    <ErrorBoundary>
+    <ThemeProvider>
+      <DataStoreProvider>
+        <LanguageProvider>
+          <ClinicProvider>
           {mapsQuotaExceeded && (
             <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
               <span>
@@ -145,13 +125,17 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/departments" element={<DepartmentsPage />} />
                 <Route path="/departments/:slug" element={<DepartmentPage />} />
+                <Route path="/specializations" element={<SpecializationsPage />} />
                 <Route path="/doctors" element={<DoctorsPage />} />
                 <Route path="/doctors/:slug" element={<DoctorProfilePage />} />
                 <Route path="/services" element={<ServicesPage />} />
                 <Route path="/services/:slug" element={<ServiceDetailPage />} />
                 <Route path="/library" element={<LibraryPage />} />
                 <Route path="/library/:slug" element={<LibraryDetailPage />} />
+                <Route path="/media-center" element={<MediaCenterPage />} />
+                <Route path="/locations" element={<LocationsPage />} />
                 <Route path="/news" element={<NewsPage />} />
                 <Route path="/news/:slug" element={<NewsDetailPage />} />
                 <Route path="/stories" element={<StoriesPage />} />
@@ -170,6 +154,7 @@ export default function App() {
                 <Route path="/store/checkout" element={<CheckoutPage />} />
                 <Route path="/store/order-result" element={<OrderResultPage />} />
                 <Route path="/store/prescription" element={<PrescriptionOrderPage />} />
+                <Route path="/store/account" element={<StoreAccountPage />} />
                 <Route path="/store/policies" element={<StorePoliciesPage />} />
                 <Route path="/store/policies/:policySlug" element={<StorePoliciesPage />} />
 
@@ -188,5 +173,7 @@ export default function App() {
         </ClinicProvider>
       </LanguageProvider>
     </DataStoreProvider>
+    </ThemeProvider>
+    </ErrorBoundary>
   );
 }

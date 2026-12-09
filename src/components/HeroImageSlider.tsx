@@ -15,7 +15,7 @@ interface HeroImageSliderProps {
   isRTL: boolean;
 }
 
-const SLIDE_INTERVAL_MS = 3800;
+const SLIDE_INTERVAL_MS = 4000;
 
 const EXTRA_CLINIC_SLIDES: HeroSlide[] = [
   {
@@ -101,95 +101,89 @@ export const HeroImageSlider: React.FC<HeroImageSliderProps> = ({
       onMouseLeave={() => setIsHoveredOrFocused(false)}
       onFocusCapture={() => setIsHoveredOrFocused(true)}
       onBlurCapture={() => setIsHoveredOrFocused(false)}
-      className="relative rounded-2xl p-[1.5px] bg-gradient-to-br from-[#0F4C5C]/25 via-sky-300/65 to-teal-300/50 shadow-[0_18px_38px_-18px_rgba(15,76,92,0.3)]"
+      className="relative rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] p-1.5 shadow-lg"
     >
-      <div className="relative rounded-[14.5px] bg-white p-1.5 overflow-hidden">
-        {/* Top Specular Accent Line */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none block h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#0F4C5C] via-[#38BDF8] to-teal-400 mb-1.5 opacity-90"
-        />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none block h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#1B4965] via-[#5FA8D3] to-[#D4A843] mb-1.5"
+      />
 
-        {/* Sliding Strip Viewport (Swipeable, No Navigation Buttons) */}
+      <div
+        dir="ltr"
+        className={`relative overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#334155] touch-pan-y select-none focus-visible:outline-none ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab sm:cursor-default'
+        }`}
+        tabIndex={0}
+        {...viewportProps}
+      >
         <div
-          dir="ltr"
-          className={`relative overflow-hidden rounded-xl border border-slate-100 touch-pan-y select-none focus-visible:outline-none ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab sm:cursor-default'
+          className={`flex items-stretch ${
+            isDragging
+              ? 'transition-none'
+              : 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'
           }`}
-          tabIndex={0}
-          {...viewportProps}
+          style={{
+            width: `${trackWidthPct}%`,
+            transform: `translate3d(calc(-${translateXPct}% + ${dragOffsetPx}px), 0, 0)`,
+            willChange: 'transform',
+          }}
         >
-          <div
-            className={`flex items-stretch ${
-              isDragging
-                ? 'transition-none'
-                : 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'
-            }`}
-            style={{
-              width: `${trackWidthPct}%`,
-              transform: `translate3d(calc(-${translateXPct}% + ${dragOffsetPx}px), 0, 0)`,
-              willChange: 'transform',
-            }}
-          >
-            {slides.map((slide, idx) => (
-              <div
-                key={slide.src + idx}
-                style={{ width: `${100 / totalCount}%` }}
-                className="shrink-0"
-              >
-                <SafeImage
-                  src={slide.src}
-                  alt={
-                    idx === 0
-                      ? brandName
-                      : lang === 'ar'
-                        ? slide.captionAr
-                        : slide.captionEn
-                  }
-                  aspectClass="aspect-[16/10] sm:aspect-[16/10] lg:aspect-[4/3]"
-                  className="w-full"
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Subtle Bottom Caption & Passive Progress Strip (No Navigation Buttons) */}
-          <div
-            dir={isRTL ? 'rtl' : 'ltr'}
-            className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#062B35]/85 via-[#062B35]/35 to-transparent px-3.5 sm:px-4 pt-8 pb-3 flex items-end justify-between gap-3"
-          >
-            <p className="text-[11px] sm:text-xs font-semibold text-white/95 drop-shadow-xs truncate">
-              {lang === 'ar' ? currentSlide.captionAr : currentSlide.captionEn}
-            </p>
-
-            {/* Passive Animated Progress Segments */}
-            <div dir="ltr" aria-hidden="true" className="flex items-center gap-1.5 shrink-0">
-              {slides.map((slide, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <span
-                    key={slide.src + idx}
-                    className={`relative h-1 rounded-full overflow-hidden transition-all duration-300 ${
-                      isActive ? 'w-6 bg-white/35' : 'w-2 bg-white/45'
-                    }`}
-                  >
-                    {isActive && (
-                      <span
-                        key={`${activeIndex}-${autoPaused ? 'paused' : 'run'}`}
-                        className={`absolute inset-0 rounded-full bg-white ${
-                          !autoPaused ? 'animate-dot-progress' : ''
-                        }`}
-                        style={
-                          !autoPaused
-                            ? { animationDuration: `${SLIDE_INTERVAL_MS}ms` }
-                            : undefined
-                        }
-                      />
-                    )}
-                  </span>
-                );
-              })}
+          {slides.map((slide, idx) => (
+            <div
+              key={slide.src + idx}
+              style={{ width: `${100 / totalCount}%` }}
+              className="shrink-0"
+            >
+              <SafeImage
+                src={slide.src}
+                alt={
+                  idx === 0
+                    ? brandName
+                    : lang === 'ar'
+                      ? slide.captionAr
+                      : slide.captionEn
+                }
+                aspectClass="aspect-[16/10] sm:aspect-[16/10] lg:aspect-[4/3]"
+                className="w-full"
+              />
             </div>
+          ))}
+        </div>
+
+        <div
+          dir={isRTL ? 'rtl' : 'ltr'}
+          className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1F2B]/90 via-[#0B1F2B]/40 to-transparent px-4 pt-8 pb-3 flex items-end justify-between gap-3"
+        >
+          <p className="text-[11px] sm:text-xs font-semibold text-white drop-shadow-xs truncate">
+            {lang === 'ar' ? currentSlide.captionAr : currentSlide.captionEn}
+          </p>
+
+          <div dir="ltr" aria-hidden="true" className="flex items-center gap-1.5 shrink-0">
+            {slides.map((slide, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <span
+                  key={slide.src + idx}
+                  className={`relative h-1 rounded-full overflow-hidden transition-all duration-300 ${
+                    isActive ? 'w-6 bg-white/35' : 'w-2 bg-white/45'
+                  }`}
+                >
+                  {isActive && (
+                    <span
+                      key={`${activeIndex}-${autoPaused ? 'paused' : 'run'}`}
+                      className={`absolute inset-0 rounded-full bg-[#D4A843] ${
+                        !autoPaused ? 'animate-dot-progress' : ''
+                      }`}
+                      style={
+                        !autoPaused
+                          ? { animationDuration: `${SLIDE_INTERVAL_MS}ms` }
+                          : undefined
+                      }
+                    />
+                  )}
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -168,8 +168,8 @@ export function SequentialCarousel<T>({
               }
               className={`flex absolute left-2 sm:left-3 top-[27%] sm:top-[29%] -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full backdrop-blur-md items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg ${
                 isDark
-                  ? 'bg-[#05222B]/85 hover:bg-[#093542] text-white border border-sky-300/45 ring-2 ring-white/20'
-                  : 'bg-white/90 hover:bg-white text-[#0F4C5C] border border-[#0F4C5C]/25 ring-2 ring-sky-200/60'
+                  ? 'bg-[#0B1F2B]/90 hover:bg-[#143344] text-white border border-[#5FA8D3]/45'
+                  : 'bg-white/95 dark:bg-[#1E293B]/95 hover:bg-white text-[#1B4965] dark:text-[#97CDE9] border border-[#E2E8F0] dark:border-[#334155]'
               }`}
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -189,8 +189,8 @@ export function SequentialCarousel<T>({
               }
               className={`flex absolute right-2 sm:right-3 top-[27%] sm:top-[29%] -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full backdrop-blur-md items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg ${
                 isDark
-                  ? 'bg-[#05222B]/85 hover:bg-[#093542] text-white border border-sky-300/45 ring-2 ring-white/20'
-                  : 'bg-white/90 hover:bg-white text-[#0F4C5C] border border-[#0F4C5C]/25 ring-2 ring-sky-200/60'
+                  ? 'bg-[#0B1F2B]/90 hover:bg-[#143344] text-white border border-[#5FA8D3]/45'
+                  : 'bg-white/95 dark:bg-[#1E293B]/95 hover:bg-white text-[#1B4965] dark:text-[#97CDE9] border border-[#E2E8F0] dark:border-[#334155]'
               }`}
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -205,8 +205,8 @@ export function SequentialCarousel<T>({
           <div
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-md shadow-xs ${
               isDark
-                ? 'bg-[#05222B]/65 border-sky-300/25 ring-1 ring-white/10'
-                : 'bg-white/95 border-[#0F4C5C]/15 ring-1 ring-sky-100/80 shadow-[0_6px_18px_-8px_rgba(15,76,92,0.18)]'
+                ? 'bg-[#0B1F2B]/80 border-[#5FA8D3]/30'
+                : 'bg-white/95 dark:bg-[#1E293B]/95 border-[#E2E8F0] dark:border-[#334155]'
             }`}
           >
             {/* Animated Progress Indicator Dots */}
@@ -226,15 +226,15 @@ export function SequentialCarousel<T>({
                           ? 'w-7 bg-white/30'
                           : 'w-2 bg-white/35 hover:bg-white/60'
                         : isActive
-                          ? 'w-7 bg-[#0F4C5C]/20'
-                          : 'w-2 bg-slate-300 hover:bg-slate-400'
+                          ? 'w-7 bg-[#1B4965]/20 dark:bg-[#5FA8D3]/25'
+                          : 'w-2 bg-slate-300 dark:bg-slate-600 hover:bg-slate-400'
                     }`}
                   >
                     {isActive && (
                       <span
                         key={`${activeIndex}-${autoPaused ? 'paused' : 'run'}`}
                         className={`absolute inset-0 rounded-full ${
-                          isDark ? 'bg-white' : 'bg-gradient-to-r from-[#0F4C5C] to-[#0284C7]'
+                          isDark ? 'bg-[#D4A843]' : 'bg-[#1B4965] dark:bg-[#D4A843]'
                         } ${!autoPaused ? 'animate-dot-progress' : ''}`}
                         style={
                           !autoPaused
@@ -252,8 +252,8 @@ export function SequentialCarousel<T>({
             <span
               className={`text-[11px] font-mono font-semibold tabular-nums ps-1 border-s ${
                 isDark
-                  ? 'text-sky-100/85 border-white/15'
-                  : 'text-slate-600 border-slate-200'
+                  ? 'text-slate-200 border-white/15'
+                  : 'text-[#64748B] dark:text-[#CBD5E1] border-[#E2E8F0] dark:border-[#334155]'
               }`}
             >
               {String(activeIndex + 1).padStart(2, '0')}/{String(maxIndex + 1).padStart(2, '0')}

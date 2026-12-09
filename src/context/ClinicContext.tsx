@@ -3,7 +3,10 @@ import {
   AppointmentSubmission,
   CampaignBookingRecord,
   CartItem,
+  CustomerProfile,
   DepartmentId,
+  LoyaltyTransaction,
+  MedicationReminder,
   OrderRecord,
   PrescriptionSubmission,
   StoryComment,
@@ -14,6 +17,18 @@ import { useDataStore } from './DataStoreContext';
 const CART_STORAGE_KEY = 'nodisc_cart_v1';
 const WISHLIST_STORAGE_KEY = 'nodisc_wishlist_v1';
 const CURRENCY_STORAGE_KEY = 'nodisc_currency_v1';
+const PROFILE_STORAGE_KEY = 'nodisc_customer_profile_v1';
+const LOYALTY_STORAGE_KEY = 'nodisc_loyalty_v1';
+const WALLET_STORAGE_KEY = 'nodisc_wallet_v1';
+const REMINDERS_STORAGE_KEY = 'nodisc_med_reminders_v1';
+
+export const LOYALTY_POINT_EARN_DIVISOR_YER = 500;
+export const LOYALTY_POINT_VALUE_YER = 15;
+export const LOYALTY_MIN_REDEEM_POINTS = 50;
+
+export function calculateProductLoyaltyPoints(priceYER: number): number {
+  return Math.max(1, Math.floor(priceYER / LOYALTY_POINT_EARN_DIVISOR_YER));
+}
 
 interface BookingPrefill {
   departmentId?: DepartmentId | '';
@@ -58,6 +73,28 @@ export const STORE_COUPONS: StoreCoupon[] = [
   },
 ];
 
+const DEFAULT_LOYALTY_HISTORY: LoyaltyTransaction[] = [
+  {
+    id: 'LOY-WELCOME',
+    type: 'bonus',
+    points: 120,
+    descriptionAr: 'نقاط ترحيبية للانضمام إلى برنامج ولاء صيدلية نوديسك',
+    descriptionEn: 'Welcome bonus for joining NODISC Pharmacy Loyalty',
+    timestamp: '2026-11-01 09:00',
+  },
+];
+
+const DEFAULT_REMINDERS: MedicationReminder[] = [
+  {
+    id: 'REM-DEFAULT-1',
+    medicationName: 'فيتامين الأعصاب المركب B1-B6-B12',
+    dosageNote: 'قرص واحد بعد وجبة الإفطار',
+    times: ['09:00'],
+    active: true,
+    createdAt: '2026-11-15',
+  },
+];
+
 interface ClinicContextValue {
   cart: CartItem[];
   cartCount: number;
@@ -81,6 +118,44 @@ interface ClinicContextValue {
   currencyCode: string;
   setCurrencyCode: (code: string) => void;
   formatPrice: (amountYER: number) => string;
+
+  // Smart Pharmacy Store Features: Profile, Loyalty Points, Wallet, Reminders, Order Tracking
+  customerProfile: CustomerProfile;
+  updateCustomerProfile: (next: CustomerProfile) => void;
+  clearCustomerProfile: () => void;
+
+  loyaltyPoints: number;
+  loyaltyHistory: LoyaltyTransaction[];
+  redeemPointsEnabled: boolean;
+  toggleRedeemPoints: () => void;
+  pointsToRedeem: number;
+  loyaltyDiscountYER: number;
+  cartEarnablePoints: number;
+
+  walletBalanceYER: number;
+  useWalletEnabled: boolean;
+  toggleUseWallet: () => void;
+  topUpWallet: (amountYER: number) => void;
+
+  medicationReminders: MedicationReminder[];
+  addMedicationReminder: (input: {
+    medicationName: string;
+    dosageNote: string;
+    times: string[];
+    productId?: string;
+  }) => void;
+  toggleReminderActive: (id: string) => void;
+  markReminderTakenToday: (id: string) => void;
+  deleteMedicationReminder: (id: string) => void;
+
+  allOrders: OrderRecord[];
+  reorderFromOrder: (order: OrderRecord) => number;
+  completeOrderRewards: (args: {
+    orderNumber: string;
+    earnedPoints: number;
+    redeemedPoints: number;
+    walletUsedYER: number;
+  }) => void;
 
   bookingPrefill: BookingPrefill;
   setBookingPrefill: (prefill: BookingPrefill) => void;
@@ -149,6 +224,83 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return liveConfig.currency.code;
   });
 
+  const [customerProfile, setCustomerProfile] = useState<CustomerProfile>(() => {
+    try {
+      const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            fullName: String(parsed.fullName || ''),
+            phone: String(parsed.phone || ''),
+            governorate: String(parsed.governorate || 'صنعاء'),
+            address: String(parsed.address || ''),
+            email: String(parsed.email || ''),
+          };
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return {
+      fullName: '',
+      phone: '',
+      governorate: 'صنعاء',
+      address: '',
+      email: '',
+    };
+  });
+
+  const [loyaltyState, setLoyaltyState] = useState<{
+    points: number;
+    history: LoyaltyTransaction[];
+  }>(() => {
+    try {
+      const raw = localStorage.getItem(LOYALTY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.points === 'number' && Array.isArray(parsed.history)) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return {
+      points: 120,
+      history: DEFAULT_LOYALTY_HISTORY,
+    };
+  });
+
+  const [walletBalanceYER, setWalletBalanceYER] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(WALLET_STORAGE_KEY);
+      if (raw !== null) {
+        const num = Number(raw);
+        if (!Number.isNaN(num) && num >= 0) return num;
+      }
+    } catch {
+      // ignore
+    }
+    return 2500;
+  });
+
+  const [medicationReminders, setMedicationReminders] = useState<MedicationReminder[]>(() => {
+    try {
+      const raw = localStorage.getItem(REMINDERS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return DEFAULT_REMINDERS;
+  });
+
+  const [redeemPointsEnabled, setRedeemPointsEnabled] = useState(false);
+  const [useWalletEnabled, setUseWalletEnabled] = useState(false);
+
   const [bookingPrefill, setBookingPrefill] = useState<BookingPrefill>({});
   const [lastAppointment, setLastAppointmentState] = useState<AppointmentSubmission | null>(null);
   const [pendingStoryComments, setPendingStoryComments] = useState<Record<string, StoryComment[]>>({});
@@ -170,6 +322,38 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // ignore
     }
   }, [wishlist]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(customerProfile));
+    } catch {
+      // ignore
+    }
+  }, [customerProfile]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOYALTY_STORAGE_KEY, JSON.stringify(loyaltyState));
+    } catch {
+      // ignore
+    }
+  }, [loyaltyState]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(WALLET_STORAGE_KEY, String(walletBalanceYER));
+    } catch {
+      // ignore
+    }
+  }, [walletBalanceYER]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(medicationReminders));
+    } catch {
+      // ignore
+    }
+  }, [medicationReminders]);
 
   const setCurrencyCode = (code: string) => {
     if (code in liveConfig.currency.exchangeRatesFromYER) {
@@ -321,6 +505,146 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       : Math.min(cartSubtotalYER, appliedCoupon.value)
     : 0;
 
+  const subtotalAfterCoupon = Math.max(0, cartSubtotalYER - couponDiscountYER);
+  const canRedeemLoyalty =
+    loyaltyState.points >= LOYALTY_MIN_REDEEM_POINTS && subtotalAfterCoupon > 0;
+  const maxRedeemablePointsBySubtotal = Math.floor(subtotalAfterCoupon / LOYALTY_POINT_VALUE_YER);
+  const pointsToRedeem =
+    redeemPointsEnabled && canRedeemLoyalty
+      ? Math.min(loyaltyState.points, maxRedeemablePointsBySubtotal)
+      : 0;
+  const loyaltyDiscountYER = pointsToRedeem * LOYALTY_POINT_VALUE_YER;
+
+  const cartEarnablePoints =
+    cartSubtotalYER > 0 ? calculateProductLoyaltyPoints(Math.max(0, subtotalAfterCoupon - loyaltyDiscountYER)) : 0;
+
+  const toggleRedeemPoints = () => {
+    setRedeemPointsEnabled((prev) => !prev);
+  };
+
+  const toggleUseWallet = () => {
+    setUseWalletEnabled((prev) => !prev);
+  };
+
+  const topUpWallet = (amountYER: number) => {
+    if (amountYER <= 0) return;
+    setWalletBalanceYER((prev) => prev + amountYER);
+  };
+
+  const updateCustomerProfile = (next: CustomerProfile) => {
+    setCustomerProfile(next);
+  };
+
+  const clearCustomerProfile = () => {
+    setCustomerProfile({
+      fullName: '',
+      phone: '',
+      governorate: 'صنعاء',
+      address: '',
+      email: '',
+    });
+  };
+
+  const addMedicationReminder = (input: {
+    medicationName: string;
+    dosageNote: string;
+    times: string[];
+    productId?: string;
+  }) => {
+    const cleanTimes = input.times.map((x) => x.trim()).filter(Boolean);
+    const nextItem: MedicationReminder = {
+      id: `REM-${Date.now().toString().slice(-6)}`,
+      medicationName: input.medicationName.trim(),
+      dosageNote: input.dosageNote.trim(),
+      times: cleanTimes.length > 0 ? cleanTimes : ['09:00'],
+      productId: input.productId,
+      active: true,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    setMedicationReminders((prev) => [nextItem, ...prev]);
+  };
+
+  const toggleReminderActive = (id: string) => {
+    setMedicationReminders((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, active: !r.active } : r))
+    );
+  };
+
+  const markReminderTakenToday = (id: string) => {
+    const today = new Date().toISOString().slice(0, 10);
+    setMedicationReminders((prev) =>
+      prev.map((r) =>
+        r.id === id ? { ...r, lastTakenDate: r.lastTakenDate === today ? undefined : today } : r
+      )
+    );
+  };
+
+  const deleteMedicationReminder = (id: string) => {
+    setMedicationReminders((prev) => prev.filter((r) => r.id !== id));
+  };
+
+  const completeOrderRewards = ({
+    orderNumber,
+    earnedPoints,
+    redeemedPoints,
+    walletUsedYER,
+  }: {
+    orderNumber: string;
+    earnedPoints: number;
+    redeemedPoints: number;
+    walletUsedYER: number;
+  }) => {
+    const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    setLoyaltyState((prev) => {
+      let nextPoints = prev.points;
+      const nextHistory = [...prev.history];
+      if (redeemedPoints > 0) {
+        nextPoints = Math.max(0, nextPoints - redeemedPoints);
+        nextHistory.unshift({
+          id: `LOY-RED-${Date.now().toString().slice(-5)}`,
+          type: 'redeem',
+          points: -redeemedPoints,
+          descriptionAr: `استبدال نقاط خصم للطلب ${orderNumber}`,
+          descriptionEn: `Redeemed points on order ${orderNumber}`,
+          orderNumber,
+          timestamp: nowStr,
+        });
+      }
+      if (earnedPoints > 0) {
+        nextPoints += earnedPoints;
+        nextHistory.unshift({
+          id: `LOY-EARN-${Date.now().toString().slice(-5)}`,
+          type: 'earn',
+          points: earnedPoints,
+          descriptionAr: `نقاط مكتسبة من الطلب ${orderNumber}`,
+          descriptionEn: `Earned loyalty points from order ${orderNumber}`,
+          orderNumber,
+          timestamp: nowStr,
+        });
+      }
+      return {
+        points: nextPoints,
+        history: nextHistory.slice(0, 30),
+      };
+    });
+
+    if (walletUsedYER > 0) {
+      setWalletBalanceYER((prev) => Math.max(0, prev - walletUsedYER));
+    }
+
+    setRedeemPointsEnabled(false);
+    setUseWalletEnabled(false);
+  };
+
+  const reorderFromOrder = (order: OrderRecord): number => {
+    let addedCount = 0;
+    order.items.forEach((item) => {
+      const res = addToCart(item.productId, item.quantity, item.option);
+      if (res.ok) addedCount += 1;
+    });
+    return addedCount;
+  };
+
   const applyCoupon = (rawCode: string): { ok: boolean; message: string } => {
     const code = rawCode.trim().toUpperCase();
     if (!code) {
@@ -360,6 +684,8 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const clearCartWithCoupon = () => {
     clearCart();
     setAppliedCouponCode(null);
+    setRedeemPointsEnabled(false);
+    setUseWalletEnabled(false);
   };
 
   const setLastAppointment = (app: AppointmentSubmission | null) => {
@@ -427,6 +753,28 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         currencyCode,
         setCurrencyCode,
         formatPrice,
+        customerProfile,
+        updateCustomerProfile,
+        clearCustomerProfile,
+        loyaltyPoints: loyaltyState.points,
+        loyaltyHistory: loyaltyState.history,
+        redeemPointsEnabled,
+        toggleRedeemPoints,
+        pointsToRedeem,
+        loyaltyDiscountYER,
+        cartEarnablePoints,
+        walletBalanceYER,
+        useWalletEnabled,
+        toggleUseWallet,
+        topUpWallet,
+        medicationReminders,
+        addMedicationReminder,
+        toggleReminderActive,
+        markReminderTakenToday,
+        deleteMedicationReminder,
+        allOrders: store.orders,
+        reorderFromOrder,
+        completeOrderRewards,
         bookingPrefill,
         setBookingPrefill,
         clearBookingPrefill: () => setBookingPrefill({}),

@@ -550,6 +550,22 @@ export const AdminProductsPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
+                    <label className="block font-medium text-slate-700 mb-1">تصنيف زمن العرض</label>
+                    <select
+                      value={editingPrd.offerCadence || 'seasonal'}
+                      onChange={(e) =>
+                        setEditingPrd({
+                          ...editingPrd,
+                          offerCadence: e.target.value as 'daily' | 'seasonal',
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
+                    >
+                      <option value="daily">عرض يومي متجدد (عدّاد 24 ساعة)</option>
+                      <option value="seasonal">عرض موسمي / فترة محددة</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
                     <label className="block font-medium text-slate-700 mb-1">تاريخ انتهاء العرض</label>
                     <input
                       type="date"

@@ -9,6 +9,7 @@ import {
   Lock,
   MessageSquare,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Truck,
 } from 'lucide-react';
@@ -16,7 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 
-export type PolicySlug = 'returns' | 'shipping' | 'privacy' | 'terms';
+export type PolicySlug = 'returns' | 'shipping' | 'privacy' | 'terms' | 'medical-disclaimer';
 
 interface PolicyDoc {
   slug: PolicySlug;
@@ -50,7 +51,8 @@ export const StorePoliciesPage: React.FC = () => {
     policySlug === 'shipping' ||
     policySlug === 'privacy' ||
     policySlug === 'terms' ||
-    policySlug === 'returns'
+    policySlug === 'returns' ||
+    policySlug === 'medical-disclaimer'
       ? policySlug
       : isStoreContext
       ? 'returns'
@@ -61,6 +63,43 @@ export const StorePoliciesPage: React.FC = () => {
 
   const policies: PolicyDoc[] = [
     {
+      slug: 'medical-disclaimer',
+      titleAr: 'الإخلاء الطبي وإرشادات الطوارئ',
+      titleEn: 'Medical Disclaimer & Emergency Notice',
+      subtitleAr: 'حدود المحتوى التثقيفي عبر الموقع ومتى يلزم التوجه الفوري لقسم الطوارئ',
+      subtitleEn: 'Scope of online medical information and urgent red-flag emergency guidance',
+      updatedAr: 'آخر تحديث: نوفمبر 2026',
+      updatedEn: 'Last updated: November 2026',
+      icon: ShieldAlert,
+      accentGradient: 'from-[#1B4965] to-[#9B7125]',
+      badgeBg:
+        'bg-[#FBF8EE] dark:bg-amber-950/50 text-[#9B7125] dark:text-[#E0C279] border-[#ECDBAD] dark:border-amber-800',
+      sections: [
+        {
+          headingAr: '1. طبيعة المعلومات الطبية المنشورة',
+          headingEn: '1. Scope of Published Educational Content',
+          pointsAr: [
+            'كافة المقالات، الشروحات المرئية، ووصف الحالات والأقسام في موقع نوديسك كلينك مخصصة للتوعية الصحية والتعريف بخدمات المركز فقط، ولا تشكل تشخيصًا طبيًا فرديًا أو وصفة علاجية بديلة عن الفحص السريري المباشر.',
+            'يحدد الدكتور محمد عبدالله الجرباني والطاقم الطبي المختص الخطة العلاجية المناسبة لكل مريض بعد الفحص السريري المباشر ومراجعة صور الأشعة والرنين المغناطيسي.',
+          ],
+          pointsEn: [
+            'All articles, videos, condition guides, and department summaries on NODISC Clinic are solely for patient education and service orientation—they do not constitute an individualized diagnosis or treatment plan.',
+            'Final clinical recommendations are made by Dr. Mohammed Abdullah Al-Jurbani and the specialist team only after direct examination and review of diagnostic imaging.',
+          ],
+        },
+        {
+          headingAr: '2. علامات الخطر وحالات الطوارئ العصبية',
+          headingEn: '2. Neurological Emergency Red Flags',
+          pointsAr: [
+            'لا يُستخدم الموقع الإلكتروني أو نماذج الحجز أو الواتساب للإبلاغ عن الحالات الإسعافية الحرجة. عند ظهور ضعف مفاجئ في الأطراف، فقدان السيطرة على التبول أو التبرز، خدر متصاعد بمنطقة السرج، أو صدمات الرأس والعمود الفقري الحادة، يجب التوجه فورًا إلى أقرب قسم طوارئ.',
+          ],
+          pointsEn: [
+            'Do not rely on online forms or messaging for life-threatening emergencies. Sudden limb weakness, loss of bladder/bowel control, saddle numbness, or acute head/spine trauma require immediate presentation to the nearest hospital emergency department.',
+          ],
+        },
+      ],
+    },
+    {
       slug: 'returns',
       titleAr: 'سياسة الاستبدال والاسترجاع',
       titleEn: 'Return & Exchange Policy',
@@ -69,8 +108,9 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: RefreshCw,
-      accentGradient: 'from-[#0F4C5C] to-[#0284C7]',
-      badgeBg: 'bg-sky-50 text-[#0F4C5C] border-sky-200',
+      accentGradient: 'from-[#1B4965] to-[#5FA8D3]',
+      badgeBg:
+        'bg-[#F0F7FB] dark:bg-[#143344]/60 text-[#1B4965] dark:text-[#97CDE9] border-[#BCE0EF] dark:border-[#1B4965]',
       sections: [
         {
           headingAr: '1. المدة المسموحة للاستبدال والاسترجاع',
@@ -119,8 +159,9 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: Truck,
-      accentGradient: 'from-emerald-600 to-teal-600',
-      badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      accentGradient: 'from-emerald-700 to-teal-600',
+      badgeBg:
+        'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
       sections: [
         {
           headingAr: '1. طرق الاستلام المتاحة ومناطق التغطية',
@@ -169,8 +210,9 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: Lock,
-      accentGradient: 'from-[#0284C7] to-indigo-600',
-      badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      accentGradient: 'from-[#1B4965] to-[#3176A6]',
+      badgeBg:
+        'bg-[#F0F7FB] dark:bg-[#143344]/60 text-[#1B4965] dark:text-[#97CDE9] border-[#BCE0EF] dark:border-[#1B4965]',
       sections: [
         {
           headingAr: '1. سرية البيانات الصحية والوصفات الطبية',
@@ -207,8 +249,9 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: FileText,
-      accentGradient: 'from-[#0F4C5C] to-amber-600',
-      badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
+      accentGradient: 'from-[#143344] to-[#9B7125]',
+      badgeBg:
+        'bg-[#FBF8EE] dark:bg-amber-950/50 text-[#9B7125] dark:text-[#E0C279] border-[#ECDBAD] dark:border-amber-800',
       sections: [
         {
           headingAr: '1. المحتوى التوعوي والاستشارات الطبية',
@@ -257,10 +300,10 @@ export const StorePoliciesPage: React.FC = () => {
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900">
+            <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">
               {lang === 'ar' ? currentPolicy.titleAr : currentPolicy.titleEn}
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
               {lang === 'ar' ? currentPolicy.subtitleAr : currentPolicy.subtitleEn}
             </p>
           </div>
@@ -277,7 +320,7 @@ export const StorePoliciesPage: React.FC = () => {
       <div
         role="tablist"
         aria-label={lang === 'ar' ? 'السياسات والشروط القانونية' : 'Store & Clinic Policies'}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
       >
         {policies.map((pol) => {
           const Icon = pol.icon;
@@ -291,8 +334,8 @@ export const StorePoliciesPage: React.FC = () => {
               onClick={() => handleSelectPolicy(pol.slug)}
               className={`btn-interactive text-start rounded-2xl p-3.5 border flex items-center gap-3 ${
                 isActive
-                  ? `btn-sheen bg-gradient-to-r ${pol.accentGradient} text-white border-transparent shadow-[0_8px_20px_-6px_rgba(15,76,92,0.45)]`
-                  : 'bg-white border-slate-200 text-slate-800 hover:border-[#0284C7]/60 hover:bg-sky-50/60 shadow-2xs'
+                  ? `btn-sheen bg-gradient-to-r ${pol.accentGradient} text-white border-transparent shadow-md`
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-[#5FA8D3] hover:bg-[#F0F7FB] dark:hover:bg-slate-800 shadow-2xs'
               }`}
             >
               <span
@@ -302,7 +345,7 @@ export const StorePoliciesPage: React.FC = () => {
               >
                 <Icon className="w-4 h-4" />
               </span>
-              <span className="text-xs sm:text-sm font-bold leading-snug">
+              <span className="text-xs font-bold leading-snug">
                 {lang === 'ar' ? pol.titleAr : pol.titleEn}
               </span>
             </button>
@@ -316,21 +359,22 @@ export const StorePoliciesPage: React.FC = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.24 }}
-        className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#0F4C5C]/25 via-[#0284C7]/25 to-slate-200 shadow-xs"
+        className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#1B4965]/25 via-[#5FA8D3]/25 to-slate-200 dark:to-slate-800 shadow-xs"
       >
-        <div className="rounded-[14.5px] bg-white p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+        <div className="rounded-[14.5px] bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <span
               className={`w-11 h-11 rounded-xl bg-gradient-to-br ${currentPolicy.accentGradient} text-white inline-flex items-center justify-center shadow-xs shrink-0`}
             >
               <ActiveIcon className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900">
+              <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
                 {lang === 'ar' ? currentPolicy.titleAr : currentPolicy.titleEn}
               </h2>
-              <p className="text-xs text-slate-500">
-                {localizedConfig.brand.nameAr} · {localizedConfig.contact.city}
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {lang === 'ar' ? localizedConfig.brand.nameAr : localizedConfig.brand.nameEn} ·{' '}
+                {localizedConfig.contact.city}
               </p>
             </div>
           </div>
@@ -338,16 +382,16 @@ export const StorePoliciesPage: React.FC = () => {
           <div className="space-y-6">
             {currentPolicy.sections.map((sec, idx) => (
               <section key={idx} className="space-y-3">
-                <h3 className="font-display font-bold text-base sm:text-lg text-[#0F4C5C]">
+                <h3 className="font-display font-bold text-base sm:text-lg text-[#1B4965] dark:text-[#97CDE9]">
                   {lang === 'ar' ? sec.headingAr : sec.headingEn}
                 </h3>
                 <ul className="space-y-2.5">
                   {(lang === 'ar' ? sec.pointsAr : sec.pointsEn).map((pt, pIdx) => (
                     <li
                       key={pIdx}
-                      className="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed bg-slate-50/75 border border-slate-200/70 rounded-xl p-3.5"
+                      className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50/75 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 rounded-xl p-3.5"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#1B4965] dark:text-[#5FA8D3] shrink-0 mt-0.5" />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -357,8 +401,8 @@ export const StorePoliciesPage: React.FC = () => {
           </div>
 
           {/* Action Footer */}
-          <div className="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-500">
+          <div className="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {lang === 'ar'
                 ? 'لأي استفسار حول الطلبات أو الشحن أو الخصوصية يسعدنا تواصلكم المباشر.'
                 : 'Questions about orders, shipping, or privacy? Reach out to our team anytime.'}
@@ -366,14 +410,14 @@ export const StorePoliciesPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/contact"
-                className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border-2 border-[#0F4C5C]/25 bg-white hover:border-[#0284C7] text-[#0F4C5C] text-xs font-bold"
+                className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#5FA8D3] text-[#1B4965] dark:text-[#97CDE9] text-xs font-bold"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'تواصل معنا' : 'Contact Us'}</span>
               </Link>
               <Link
                 to={isStoreContext ? '/store' : '/book'}
-                className="btn-interactive btn-sheen inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white text-xs font-bold shadow-xs"
+                className="btn-interactive btn-sheen inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B4965] hover:bg-[#143344] text-white text-xs font-bold shadow-xs"
               >
                 <span>
                   {isStoreContext

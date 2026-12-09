@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, MessageSquare, Printer } from 'lucide-react';
+import { Award, CheckCircle2, MessageSquare, Printer, Truck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
@@ -177,6 +177,22 @@ export const OrderResultPage: React.FC = () => {
                 <span className="tabular-nums">-{formatPrice(lastOrder.discountYER)}</span>
               </li>
             )}
+            {lastOrder.loyaltyDiscountYER && lastOrder.loyaltyDiscountYER > 0 && (
+              <li className="py-2.5 flex justify-between text-xs text-emerald-700 font-medium">
+                <span>
+                  {lang === 'ar'
+                    ? `خصم نقاط الولاء (${lastOrder.redeemedPoints || 0} نقطة)`
+                    : `Loyalty Points Discount (${lastOrder.redeemedPoints || 0} pts)`}
+                </span>
+                <span className="tabular-nums">-{formatPrice(lastOrder.loyaltyDiscountYER)}</span>
+              </li>
+            )}
+            {lastOrder.walletDeductionYER && lastOrder.walletDeductionYER > 0 && (
+              <li className="py-2.5 flex justify-between text-xs text-[#0F4C5C] font-medium">
+                <span>{lang === 'ar' ? 'المدفوع من رصيد المحفظة' : 'Paid from Wallet'}</span>
+                <span className="tabular-nums">-{formatPrice(lastOrder.walletDeductionYER)}</span>
+              </li>
+            )}
             <li className="py-2.5 flex justify-between text-xs text-slate-600">
               <span>{t('store.cart.deliveryFee')}</span>
               <span className="tabular-nums">
@@ -188,6 +204,16 @@ export const OrderResultPage: React.FC = () => {
               <span className="text-[#0F4C5C] tabular-nums">{formatPrice(lastOrder.total)}</span>
             </li>
           </ul>
+          {lastOrder.earnedPoints && lastOrder.earnedPoints > 0 && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 inline-flex items-center gap-2">
+              <Award className="w-4 h-4 shrink-0" />
+              <span>
+                {lang === 'ar'
+                  ? `تمت إضافة +${lastOrder.earnedPoints} نقطة ولاء إلى رصيد حسابك.`
+                  : `+${lastOrder.earnedPoints} loyalty points added to your account.`}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="print:hidden flex flex-wrap items-center gap-3">
@@ -206,6 +232,13 @@ export const OrderResultPage: React.FC = () => {
               </span>
             </a>
           )}
+          <Link
+            to={`/store/account?tab=orders&order=${encodeURIComponent(lastOrder.orderNumber)}`}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#0F4C5C]/30 bg-sky-50 text-[#0F4C5C] hover:bg-[#0F4C5C] hover:text-white text-sm font-semibold transition-colors"
+          >
+            <Truck className="w-4 h-4" />
+            <span>{lang === 'ar' ? 'تتبع حالة الطلب في حسابي' : 'Track Order in My Account'}</span>
+          </Link>
           <Link
             to="/store"
             className="inline-flex px-6 py-3 rounded-lg bg-[#0F4C5C] hover:bg-[#093542] text-white text-sm font-semibold transition-colors"

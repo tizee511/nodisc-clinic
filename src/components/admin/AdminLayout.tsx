@@ -20,15 +20,18 @@ import {
   Megaphone,
   Menu,
   MessageSquareMore,
+  Moon,
   Package,
   Search,
   Settings,
   ShieldCheck,
   ShoppingCart,
+  Sun,
   X,
 } from 'lucide-react';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { ClinicLogoMark } from '../ClinicLogoMark';
 import { PermissionKey } from '../../types/clinic';
 
@@ -62,6 +65,7 @@ export const AdminLayout: React.FC<{
     smsLogs,
   } = useDataStore();
   const { lang, setLang, isRTL } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -576,6 +580,47 @@ export const AdminLayout: React.FC<{
                 </div>
               )}
             </div>
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-pressed={isDark}
+              aria-label={
+                isDark
+                  ? lang === 'ar'
+                    ? 'التبديل إلى الوضع الفاتح'
+                    : 'Switch to Light Mode'
+                  : lang === 'ar'
+                  ? 'التبديل إلى الوضع الليلي'
+                  : 'Switch to Dark Mode'
+              }
+              title={
+                isDark
+                  ? lang === 'ar'
+                    ? 'الوضع الفاتح'
+                    : 'Light Mode'
+                  : lang === 'ar'
+                  ? 'الوضع الليلي'
+                  : 'Dark Mode'
+              }
+              className="min-w-[36px] min-h-[34px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center gap-1"
+            >
+              {isDark ? (
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-[#0F4C5C]" />
+              )}
+              <span className="hidden sm:inline">
+                {isDark
+                  ? lang === 'ar'
+                    ? 'نهاري'
+                    : 'Light'
+                  : lang === 'ar'
+                  ? 'ليلي'
+                  : 'Dark'}
+              </span>
+            </button>
 
             {/* Language Switcher */}
             <button

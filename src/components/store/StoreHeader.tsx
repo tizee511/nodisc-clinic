@@ -8,24 +8,39 @@ import {
   Heart,
   LayoutGrid,
   Menu,
+  Moon,
   Percent,
+  QrCode,
   Search,
   ShoppingBag,
+  Sun,
+  User,
   X,
 } from 'lucide-react';
 import { siteConfig } from '../../config/siteConfig';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
+import { useTheme } from '../../context/ThemeContext';
 import { SearchModal } from '../SearchModal';
 import { AnnouncementTicker, TickerItem } from '../AnnouncementTicker';
+import { BarcodeScannerModal } from './BarcodeScannerModal';
 import { StoreGlyph, StoreLogoBadge, StoreLogoMark } from './StoreLogoMark';
 
 export const StoreHeader: React.FC = () => {
   const { lang, isRTL, setLang, t, localizedConfig, storeMainSections, products } = useLanguage();
-  const { cartCount, cartSubtotalYER, wishlistCount, formatPrice, currencyCode, setCurrencyCode } =
-    useClinic();
+  const {
+    cartCount,
+    cartSubtotalYER,
+    wishlistCount,
+    loyaltyPoints,
+    formatPrice,
+    currencyCode,
+    setCurrencyCode,
+  } = useClinic();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [barcodeOpen, setBarcodeOpen] = useState(false);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -161,7 +176,7 @@ export const StoreHeader: React.FC = () => {
                 id="store-header-currency"
                 value={currencyCode}
                 onChange={(e) => setCurrencyCode(e.target.value)}
-                className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg px-2 py-1 text-xs font-medium text-white focus:outline-none"
+                className="header-control bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg px-2 py-1 text-xs font-medium text-white focus:outline-none"
               >
                 {Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => (
                   <option key={code} value={code} className="text-slate-900">
@@ -172,12 +187,62 @@ export const StoreHeader: React.FC = () => {
             </div>
             <button
               type="button"
+              onClick={() => setBarcodeOpen(true)}
+              aria-label={lang === 'ar' ? 'البحث بالباركود' : 'Barcode Scan'}
+              title={lang === 'ar' ? 'البحث بالباركود' : 'Barcode Scan'}
+              className="hidden sm:inline-flex min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg text-slate-100 hover:text-[#7DD3FC] hover:bg-white/10 transition-colors items-center justify-center"
+            >
+              <QrCode className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={t('store.searchPlaceholder')}
               title={t('store.searchPlaceholder')}
               className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg text-slate-100 hover:text-[#7DD3FC] hover:bg-white/10 transition-colors inline-flex items-center justify-center"
             >
               <Search className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-pressed={isDark}
+              aria-label={
+                isDark
+                  ? lang === 'ar'
+                    ? 'التبديل إلى الوضع الفاتح'
+                    : 'Switch to Light Mode'
+                  : lang === 'ar'
+                  ? 'التبديل إلى الوضع الليلي'
+                  : 'Switch to Dark Mode'
+              }
+              title={
+                isDark
+                  ? lang === 'ar'
+                    ? 'الوضع الفاتح'
+                    : 'Light Mode'
+                  : lang === 'ar'
+                  ? 'الوضع الليلي'
+                  : 'Dark Mode'
+              }
+              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 rounded-lg text-slate-100 hover:text-[#7DD3FC] hover:bg-white/10 transition-colors inline-flex items-center justify-center gap-1.5"
+            >
+              {isDark ? (
+                <Sun className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-300" />
+              ) : (
+                <Moon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+              )}
+              <span className="hidden xl:inline text-[11px] font-bold whitespace-nowrap">
+                {isDark
+                  ? lang === 'ar'
+                    ? 'نهاري'
+                    : 'Light'
+                  : lang === 'ar'
+                  ? 'ليلي'
+                  : 'Dark'}
+              </span>
             </button>
 
             <button
@@ -195,6 +260,22 @@ export const StoreHeader: React.FC = () => {
                 {lang === 'ar' ? 'EN' : 'AR'}
               </span>
             </button>
+
+            <Link
+              to="/store/account"
+              aria-label={lang === 'ar' ? 'حسابي وتتبع الطلبات' : 'My Account & Orders'}
+              title={
+                lang === 'ar'
+                  ? `حسابي · ${loyaltyPoints} نقطة ولاء`
+                  : `Account · ${loyaltyPoints} pts`
+              }
+              className="hidden lg:inline-flex relative p-2 rounded-lg text-slate-100 hover:text-[#7DD3FC] hover:bg-white/10 transition-colors items-center justify-center gap-1"
+            >
+              <User className="w-5 h-5" />
+              <span className="hidden xl:inline text-[11px] font-bold whitespace-nowrap">
+                {lang === 'ar' ? 'حسابي' : 'Account'}
+              </span>
+            </Link>
 
             <Link
               to="/store/wishlist"
@@ -299,7 +380,7 @@ export const StoreHeader: React.FC = () => {
                   aria-label={t('common.currencyLabel')}
                   value={currencyCode}
                   onChange={(e) => setCurrencyCode(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/20 bg-[#04181F] text-[11px] font-medium text-white focus:outline-none focus:border-sky-400"
+                  className="header-control w-full px-2.5 py-1.5 rounded-lg border border-white/20 bg-[#04181F] text-[11px] font-medium text-white focus:outline-none focus:border-sky-400"
                 >
                   {Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => (
                     <option key={code} value={code} className="text-slate-900 bg-white">
@@ -335,6 +416,11 @@ export const StoreHeader: React.FC = () => {
                     to: '/store/prescription',
                     label: t('nav.prescriptionOrder'),
                     icon: FileUp,
+                  },
+                  {
+                    to: '/store/account',
+                    label: lang === 'ar' ? 'حسابي، الطلبات ومنبه الدواء' : 'Account, Orders & Meds',
+                    icon: User,
                   },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -401,6 +487,24 @@ export const StoreHeader: React.FC = () => {
 
             {/* Pinned Bottom Actions */}
             <div className="p-3 border-t border-white/15 bg-[#04181F] flex flex-col gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-pressed={isDark}
+                className="w-full py-2 px-3 rounded-lg border border-white/15 bg-white/10 hover:bg-white/15 text-slate-100 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                {isDark ? (
+                  <>
+                    <Sun className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>{lang === 'ar' ? 'تفعيل الوضع الفاتح' : 'Switch to Light Mode'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                    <span>{lang === 'ar' ? 'تفعيل الوضع الليلي' : 'Switch to Dark Mode'}</span>
+                  </>
+                )}
+              </button>
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
@@ -425,6 +529,7 @@ export const StoreHeader: React.FC = () => {
         </div>
 
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} storeOnly />
+      <BarcodeScannerModal isOpen={barcodeOpen} onClose={() => setBarcodeOpen(false)} />
     </>
   );
 };

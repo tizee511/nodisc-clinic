@@ -5,10 +5,10 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
-  Award,
   Calendar,
   CheckCircle2,
   ChevronDown,
+  Layers,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
@@ -25,10 +25,7 @@ interface TrustItem {
   ctaLabel: string;
   ctaTo: string;
   icon: React.ComponentType<{ className?: string }>;
-  accentBar: string;
-  frameGradient: string;
-  surfaceTint: string;
-  activeBorder: string;
+  accentColor: string;
   badgeBg: string;
   metricColor: string;
   ctaBg: string;
@@ -42,77 +39,74 @@ export const ClinicalTrustStrip: React.FC<{ compact?: boolean }> = ({ compact = 
   const items: TrustItem[] = [
     {
       id: 'conservative',
-      metric: '+85%',
-      title: lang === 'ar' ? 'شفاء تحفظي بدون جراحة' : 'Non-Surgical Recovery',
-      subtitle: lang === 'ar' ? 'العلاج التحفظي والتأهيل' : 'Conservative & Rehab Care',
+      metric: lang === 'ar' ? 'تحفظي أولاً' : 'Non-Surgical',
+      title: lang === 'ar' ? 'الشد الرقمي والعلاج التحفظي' : 'Decompression & Rehab',
+      subtitle: lang === 'ar' ? 'تأهيل قبل الجراحة' : 'Conservative-First Care',
       detail:
         lang === 'ar'
-          ? 'أكثر من 85% من حالات آلام الظهر والانزلاق الغضروفي تستجيب بنجاح للعلاج الدوائي الموجه، الحقن التداخلية، وبرامج التأهيل الطبيعي دون الحاجة لتدخل جراحي.'
-          : 'Over 85% of spine disc herniation and back pain cases recover successfully through targeted medical care, interventional pain therapy, and structured rehabilitation without surgery.',
-      ctaLabel: lang === 'ar' ? 'تقييم حالتك أولاً' : 'Evaluate Your Case',
+          ? 'نبدأ دائمًا بالتقييم الدقيق والعلاج الدوائي الموجه، والعلاج الطبيعي والشد الرقمي للعمود الفقري وعلاج الألم التداخلي لتجنب الجراحة متى أمكن ذلك طبيًا.'
+          : 'We prioritize thorough assessment, targeted medical therapy, computerized spinal decompression, and interventional pain care whenever non-surgical recovery is medically appropriate.',
+      ctaLabel: lang === 'ar' ? 'احجز تقييم حالتك' : 'Evaluate Your Case',
       ctaTo: '/book',
       icon: Activity,
-      accentBar: 'from-emerald-500 via-teal-400 to-cyan-500',
-      frameGradient: 'from-emerald-200/80 via-teal-100/70 to-emerald-100/80',
-      surfaceTint: 'bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70',
-      activeBorder: 'border-emerald-500 ring-2 ring-emerald-500/25 shadow-[0_12px_28px_-10px_rgba(16,185,129,0.38)]',
-      badgeBg: 'bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-sm',
-      metricColor: 'text-emerald-700',
-      ctaBg: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+      accentColor: 'border-t-emerald-600 dark:border-t-emerald-400',
+      badgeBg: 'bg-[#059669] text-white',
+      metricColor: 'text-[#059669] dark:text-emerald-400',
+      ctaBg: 'bg-[#059669] hover:bg-emerald-700 text-white',
     },
     {
-      id: 'success',
-      metric: '+4,500',
-      title: lang === 'ar' ? 'حالة وعملية بنجاح +98%' : 'Cases (>98% Safety)',
-      subtitle: lang === 'ar' ? 'توثيق سريري ومجهر دقيق' : 'Microsurgical Precision',
+      id: 'specialties',
+      metric: lang === 'ar' ? '13 تخصصًا' : '13 Specialties',
+      title: lang === 'ar' ? 'المخ والأعصاب والعمود الفقري' : 'Brain, Spine & Pain',
+      subtitle: lang === 'ar' ? 'تغطية جراحية وعلاجية شاملة' : 'Comprehensive Scope',
       detail:
         lang === 'ar'
-          ? 'خبرة ممتدة في التعامل مع أدق حالات المخ والأعصاب والعمود الفقري باستخدام الجراحة الميكروسكوبية ومراقبة الأعصاب الحية لتحقيق أعلى معدلات الأمان.'
-          : 'Extensive hands-on experience across complex brain and spine procedures utilizing microsurgical magnification and intraoperative neuromonitoring for >98% safety.',
-      ctaLabel: lang === 'ar' ? 'استعراض خدمات العيادة' : 'Explore Services',
-      ctaTo: '/services',
-      icon: Award,
-      accentBar: 'from-[#0284C7] via-sky-400 to-indigo-500',
-      frameGradient: 'from-sky-200/90 via-cyan-100/70 to-indigo-100/80',
-      surfaceTint: 'bg-gradient-to-br from-sky-50/95 via-white to-indigo-50/60',
-      activeBorder: 'border-[#0284C7] ring-2 ring-[#0284C7]/25 shadow-[0_12px_28px_-10px_rgba(2,132,199,0.38)]',
-      badgeBg: 'bg-gradient-to-br from-[#0284C7] to-indigo-600 text-white shadow-sm',
-      metricColor: 'text-[#0284C7]',
-      ctaBg: 'bg-[#0284C7] hover:bg-sky-700 text-white',
+          ? 'رعاية تخصصية تغطي 13 مسارًا دقيقًا في جراحة المخ والأعصاب والعمود الفقري، الانزلاق الغضروفي، تضيق القناة الشوكية، والأعصاب الطرفية بالتعاون مع الصيدلية.'
+          : 'Specialized care spanning 13 clinical pathways across brain surgery, disc herniation, spinal stenosis, peripheral nerves, pain management, and clinical pharmacy.',
+      ctaLabel: lang === 'ar' ? 'استعراض 13 تخصصًا' : 'View 13 Subspecialties',
+      ctaTo: '/specializations',
+      icon: Layers,
+      accentColor: 'border-t-[#1B4965] dark:border-t-[#5FA8D3]',
+      badgeBg: 'bg-[#1B4965] dark:bg-[#5FA8D3] text-white dark:text-[#0B1F2B]',
+      metricColor: 'text-[#1B4965] dark:text-[#97CDE9]',
+      ctaBg: 'bg-[#1B4965] hover:bg-[#143344] text-white',
     },
     {
       id: 'standards',
-      metric: lang === 'ar' ? '+15 عامًا' : '+15 Yrs',
-      title: lang === 'ar' ? 'معايير Mayo Clinic السريرية' : 'Mayo Clinic Standards',
+      metric: 'Mayo Clinic',
+      title: lang === 'ar' ? 'معايير علاج الألم والقرار المشترك' : 'Evidence-Based Protocols',
       subtitle: lang === 'ar' ? 'بإشراف د. محمد الجرباني' : 'Led by Dr. Al-Jurbani',
       detail:
         lang === 'ar'
-          ? 'تطبيق أحدث البروتوكولات التشخيصية العالمية وقراءة أشعة الرنين المغناطيسي بدقة عالية لاتخاذ قرار علاجي مشترك وواضح مع المريض.'
-          : 'Applying international diagnostic protocols and meticulous MRI interpretation to deliver transparent, evidence-based shared treatment decisions.',
+          ? 'تطبيق بروتوكولات علاج الألم المعتمدة على معايير Mayo Clinic ومراجعة مقاطع الرنين المغناطيسي مع المريض بشفافية تامة لاختيار المسار العلاجي الأنسب.'
+          : 'Applying Mayo Clinic-aligned pain rehabilitation protocols and transparent MRI walkthroughs so every patient understands and participates in their treatment decision.',
       ctaLabel: lang === 'ar' ? 'السيرة المهنية للاستشاري' : 'Consultant Profile',
       ctaTo: '/doctors',
       icon: Stethoscope,
-      accentBar: 'from-[#0F4C5C] via-cyan-500 to-amber-500',
-      frameGradient: 'from-[#0F4C5C]/25 via-sky-100/80 to-amber-200/75',
-      surfaceTint: 'bg-gradient-to-br from-[#F0F9FF] via-white to-amber-50/65',
-      activeBorder: 'border-[#0F4C5C] ring-2 ring-[#0F4C5C]/25 shadow-[0_12px_28px_-10px_rgba(15,76,92,0.38)]',
-      badgeBg: 'bg-gradient-to-br from-[#0F4C5C] to-amber-600 text-white shadow-sm',
-      metricColor: 'text-[#0F4C5C]',
-      ctaBg: 'bg-[#0F4C5C] hover:bg-[#093542] text-white',
+      accentColor: 'border-t-[#D4A843]',
+      badgeBg: 'bg-[#D4A843] text-[#0B1F2B]',
+      metricColor: 'text-[#9B7125] dark:text-[#E0C279]',
+      ctaBg: 'bg-[#D4A843] hover:bg-[#E0C279] text-[#0B1F2B]',
     },
   ];
 
   const activeItem = items.find((i) => i.id === activeId) || null;
 
   return (
-    <div className={compact ? 'space-y-2.5' : 'space-y-3 pt-3 border-t border-slate-200/80'}>
-      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
-        <span className="inline-flex items-center gap-1.5 text-[#0F4C5C]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#0284C7]" />
+    <div
+      className={
+        compact
+          ? 'space-y-2.5'
+          : 'space-y-3 pt-4 border-t border-[#E2E8F0] dark:border-[#334155]'
+      }
+    >
+      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#64748B] dark:text-[#CBD5E1]">
+        <span className="inline-flex items-center gap-1.5 text-[#1B4965] dark:text-[#97CDE9]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#D4A843]" />
           <span>
             {lang === 'ar'
-              ? 'مؤشرات الثقة والاعتماد الطبي (اضغط لعرض التفاصيل)'
-              : 'Clinical Trust Pillars (Tap to inspect details)'}
+              ? 'ركائز الرعاية الطبية المعتمدة (اضغط لعرض التفاصيل)'
+              : 'Clinical Care Pillars (Tap to inspect details)'}
           </span>
         </span>
       </div>
@@ -130,102 +124,87 @@ export const ClinicalTrustStrip: React.FC<{ compact?: boolean }> = ({ compact = 
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.38, delay: idx * 0.07, ease: EASE_OUT_EXPO }}
-              whileHover={{ y: -3, scale: 1.01 }}
-              whileTap={{ scale: 0.97 }}
-              className={`group relative overflow-hidden rounded-2xl p-[1.5px] text-start transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C5C] ${
+              transition={{ duration: 0.35, delay: idx * 0.06, ease: EASE_OUT_EXPO }}
+              className={`group relative rounded-xl border border-t-[3px] ${item.accentColor} bg-white dark:bg-[#1E293B] p-3.5 text-start flex flex-col justify-between gap-2.5 transition-all duration-200 ${
                 isActive
-                  ? 'bg-gradient-to-br ' + item.accentBar
-                  : 'bg-gradient-to-br ' + item.frameGradient + ' hover:shadow-md'
+                  ? 'border-[#1B4965] dark:border-[#5FA8D3] ring-2 ring-[#5FA8D3]/25 shadow-md'
+                  : 'border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] hover:shadow-sm'
               }`}
             >
-              <div
-                className={`relative h-full rounded-[14.5px] ${item.surfaceTint} p-3.5 flex flex-col justify-between gap-2.5 transition-all duration-200 btn-sheen ${
-                  isActive ? item.activeBorder : 'border border-white/70'
-                }`}
-              >
-                {/* Top Accent Bar */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r ${item.accentBar} opacity-85 group-hover:opacity-100 transition-opacity`}
-                />
-
-                <div className="flex items-start justify-between gap-2 pt-1">
-                  <div className="space-y-0.5 min-w-0">
-                    <span
-                      className={`font-mono text-base sm:text-lg font-extrabold block tabular-nums tracking-tight ${item.metricColor}`}
-                    >
-                      {item.metric}
-                    </span>
-                    <span className="text-[11px] font-semibold text-slate-500 block truncate">
-                      {item.subtitle}
-                    </span>
-                  </div>
-
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-0.5 min-w-0">
                   <span
-                    className={`w-9 h-9 rounded-xl ${item.badgeBg} inline-flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3`}
+                    className={`font-display text-sm sm:text-base font-extrabold block tracking-tight ${item.metricColor}`}
                   >
-                    <Icon className="w-4.5 h-4.5" />
+                    {item.metric}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#64748B] dark:text-[#CBD5E1] block truncate">
+                    {item.subtitle}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                  <span className="text-xs font-bold text-slate-900 leading-snug">
-                    {item.title}
-                  </span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                      item.metricColor
-                    } ${isActive ? 'rotate-180' : 'opacity-70 group-hover:opacity-100'}`}
-                  />
-                </div>
+                <span
+                  className={`w-8 h-8 rounded-lg ${item.badgeBg} inline-flex items-center justify-center shrink-0`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#334155]">
+                <span className="text-xs font-bold text-[#1E293B] dark:text-[#F8FAFC] leading-snug">
+                  {item.title}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                    item.metricColor
+                  } ${isActive ? 'rotate-180' : 'opacity-75 group-hover:opacity-100'}`}
+                />
               </div>
             </motion.button>
           );
         })}
       </div>
 
-      {/* Interactive Expanded Detail Box on Click */}
       <AnimatePresence mode="wait">
         {activeItem && (
           <motion.div
             key={activeItem.id}
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className={`rounded-2xl p-[1.5px] bg-gradient-to-r ${activeItem.accentBar} shadow-md`}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+            className="rounded-xl border border-[#BCE0EF] dark:border-[#334155] bg-white dark:bg-[#1E293B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
           >
-            <div className="rounded-[14.5px] bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3 min-w-0">
-                <span
-                  className={`w-10 h-10 rounded-xl ${activeItem.badgeBg} inline-flex items-center justify-center shrink-0 mt-0.5`}
-                >
-                  <CheckCircle2 className="w-5 h-5" />
-                </span>
-                <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={`font-mono text-sm font-extrabold ${activeItem.metricColor}`}>
-                      {activeItem.metric}
-                    </span>
-                    <span className="text-sm font-bold text-slate-900">{activeItem.title}</span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    {activeItem.detail}
-                  </p>
+            <div className="flex items-start gap-3 min-w-0">
+              <span
+                className={`w-9 h-9 rounded-lg ${activeItem.badgeBg} inline-flex items-center justify-center shrink-0 mt-0.5`}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`text-xs font-extrabold ${activeItem.metricColor}`}>
+                    {activeItem.metric}
+                  </span>
+                  <span className="text-sm font-bold text-[#1E293B] dark:text-[#F8FAFC]">
+                    {activeItem.title}
+                  </span>
                 </div>
+                <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
+                  {activeItem.detail}
+                </p>
               </div>
+            </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <Link
-                  to={activeItem.ctaTo}
-                  className={`btn-interactive btn-sheen inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs whitespace-nowrap ${activeItem.ctaBg}`}
-                >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>{activeItem.ctaLabel}</span>
-                  <ArrowIcon className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+            <div className="flex items-center shrink-0">
+              <Link
+                to={activeItem.ctaTo}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${activeItem.ctaBg}`}
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>{activeItem.ctaLabel}</span>
+                <ArrowIcon className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </motion.div>
         )}

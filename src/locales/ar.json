@@ -9,9 +9,16 @@
     "home": "الرئيسية",
     "about": "عن نوديسك",
     "departments": "أقسامنا",
+    "departmentsAndSpecs": "الأقسام والتخصصات",
+    "departmentsHub": "جميع الأقسام الطبية",
+    "specializations": "التخصصات الدقيقة (13)",
     "doctors": "الأطباء",
     "services": "الخدمات",
     "library": "المكتبة الطبية",
+    "libraryAndMedia": "المكتبة والإعلام",
+    "mediaCenter": "المركز الإعلامي",
+    "locations": "الفروع والمواقع",
+    "branchesAndContact": "الفروع والتواصل",
     "store": "المتجر",
     "contact": "تواصل معنا",
     "bookAppointment": "طلب موعد",
@@ -25,9 +32,16 @@
     "survey": "استبيان تجربة الموقع",
     "prescriptionOrder": "طلب بصورة وصفة",
     "offers": "العروض والتخفيضات",
+    "medicalDisclaimer": "إخلاء المسؤولية الطبية",
     "menu": "القائمة",
     "closeMenu": "إغلاق القائمة",
     "languageLabel": "اللغة"
+  },
+  "theme": {
+    "label": "المظهر",
+    "light": "نهاري",
+    "dark": "ليلي",
+    "system": "تلقائي"
   },
   "common": {
     "readMore": "اقرأ التفاصيل",

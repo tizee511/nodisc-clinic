@@ -33,12 +33,12 @@ export const DoctorProfilePage: React.FC = () => {
   if (!doctor) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-display font-bold text-2xl text-slate-900">
+        <h1 className="font-display font-bold text-2xl text-[#1E293B] dark:text-[#F8FAFC]">
           {lang === 'ar' ? 'الملف غير موجود' : 'Doctor profile not found'}
         </h1>
         <Link
           to="/doctors"
-          className="btn-interactive inline-flex px-5 py-2.5 rounded-xl bg-[#0F4C5C] text-white text-sm font-semibold"
+          className="btn-interactive inline-flex px-5 py-2.5 rounded-xl bg-[#1B4965] text-white text-sm font-semibold"
         >
           {t('nav.doctors')}
         </Link>
@@ -90,10 +90,10 @@ export const DoctorProfilePage: React.FC = () => {
         ];
 
   const focusBadgeColors = [
-    'from-[#0F4C5C] to-[#0284C7]',
-    'from-[#0284C7] to-indigo-600',
-    'from-emerald-600 to-teal-600',
-    'from-amber-600 to-[#0F4C5C]',
+    'from-[#1B4965] to-[#143344]',
+    'from-[#3176A6] to-[#1B4965]',
+    'from-[#5FA8D3] to-[#285F85]',
+    'from-[#9B7125] to-[#D4A843]',
   ];
 
   return (
@@ -112,16 +112,16 @@ export const DoctorProfilePage: React.FC = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-            className="rounded-3xl p-[1.5px] bg-gradient-to-br from-[#0F4C5C]/30 via-[#0284C7]/35 to-emerald-400/30 shadow-sm"
+            className="rounded-3xl p-[1.5px] bg-gradient-to-br from-[#1B4965]/35 via-[#5FA8D3]/35 to-[#D4A843]/35 shadow-sm"
           >
-            <div className="relative overflow-hidden rounded-[22.5px] bg-white p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+            <div className="relative overflow-hidden rounded-[22.5px] bg-white dark:bg-[#1E293B] p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
               {/* Subtle Architectural Grid */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.03]"
+                className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.06]"
                 style={{
                   backgroundImage:
-                    'linear-gradient(to right, #0F4C5C 1px, transparent 1px), linear-gradient(to bottom, #0F4C5C 1px, transparent 1px)',
+                    'linear-gradient(to right, #1B4965 1px, transparent 1px), linear-gradient(to bottom, #1B4965 1px, transparent 1px)',
                   backgroundSize: '36px 36px',
                 }}
               />
@@ -133,8 +133,8 @@ export const DoctorProfilePage: React.FC = () => {
                 transition={{ duration: 0.48, delay: 0.06, ease: EASE_OUT_EXPO }}
                 className="relative lg:col-span-4 flex flex-col items-center gap-3"
               >
-                <div className="group w-full max-w-sm rounded-2xl p-[2px] bg-gradient-to-br from-[#0F4C5C]/35 via-[#0284C7]/40 to-emerald-400/35 shadow-sm">
-                  <div className="rounded-[14px] overflow-hidden bg-white">
+                <div className="group w-full max-w-sm rounded-2xl p-[2px] bg-gradient-to-br from-[#1B4965]/35 via-[#5FA8D3]/35 to-[#D4A843]/35 shadow-sm">
+                  <div className="rounded-[14px] overflow-hidden bg-white dark:bg-[#0B1F2B]">
                     <DoctorPortraitFrame
                       imageUrl={doctor.imageUrl}
                       name={doctor.nameAr}
@@ -143,7 +143,7 @@ export const DoctorProfilePage: React.FC = () => {
                     />
                   </div>
                 </div>
-                <p className="text-xs text-slate-500 text-center">
+                <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] text-center">
                   {lang === 'ar'
                     ? 'إشراف سريري مباشر · مركز نوديسك كلينك'
                     : 'Direct Clinical Supervision · NODISC Clinic'}
@@ -157,34 +157,34 @@ export const DoctorProfilePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                       <Link
                         to={`/departments/${dept.slug}`}
-                        className="text-[#0284C7] hover:underline"
+                        className="text-[#3176A6] dark:text-[#97CDE9] hover:underline"
                       >
                         {dept.nameAr}
                       </Link>
-                      <span aria-hidden="true" className="text-slate-300">
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                         ·
                       </span>
-                      <span className="text-slate-500 font-medium" dir="ltr">
+                      <span className="text-[#64748B] dark:text-slate-400 font-medium" dir="ltr">
                         {dept.nameEn}
                       </span>
                     </div>
                   )}
 
-                  <h1 className="font-display font-bold text-2xl sm:text-4xl text-slate-900 leading-tight">
+                  <h1 className="font-display font-bold text-2xl sm:text-4xl text-[#1E293B] dark:text-[#F8FAFC] leading-tight">
                     {doctor.nameAr}
                   </h1>
-                  <p className="text-sm text-slate-500" dir="ltr">
+                  <p className="text-sm text-[#64748B] dark:text-slate-400" dir="ltr">
                     {doctor.nameEn}
                   </p>
-                  <p className="text-base font-bold text-[#0F4C5C] pt-1">{doctor.roleTitle}</p>
+                  <p className="text-base font-bold text-[#1B4965] dark:text-[#E0C279] pt-1">{doctor.roleTitle}</p>
                 </div>
 
-                <p className="text-base text-slate-700 leading-relaxed">{doctor.bio}</p>
+                <p className="text-base text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed">{doctor.bio}</p>
 
                 {/* Clinical Approach Reassurance Callout */}
-                <div className="rounded-xl bg-gradient-to-r from-[#0F4C5C]/8 via-sky-50 to-emerald-50/60 border border-[#0F4C5C]/20 px-4 py-3 flex items-start gap-2.5">
-                  <ShieldCheck className="w-4.5 h-4.5 text-[#0284C7] shrink-0 mt-0.5" />
-                  <p className="text-xs sm:text-sm font-semibold text-[#0F4C5C] leading-relaxed">
+                <div className="rounded-xl bg-[#F0F7FB] dark:bg-[#0B1F2B] border border-[#BCE0EF] dark:border-[#334155] px-4 py-3 flex items-start gap-2.5">
+                  <ShieldCheck className="w-4.5 h-4.5 text-[#1B4965] dark:text-[#D4A843] shrink-0 mt-0.5" />
+                  <p className="text-xs sm:text-sm font-semibold text-[#1B4965] dark:text-[#CBD5E1] leading-relaxed">
                     {lang === 'ar'
                       ? 'نهجنا الطبي: نبدأ باستنفاد جميع حلول العلاج التحفظي والتأهيل غير الجراحي، ونقصر التدخل الجراحي الميكروسكوبي على الحالات التي تستدعي ذلك فقط.'
                       : 'Our Approach: We exhaust non-surgical conservative and rehab options first, reserving microsurgical intervention strictly for clearly indicated cases.'}
@@ -197,9 +197,9 @@ export const DoctorProfilePage: React.FC = () => {
                     departmentId={doctor.departmentId}
                     doctorId={doctor.id}
                     sourceLabel={doctor.nameAr}
-                    className="btn-interactive btn-sheen w-full sm:w-auto justify-center min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] hover:from-[#093542] hover:to-[#0369A1] text-white border border-sky-300/40 text-sm font-bold shadow-[0_8px_20px_-6px_rgba(15,76,92,0.5)] whitespace-nowrap"
+                    className="btn-interactive btn-sheen w-full sm:w-auto justify-center min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#1B4965] to-[#143344] hover:from-[#143344] hover:to-[#0B1F2B] text-white border border-[#5FA8D3]/35 text-sm font-bold shadow-[0_8px_20px_-6px_rgba(27,73,101,0.45)] whitespace-nowrap"
                   >
-                    <Calendar className="w-4 h-4 text-[#7DD3FC]" />
+                    <Calendar className="w-4 h-4 text-[#D4A843]" />
                     <span>{t('common.bookNow')}</span>
                   </BookActionButton>
 
@@ -212,22 +212,20 @@ export const DoctorProfilePage: React.FC = () => {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl border-2 border-emerald-500/45 bg-emerald-50/75 hover:bg-emerald-100/80 hover:border-emerald-600 text-emerald-900 text-sm font-bold whitespace-nowrap shadow-2xs"
+                      className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl border border-emerald-500/45 bg-emerald-50/75 dark:bg-emerald-950/50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 text-sm font-bold whitespace-nowrap shadow-2xs"
                     >
-                      <MessageSquare className="w-4 h-4 text-emerald-700" />
+                      <MessageSquare className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                       <span>{t('common.whatsapp')}</span>
                     </a>
                   )}
 
-                  {dept && (
-                    <Link
-                      to={`/departments/${dept.slug}`}
-                      className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-xl border-2 border-[#0F4C5C]/25 bg-white hover:border-[#0284C7] hover:bg-sky-50/70 text-[#0F4C5C] text-sm font-bold whitespace-nowrap"
-                    >
-                      <span>{dept.nameAr}</span>
-                      <ArrowIcon className="w-4 h-4" />
-                    </Link>
-                  )}
+                  <Link
+                    to="/specializations"
+                    className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1F2B] hover:border-[#5FA8D3] text-[#1B4965] dark:text-[#97CDE9] text-sm font-bold whitespace-nowrap"
+                  >
+                    <span>{t('nav.specializations')}</span>
+                    <ArrowIcon className="w-4 h-4" />
+                  </Link>
                 </div>
 
                 {/* Interactive Clinical Trust Strip */}
@@ -243,21 +241,21 @@ export const DoctorProfilePage: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-          className="rounded-2xl p-[1.5px] bg-gradient-to-r from-[#0F4C5C]/30 via-[#0284C7]/45 to-emerald-400/40 shadow-xs"
+          className="rounded-2xl p-[1.5px] bg-gradient-to-r from-[#1B4965]/35 via-[#5FA8D3]/45 to-[#D4A843]/40 shadow-xs"
         >
-          <div className="rounded-[14.5px] bg-gradient-to-br from-sky-50/85 via-white to-emerald-50/40 p-5 sm:p-6 space-y-4">
+          <div className="rounded-[14.5px] bg-gradient-to-br from-[#F0F7FB] via-white to-[#FBF8EE]/45 dark:from-[#0B1F2B] dark:via-[#1E293B] dark:to-[#1E293B] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0F4C5C] to-[#0284C7] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                <span className="w-8 h-8 rounded-xl bg-[#1B4965] text-[#D4A843] inline-flex items-center justify-center shrink-0 shadow-xs">
                   <ShieldCheck className="w-4 h-4" />
                 </span>
                 <div>
-                  <h2 className="font-display font-bold text-base sm:text-lg text-slate-900">
+                  <h2 className="font-display font-bold text-base sm:text-lg text-[#1E293B] dark:text-[#F8FAFC]">
                     {lang === 'ar'
                       ? 'المريض شريك في القرار العلاجي — مراحل الاستشارة مع الدكتور'
                       : 'Patient-Partnered Care — Your Consultation Track'}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
                     {lang === 'ar'
                       ? 'اضغط على أي خطوة لمعرفة تفاصيل الفحص واتخاذ القرار الطبي المشترك'
                       : 'Select any step to see how your clinical assessment and treatment plan unfold'}
@@ -277,15 +275,15 @@ export const DoctorProfilePage: React.FC = () => {
                     aria-pressed={isSelected}
                     className={`btn-interactive text-start rounded-xl px-4 py-3 border transition-all flex items-center gap-3 ${
                       isSelected
-                        ? 'bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white border-[#0284C7] shadow-[0_8px_18px_-6px_rgba(2,132,199,0.45)]'
-                        : 'bg-white border-sky-200/80 text-slate-800 hover:border-[#0284C7] hover:bg-sky-50/70'
+                        ? 'bg-gradient-to-r from-[#1B4965] to-[#143344] text-white border-[#1B4965] dark:border-[#5FA8D3] shadow-[0_8px_18px_-6px_rgba(27,73,101,0.45)]'
+                        : 'bg-white dark:bg-[#0B1F2B] border-[#E2E8F0] dark:border-[#334155] text-[#1E293B] dark:text-[#F8FAFC] hover:border-[#5FA8D3]'
                     }`}
                   >
                     <span
                       className={`w-7 h-7 rounded-lg font-mono text-xs font-extrabold tabular-nums inline-flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-sky-100 text-[#0F4C5C]'
+                          ? 'bg-[#D4A843]/25 text-[#E0C279]'
+                          : 'bg-[#F0F7FB] dark:bg-[#1E293B] text-[#1B4965] dark:text-[#97CDE9]'
                       }`}
                     >
                       {step.num}
@@ -303,9 +301,9 @@ export const DoctorProfilePage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                className="rounded-xl bg-white/95 border border-sky-200/80 px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed flex items-start gap-2.5"
+                className="rounded-xl bg-white/95 dark:bg-[#0B1F2B]/90 border border-[#BCE0EF] dark:border-[#334155] px-4 py-3 text-xs sm:text-sm text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed flex items-start gap-2.5"
               >
-                <CheckCircle2 className="w-4.5 h-4.5 text-[#0284C7] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4.5 h-4.5 text-[#1B4965] dark:text-[#5FA8D3] shrink-0 mt-0.5" />
                 <span>{partnershipSteps[activePartnershipStep]?.tip}</span>
               </motion.div>
             </AnimatePresence>
@@ -320,28 +318,28 @@ export const DoctorProfilePage: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.4, delay: 0, ease: EASE_OUT_EXPO }}
-            className="rounded-2xl p-[1.5px] bg-gradient-to-br from-emerald-300/70 via-teal-200/60 to-slate-200/80 shadow-xs"
+            className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#D4A843]/45 via-[#BCE0EF] to-[#E2E8F0] dark:from-[#D4A843]/35 dark:via-[#334155] dark:to-[#334155] shadow-xs"
           >
-            <div className="relative h-full rounded-[14.5px] bg-gradient-to-br from-emerald-50/45 via-white to-white p-6 space-y-4">
+            <div className="relative h-full rounded-[14.5px] bg-white dark:bg-[#1E293B] p-6 space-y-4">
               <span
                 aria-hidden="true"
-                className="absolute top-0 inset-x-6 h-[3px] rounded-b-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500"
+                className="absolute top-0 inset-x-6 h-[3px] rounded-b-full bg-gradient-to-r from-[#D4A843] to-[#9B7125]"
               />
               <div className="flex items-center gap-3 pt-1">
-                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                <span className="w-10 h-10 rounded-xl bg-[#1B4965] text-[#D4A843] inline-flex items-center justify-center shrink-0 shadow-xs">
                   <Award className="w-5 h-5" />
                 </span>
-                <h2 className="font-display font-bold text-lg text-slate-900">
+                <h2 className="font-display font-bold text-lg text-[#1E293B] dark:text-[#F8FAFC]">
                   {t('doctorPage.qualifications')}
                 </h2>
               </div>
-              <ul className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <ul className="space-y-2.5 text-sm text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed">
                 {doctor.qualifications.map((q, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-white/90 border border-emerald-100 hover:border-emerald-300 transition-colors"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#D4A843]/60 transition-colors"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#1B4965] dark:text-[#D4A843] shrink-0 mt-0.5" />
                     <span>{q}</span>
                   </li>
                 ))}
@@ -355,28 +353,28 @@ export const DoctorProfilePage: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.4, delay: 0.06, ease: EASE_OUT_EXPO }}
-            className="rounded-2xl p-[1.5px] bg-gradient-to-br from-sky-300/75 via-cyan-200/60 to-indigo-200/75 shadow-xs"
+            className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#5FA8D3]/50 via-[#BCE0EF] to-[#E2E8F0] dark:from-[#5FA8D3]/35 dark:via-[#334155] dark:to-[#334155] shadow-xs"
           >
-            <div className="relative h-full rounded-[14.5px] bg-gradient-to-br from-sky-50/50 via-white to-white p-6 space-y-4">
+            <div className="relative h-full rounded-[14.5px] bg-white dark:bg-[#1E293B] p-6 space-y-4">
               <span
                 aria-hidden="true"
-                className="absolute top-0 inset-x-6 h-[3px] rounded-b-full bg-gradient-to-r from-[#0284C7] via-sky-400 to-indigo-500"
+                className="absolute top-0 inset-x-6 h-[3px] rounded-b-full bg-gradient-to-r from-[#5FA8D3] to-[#1B4965]"
               />
               <div className="flex items-center gap-3 pt-1">
-                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0284C7] to-indigo-600 text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                <span className="w-10 h-10 rounded-xl bg-[#3176A6] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
                   <Stethoscope className="w-5 h-5" />
                 </span>
-                <h2 className="font-display font-bold text-lg text-slate-900">
+                <h2 className="font-display font-bold text-lg text-[#1E293B] dark:text-[#F8FAFC]">
                   {t('doctorPage.experiences')}
                 </h2>
               </div>
-              <ul className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <ul className="space-y-2.5 text-sm text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed">
                 {doctor.experiences.map((ex, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2.5 p-3 rounded-xl bg-white/90 border border-sky-100 hover:border-[#0284C7]/45 transition-colors"
+                    className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] transition-colors"
                   >
-                    <span className="w-5 h-5 rounded-md bg-sky-100 text-[#0284C7] font-mono text-[11px] font-bold tabular-nums inline-flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded-md bg-[#F0F7FB] dark:bg-[#1E293B] text-[#1B4965] dark:text-[#97CDE9] font-mono text-[11px] font-bold tabular-nums inline-flex items-center justify-center shrink-0 mt-0.5">
                       0{i + 1}
                     </span>
                     <span>{ex}</span>
@@ -392,22 +390,22 @@ export const DoctorProfilePage: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.4, delay: 0.12, ease: EASE_OUT_EXPO }}
-            className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#0F4C5C]/35 via-sky-200/75 to-amber-200/75 shadow-xs"
+            className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#1B4965]/40 via-[#5FA8D3]/40 to-[#D4A843]/40 shadow-xs"
           >
-            <div className="relative h-full rounded-[14.5px] bg-gradient-to-br from-[#F0F9FF]/60 via-white to-amber-50/35 p-6 space-y-4">
+            <div className="relative h-full rounded-[14.5px] bg-white dark:bg-[#1E293B] p-6 space-y-4">
               <span
                 aria-hidden="true"
-                className="absolute top-0 inset-x-6 h-[3px] rounded-b-full bg-gradient-to-r from-[#0F4C5C] via-cyan-500 to-amber-500"
+                className="absolute top-0 inset-x-6 h-[3px] rounded-b-full bg-gradient-to-r from-[#1B4965] via-[#5FA8D3] to-[#D4A843]"
               />
               <div className="flex items-center gap-3 pt-1">
-                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0F4C5C] to-amber-600 text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1B4965] to-[#D4A843] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
                   <Activity className="w-5 h-5" />
                 </span>
                 <div>
-                  <h2 className="font-display font-bold text-lg text-slate-900">
+                  <h2 className="font-display font-bold text-lg text-[#1E293B] dark:text-[#F8FAFC]">
                     {t('doctorPage.focusAreas')}
                   </h2>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                     {lang === 'ar' ? 'اضغط على المجال لبدء الحجز' : 'Tap any area to book'}
                   </p>
                 </div>
@@ -419,7 +417,7 @@ export const DoctorProfilePage: React.FC = () => {
                     departmentId={doctor.departmentId}
                     doctorId={doctor.id}
                     sourceLabel={area}
-                    className="btn-interactive group w-full text-start p-3 rounded-xl bg-white border border-slate-200/90 hover:border-[#0284C7] hover:bg-sky-50/60 flex items-center justify-between gap-2.5 shadow-2xs"
+                    className="btn-interactive group w-full text-start p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] flex items-center justify-between gap-2.5 shadow-2xs"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
@@ -429,11 +427,11 @@ export const DoctorProfilePage: React.FC = () => {
                       >
                         0{i + 1}
                       </span>
-                      <span className="text-sm font-semibold text-slate-800 group-hover:text-[#0F4C5C] leading-snug">
+                      <span className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9] leading-snug">
                         {area}
                       </span>
                     </div>
-                    <ArrowIcon className="w-4 h-4 text-slate-400 group-hover:text-[#0284C7] shrink-0 transition-transform group-hover:-translate-x-0.5" />
+                    <ArrowIcon className="w-4 h-4 text-slate-400 group-hover:text-[#5FA8D3] shrink-0 transition-transform group-hover:-translate-x-0.5" />
                   </BookActionButton>
                 ))}
               </div>
@@ -446,17 +444,17 @@ export const DoctorProfilePage: React.FC = () => {
           <section className="space-y-5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-display font-bold text-2xl text-slate-900">
+                <h2 className="font-display font-bold text-2xl text-[#1E293B] dark:text-[#F8FAFC]">
                   {t('doctorPage.linkedServices')}
                 </h2>
                 <div aria-hidden="true" className="flex items-center gap-1.5 mt-2">
-                  <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#0F4C5C] to-[#38BDF8]" />
-                  <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#0284C7]" />
+                  <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#1B4965] to-[#5FA8D3]" />
+                  <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#D4A843]" />
                 </div>
               </div>
               <Link
                 to="/services"
-                className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0284C7] text-xs sm:text-sm font-bold text-[#0F4C5C] whitespace-nowrap"
+                className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] hover:border-[#5FA8D3] text-xs sm:text-sm font-bold text-[#1B4965] dark:text-[#97CDE9] whitespace-nowrap"
               >
                 <span>{t('common.viewAll')}</span>
                 <ArrowIcon className="w-4 h-4" />
@@ -471,24 +469,24 @@ export const DoctorProfilePage: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.35, delay: idx * 0.05, ease: EASE_OUT_EXPO }}
-                  className="group relative overflow-hidden bg-white rounded-2xl border border-slate-200 hover:border-[#0284C7]/50 hover:shadow-md flex flex-col justify-between transition-all"
+                  className="group relative overflow-hidden bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] hover:shadow-md flex flex-col justify-between transition-all"
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 inset-x-5 h-[3px] rounded-b-full bg-gradient-to-r from-[#0F4C5C] via-[#0284C7] to-[#38BDF8] opacity-75 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-0 inset-x-5 h-[3px] rounded-b-full bg-gradient-to-r from-[#1B4965] via-[#5FA8D3] to-[#D4A843] opacity-75 group-hover:opacity-100 transition-opacity"
                   />
                   <div className="p-5 pt-6">
-                    <h3 className="font-display font-bold text-base text-slate-900 group-hover:text-[#0F4C5C] transition-colors">
+                    <h3 className="font-display font-bold text-base text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9] transition-colors">
                       <Link to={`/services/${srv.slug}`}>{srv.title}</Link>
                     </h3>
-                    <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                    <p className="text-sm text-[#64748B] dark:text-[#CBD5E1] mt-1.5 leading-relaxed">
                       {srv.shortDesc}
                     </p>
                   </div>
-                  <div className="px-5 py-3.5 border-t border-[#0F4C5C]/25 bg-gradient-to-r from-[#0F4C5C]/20 via-sky-100/95 to-[#0284C7]/18 flex items-center justify-between gap-2">
+                  <div className="px-5 py-3.5 border-t border-[#E2E8F0] dark:border-[#334155] bg-[#F0F7FB]/80 dark:bg-[#0B1F2B]/80 flex items-center justify-between gap-2">
                     <Link
                       to={`/services/${srv.slug}`}
-                      className="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-gradient-to-r hover:from-[#0F4C5C] hover:to-[#0284C7] text-[#0F4C5C] hover:text-white border border-[#0F4C5C]/20 hover:border-transparent text-xs font-bold shadow-2xs transition-all duration-200 whitespace-nowrap"
+                      className="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1E293B] hover:bg-[#1B4965] text-[#1B4965] dark:text-[#97CDE9] hover:text-white border border-[#E2E8F0] dark:border-[#334155] hover:border-transparent text-xs font-bold shadow-2xs transition-all duration-200 whitespace-nowrap"
                     >
                       <span>{t('common.readMore')}</span>
                       <ArrowIcon className="w-3.5 h-3.5" />
@@ -498,7 +496,7 @@ export const DoctorProfilePage: React.FC = () => {
                       serviceId={srv.id}
                       doctorId={doctor.id}
                       sourceLabel={srv.title}
-                      className="btn-interactive btn-sheen text-xs font-bold px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white shadow-2xs"
+                      className="btn-interactive btn-sheen text-xs font-bold px-3.5 py-2 rounded-xl bg-[#1B4965] hover:bg-[#143344] text-white shadow-2xs"
                     >
                       {t('common.bookService')}
                     </BookActionButton>
@@ -513,12 +511,12 @@ export const DoctorProfilePage: React.FC = () => {
         {linkedLibrary.length > 0 && (
           <section className="space-y-5">
             <div>
-              <h2 className="font-display font-bold text-2xl text-slate-900">
+              <h2 className="font-display font-bold text-2xl text-[#1E293B] dark:text-[#F8FAFC]">
                 {t('doctorPage.linkedLibrary')}
               </h2>
               <div aria-hidden="true" className="flex items-center gap-1.5 mt-2">
-                <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#0284C7] to-emerald-400" />
-                <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#0F4C5C]" />
+                <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#5FA8D3] to-[#1B4965]" />
+                <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#D4A843]" />
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -526,22 +524,22 @@ export const DoctorProfilePage: React.FC = () => {
                 <Link
                   key={item.id}
                   to={`/library/${item.slug}`}
-                  className="btn-interactive group bg-white rounded-2xl border border-slate-200 hover:border-[#0284C7]/55 hover:shadow-md overflow-hidden flex flex-col justify-between"
+                  className="btn-interactive group bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] hover:shadow-md overflow-hidden flex flex-col justify-between"
                 >
                   <div className="p-5 space-y-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284C7]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3176A6] dark:text-[#97CDE9]">
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>{item.typeLabel}</span>
                     </span>
-                    <h3 className="font-display font-bold text-base text-slate-900 group-hover:text-[#0F4C5C] transition-colors">
+                    <h3 className="font-display font-bold text-base text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9] transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 leading-relaxed">
                       {item.summary}
                     </p>
                   </div>
-                  <div className="px-5 py-3.5 border-t border-[#0F4C5C]/25 bg-gradient-to-r from-[#0F4C5C]/20 via-sky-100/95 to-[#0284C7]/18 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/95 group-hover:bg-gradient-to-r group-hover:from-[#0F4C5C] group-hover:to-[#0284C7] text-[#0F4C5C] group-hover:text-white border border-[#0F4C5C]/20 group-hover:border-transparent text-xs font-bold shadow-2xs transition-all duration-200 whitespace-nowrap">
+                  <div className="px-5 py-3.5 border-t border-[#E2E8F0] dark:border-[#334155] bg-[#F0F7FB]/80 dark:bg-[#0B1F2B]/80 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#1E293B] group-hover:bg-[#1B4965] text-[#1B4965] dark:text-[#97CDE9] group-hover:text-white border border-[#E2E8F0] dark:border-[#334155] group-hover:border-transparent text-xs font-bold shadow-2xs transition-all duration-200 whitespace-nowrap">
                       <span>{t('common.readMore')}</span>
                       <ArrowIcon className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                     </span>

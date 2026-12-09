@@ -7,12 +7,12 @@ import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 export const PrescriptionOrderPage: React.FC = () => {
   const { lang, t, localizedConfig } = useLanguage();
-  const { lastPrescription, setLastPrescription } = useClinic();
+  const { lastPrescription, setLastPrescription, customerProfile } = useClinic();
 
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | undefined>(undefined);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(customerProfile.fullName || '');
+  const [phone, setPhone] = useState(customerProfile.phone || '');
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 

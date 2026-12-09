@@ -31,8 +31,8 @@ export const CampaignsPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-12 space-y-8">
       <div>
         <Breadcrumbs items={[{ label: t('campaigns.title') }]} />
-        <h1 className="font-display font-bold text-3xl text-slate-900">{t('campaigns.title')}</h1>
-        <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+        <h1 className="font-display font-bold text-3xl text-[#1E293B] dark:text-[#F8FAFC]">{t('campaigns.title')}</h1>
+        <p className="text-sm sm:text-base text-[#64748B] dark:text-[#CBD5E1] mt-2 max-w-2xl">
           {t('campaigns.subtitle')}
         </p>
       </div>
@@ -55,7 +55,7 @@ export const CampaignsPage: React.FC = () => {
               <span>{tab.label}</span>
               <span
                 className={`text-[11px] tabular-nums ${
-                  isActive ? 'text-sky-200' : 'text-slate-400'
+                  isActive ? 'text-[#97CDE9]' : 'text-slate-400'
                 }`}
               >
                 ({count})
@@ -76,7 +76,7 @@ export const CampaignsPage: React.FC = () => {
             <Link
               key={camp.id}
               to={`/campaigns/${camp.slug}`}
-              className="group bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#0F4C5C]/40 transition-colors"
+              className="group bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] overflow-hidden flex flex-col justify-between hover:border-[#5FA8D3] transition-colors"
             >
               <div>
                 <SafeImage src={camp.image} alt={camp.title} aspectClass="aspect-[16/9]" />
@@ -85,31 +85,31 @@ export const CampaignsPage: React.FC = () => {
                     <span
                       className={`font-semibold ${
                         effectiveStatus === 'open'
-                          ? 'text-emerald-700'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : effectiveStatus === 'full'
-                          ? 'text-amber-700'
-                          : 'text-slate-500'
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : 'text-[#64748B] dark:text-slate-400'
                       }`}
                     >
                       {t(`campaigns.status.${effectiveStatus}`)}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#0284C7]">{dept?.nameAr}</span>
+                    <span className="text-[#3176A6] dark:text-[#97CDE9]">{dept?.nameAr}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-slate-500">{camp.dayLabel}</span>
+                    <span className="text-[#64748B] dark:text-slate-400">{camp.dayLabel}</span>
                   </div>
-                  <h2 className="font-display font-bold text-xl text-slate-900 group-hover:text-[#0F4C5C]">
+                  <h2 className="font-display font-bold text-xl text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9]">
                     {camp.title}
                   </h2>
-                  <p className="text-sm text-slate-600">{camp.serviceSummary}</p>
+                  <p className="text-sm text-[#64748B] dark:text-[#CBD5E1]">{camp.serviceSummary}</p>
                 </div>
               </div>
 
-              <div className="px-6 py-4 border-t border-[#0F4C5C]/25 bg-gradient-to-r from-[#0F4C5C]/20 via-sky-100/95 to-[#0284C7]/18 flex items-center justify-between gap-2 text-xs">
-                <span className="text-slate-700 font-medium tabular-nums">
-                  {t('home.remainingSeats')}: <strong className="text-[#0F4C5C]">{remaining}</strong> / {camp.totalCapacity}
+              <div className="px-6 py-4 border-t border-[#E2E8F0] dark:border-[#334155] bg-[#F0F7FB]/80 dark:bg-[#0B1F2B]/80 flex items-center justify-between gap-2 text-xs">
+                <span className="text-[#1E293B] dark:text-[#CBD5E1] font-medium tabular-nums">
+                  {t('home.remainingSeats')}: <strong className="text-[#1B4965] dark:text-[#E0C279]">{remaining}</strong> / {camp.totalCapacity}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 group-hover:bg-gradient-to-r group-hover:from-[#0F4C5C] group-hover:to-[#0284C7] text-[#0F4C5C] group-hover:text-white border border-[#0F4C5C]/20 group-hover:border-transparent font-bold shadow-2xs transition-all duration-200 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E293B] group-hover:bg-[#1B4965] text-[#1B4965] dark:text-[#97CDE9] group-hover:text-white border border-[#E2E8F0] dark:border-[#334155] group-hover:border-transparent font-bold shadow-2xs transition-all duration-200 whitespace-nowrap">
                   <span>{t('common.readMore')}</span>
                   <ArrowIcon className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                 </span>
@@ -139,10 +139,10 @@ export const CampaignDetailPage: React.FC = () => {
   if (!campaign) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-display font-bold text-2xl text-slate-900">
+        <h1 className="font-display font-bold text-2xl text-[#1E293B] dark:text-[#F8FAFC]">
           {lang === 'ar' ? 'الحملة غير متوفرة' : 'Campaign not found'}
         </h1>
-        <Link to="/campaigns" className="inline-flex px-5 py-2.5 rounded-lg bg-[#0F4C5C] text-white text-sm font-semibold">
+        <Link to="/campaigns" className="inline-flex px-5 py-2.5 rounded-xl bg-[#1B4965] text-white text-sm font-semibold">
           {t('nav.campaigns')}
         </Link>
       </div>
@@ -204,8 +204,8 @@ export const CampaignDetailPage: React.FC = () => {
         />
 
         {/* Reviewer State Preview Bar */}
-        <div className="mb-6 bg-slate-100 rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-slate-700">
+        <div className="mb-6 bg-[#F0F7FB] dark:bg-[#1E293B] rounded-xl border border-[#BCE0EF] dark:border-[#334155] p-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-[#1E293B] dark:text-[#CBD5E1]">
             {t('campaigns.details.previewControls')}:
           </span>
           <div className="flex flex-wrap gap-2">
@@ -214,8 +214,8 @@ export const CampaignDetailPage: React.FC = () => {
               onClick={() => setPreviewOverrideStatus(null)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
                 previewOverrideStatus === null
-                  ? 'bg-[#0F4C5C] text-white border-[#0F4C5C]'
-                  : 'bg-white text-slate-700 border-slate-300'
+                  ? 'bg-[#1B4965] text-white border-[#1B4965]'
+                  : 'bg-white dark:bg-[#0B1F2B] text-[#1E293B] dark:text-[#CBD5E1] border-[#E2E8F0] dark:border-[#334155]'
               }`}
             >
               {lang === 'ar' ? 'الحالة الفعلية من البيانات' : 'Actual Data State'}
@@ -230,8 +230,8 @@ export const CampaignDetailPage: React.FC = () => {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
                   previewOverrideStatus === st
-                    ? 'bg-[#0F4C5C] text-white border-[#0F4C5C]'
-                    : 'bg-white text-slate-700 border-slate-300'
+                    ? 'bg-[#1B4965] text-white border-[#1B4965]'
+                    : 'bg-white dark:bg-[#0B1F2B] text-[#1E293B] dark:text-[#CBD5E1] border-[#E2E8F0] dark:border-[#334155]'
                 }`}
               >
                 {t(`campaigns.status.${st}`)}
@@ -246,18 +246,18 @@ export const CampaignDetailPage: React.FC = () => {
               src={campaign.image}
               alt={campaign.title}
               aspectClass="aspect-[16/9]"
-              className="rounded-xl border border-slate-200"
+              className="rounded-2xl border border-[#E2E8F0] dark:border-[#334155]"
             />
 
-            <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+            <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span
                   className={`font-semibold ${
                     activeStatus === 'open'
-                      ? 'text-emerald-700'
+                      ? 'text-emerald-700 dark:text-emerald-400'
                       : activeStatus === 'full'
-                      ? 'text-amber-700'
-                      : 'text-slate-600'
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-[#64748B] dark:text-slate-400'
                   }`}
                 >
                   {t(`campaigns.status.${activeStatus}`)}
@@ -265,7 +265,7 @@ export const CampaignDetailPage: React.FC = () => {
                 {dept && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <Link to={`/departments/${dept.slug}`} className="text-[#0284C7] font-medium hover:underline">
+                    <Link to={`/departments/${dept.slug}`} className="text-[#3176A6] dark:text-[#97CDE9] font-medium hover:underline">
                       {dept.nameAr}
                     </Link>
                   </>
@@ -273,53 +273,53 @@ export const CampaignDetailPage: React.FC = () => {
                 {doctor && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <Link to={`/doctors/${doctor.slug}`} className="text-slate-600 hover:underline">
+                    <Link to={`/doctors/${doctor.slug}`} className="text-[#64748B] dark:text-[#CBD5E1] hover:underline">
                       {doctor.nameAr}
                     </Link>
                   </>
                 )}
               </div>
 
-              <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900">
+              <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#1E293B] dark:text-[#F8FAFC]">
                 {campaign.title}
               </h1>
-              <p className="text-base text-slate-700 leading-relaxed">{campaign.serviceSummary}</p>
+              <p className="text-base text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed">{campaign.serviceSummary}</p>
 
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm border-t border-slate-100">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm border-t border-slate-100 dark:border-slate-700/70">
                 <div>
-                  <dt className="text-xs text-slate-500 flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" />
+                  <dt className="text-xs text-[#64748B] dark:text-slate-400 flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-[#D4A843]" />
                     {t('campaigns.details.day')}
                   </dt>
-                  <dd className="font-semibold text-slate-900 mt-0.5">{campaign.dayLabel}</dd>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#F8FAFC] mt-0.5">{campaign.dayLabel}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">{t('campaigns.details.period')}</dt>
-                  <dd className="font-semibold text-slate-900 mt-0.5">{campaign.periodLabel}</dd>
+                  <dt className="text-xs text-[#64748B] dark:text-slate-400">{t('campaigns.details.period')}</dt>
+                  <dd className="font-semibold text-[#1E293B] dark:text-[#F8FAFC] mt-0.5">{campaign.periodLabel}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5" />
+                  <dt className="text-xs text-[#64748B] dark:text-slate-400 flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#5FA8D3]" />
                     {t('campaigns.details.location')}
                   </dt>
-                  <dd className="text-slate-800 mt-0.5">{campaign.locationLabel}</dd>
+                  <dd className="text-[#1E293B] dark:text-[#CBD5E1] mt-0.5">{campaign.locationLabel}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">{t('campaigns.details.registrationWindow')}</dt>
-                  <dd className="text-slate-800 mt-0.5">{campaign.registrationWindow}</dd>
+                  <dt className="text-xs text-[#64748B] dark:text-slate-400">{t('campaigns.details.registrationWindow')}</dt>
+                  <dd className="text-[#1E293B] dark:text-[#CBD5E1] mt-0.5">{campaign.registrationWindow}</dd>
                 </div>
               </dl>
 
-              <div className="p-4 rounded-lg bg-sky-50 border border-sky-100 space-y-1.5">
-                <h2 className="font-display font-bold text-sm text-[#0F4C5C]">
+              <div className="p-4 rounded-xl bg-[#F0F7FB] dark:bg-[#0B1F2B] border border-[#BCE0EF] dark:border-[#334155] space-y-1.5">
+                <h2 className="font-display font-bold text-sm text-[#1B4965] dark:text-[#97CDE9]">
                   {t('campaigns.details.freeMeaning')}
                 </h2>
-                <p className="text-sm text-slate-700 leading-relaxed">
+                <p className="text-sm text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed">
                   {campaign.freeScopeExplanation}
                 </p>
               </div>
 
-              <ul className="space-y-2 text-sm text-slate-600 list-disc list-inside">
+              <ul className="space-y-2 text-sm text-[#64748B] dark:text-[#CBD5E1] list-disc list-inside">
                 {campaign.notes.map((n, i) => (
                   <li key={i}>{n}</li>
                 ))}
@@ -328,20 +328,20 @@ export const CampaignDetailPage: React.FC = () => {
           </div>
 
           {/* Registration & Capacity Sidebar */}
-          <aside className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-5">
-            <div className="space-y-2 pb-4 border-b border-slate-100">
+          <aside className="lg:col-span-5 bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] p-6 space-y-5">
+            <div className="space-y-2 pb-4 border-b border-slate-100 dark:border-slate-700/70">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600 inline-flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-[#0F4C5C]" />
+                <span className="text-[#64748B] dark:text-[#CBD5E1] inline-flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-[#1B4965] dark:text-[#5FA8D3]" />
                   {t('campaigns.details.capacity')}
                 </span>
-                <span className="font-bold text-slate-900 tabular-nums">
+                <span className="font-bold text-[#1E293B] dark:text-[#F8FAFC] tabular-nums">
                   {remainingSeats} / {campaign.totalCapacity}
                 </span>
               </div>
-              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#0F4C5C] transition-all"
+                  className="h-full bg-[#1B4965] dark:bg-[#5FA8D3] transition-all"
                   style={{
                     width: `${Math.min(
                       100,
@@ -350,20 +350,20 @@ export const CampaignDetailPage: React.FC = () => {
                   }}
                 />
               </div>
-              <p className="text-xs text-slate-500">{localizedConfig.bookingRules.capacityPolicyNote}</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400">{localizedConfig.bookingRules.capacityPolicyNote}</p>
             </div>
 
-            <h2 className="font-display font-bold text-xl text-slate-900">
+            <h2 className="font-display font-bold text-xl text-[#1E293B] dark:text-[#F8FAFC]">
               {t('campaigns.details.registerTitle')}
             </h2>
 
             {successRef ? (
-              <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
+              <div className="p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 space-y-3">
+                <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200 font-semibold text-sm">
                   <CheckCircle2 className="w-5 h-5" />
                   <span>{t('campaigns.details.successMessage')}</span>
                 </div>
-                <p className="text-xs text-emerald-900">
+                <p className="text-xs text-emerald-900 dark:text-emerald-100">
                   {t('booking.result.referenceLabel')}:{' '}
                   <strong className="font-mono" dir="ltr">{successRef}</strong>
                 </p>
@@ -371,12 +371,12 @@ export const CampaignDetailPage: React.FC = () => {
             ) : activeStatus === 'open' ? (
               <form onSubmit={handleRegister} className="space-y-4">
                 {errorMsg && (
-                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+                  <p className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-lg p-3">
                     {errorMsg}
                   </p>
                 )}
                 <div>
-                  <label htmlFor="cmp-name" className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="cmp-name" className="block text-sm font-medium text-[#1E293B] dark:text-[#CBD5E1] mb-1">
                     {t('booking.fields.patientName')} *
                   </label>
                   <input
@@ -384,11 +384,11 @@ export const CampaignDetailPage: React.FC = () => {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] text-sm text-[#1E293B] dark:text-[#F8FAFC]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="cmp-phone" className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="cmp-phone" className="block text-sm font-medium text-[#1E293B] dark:text-[#CBD5E1] mb-1">
                     {t('booking.fields.phone')} *
                   </label>
                   <input
@@ -397,11 +397,11 @@ export const CampaignDetailPage: React.FC = () => {
                     dir="ltr"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm tabular-nums"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] text-sm text-[#1E293B] dark:text-[#F8FAFC] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label htmlFor="cmp-note" className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="cmp-note" className="block text-sm font-medium text-[#1E293B] dark:text-[#CBD5E1] mb-1">
                     {t('booking.fields.notes')}
                   </label>
                   <textarea
@@ -409,18 +409,18 @@ export const CampaignDetailPage: React.FC = () => {
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] text-sm text-[#1E293B] dark:text-[#F8FAFC]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-lg bg-[#0F4C5C] hover:bg-[#093542] text-white text-sm font-semibold transition-colors"
+                  className="btn-interactive w-full py-3 rounded-xl bg-[#1B4965] hover:bg-[#143344] text-white text-sm font-semibold transition-colors"
                 >
                   {t('common.submit')}
                 </button>
               </form>
             ) : (
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-700 space-y-3">
+              <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] text-sm text-[#1E293B] dark:text-[#CBD5E1] space-y-3">
                 <p>
                   {activeStatus === 'full'
                     ? t('campaigns.details.fullMessage')
@@ -430,7 +430,7 @@ export const CampaignDetailPage: React.FC = () => {
                 </p>
                 <Link
                   to="/book"
-                  className="inline-block text-xs font-semibold text-[#0F4C5C] hover:underline"
+                  className="inline-block text-xs font-semibold text-[#1B4965] dark:text-[#97CDE9] hover:underline"
                 >
                   {t('nav.bookAppointment')}
                 </Link>

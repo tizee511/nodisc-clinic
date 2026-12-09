@@ -1,13 +1,16 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
   CalendarClock,
   Check,
+  Clock,
   Percent,
   ShoppingBag,
+  Sparkles,
   Tag,
+  Zap,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
@@ -16,17 +19,16 @@ import { SafeImage } from '../../components/SafeImage';
 import { getFilterTabClass, ScrollableFilterBar } from '../../components/ScrollableFilterBar';
 import { Product } from '../../types/clinic';
 import { StockStatusBadge } from '../../components/store/StockStatusBadge';
+import {
+  getDaysRemaining,
+  getEndOfDayCountdown,
+  isProductOnOffer,
+  OfferCadence,
+  resolveOfferCadence,
+} from '../../utils/offers';
 
 type OfferTypeFilter = 'all' | 'discount' | 'bundle' | 'medical';
-
-function getDaysRemaining(expiresAt?: string): number | null {
-  if (!expiresAt) return null;
-  const end = new Date(`${expiresAt}T23:59:59`);
-  if (Number.isNaN(end.getTime())) return null;
-  const now = new Date();
-  const diff = Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  return Math.max(0, diff);
-}
+type CadenceFilter = 'all' | OfferCadence;
 
 interface OfferCardProps {
   product: Product;
@@ -39,6 +41,7 @@ interface OfferCardProps {
   addedLabel: string;
   saveLabel: string;
   outOfStockLabel: string;
+  dailyCountdown: string;
 }
 
 const OfferCard: React.FC<OfferCardProps> = ({
@@ -52,6 +55,7 @@ const OfferCard: React.FC<OfferCardProps> = ({
   addedLabel,
   saveLabel,
   outOfStockLabel,
+  dailyCountdown,
 }) => {
   const [selectedOption, setSelectedOption] = useState<string | undefined>(product.options?.[0]);
 
@@ -62,6 +66,11 @@ const OfferCard: React.FC<OfferCardProps> = ({
     : 0;
   const savingsYER = hasDiscount ? product.originalPriceYER! - product.priceYER : 0;
   const daysLeft = getDaysRemaining(product.offerExpiresAt);
+  const cadence = resolveOfferCadence(product);
+  const resolvedOfferLabel =
+    lang === 'ar'
+      ? product.offerLabelAr
+      : product.offerLabelEn || product.offerLabelAr;
 
   return (
     <article className="group bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#0F4C5C]/45">
@@ -76,6 +85,25 @@ const OfferCard: React.FC<OfferCardProps> = ({
               -{discountPct}%
             </span>
           )}
+          <span
+            className={`absolute top-3 end-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold shadow-xs border ${
+              cadence === 'daily'
+                ? 'bg-amber-400 text-slate-950 border-amber-200'
+                : 'bg-[#093542]/90 text-sky-100 border-sky-300/40 backdrop-blur-xs'
+            }`}
+          >
+            {cadence === 'daily' ? (
+              <>
+                <Zap className="w-3 h-3 shrink-0" />
+                <span>{lang === 'ar' ? 'عرض يومي' : 'Daily Offer'}</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-3 h-3 shrink-0" />
+                <span>{lang === 'ar' ? 'عرض موسمي' : 'Seasonal'}</span>
+              </>
+            )}
+          </span>
         </Link>
 
         <div className="p-5 space-y-2.5">
@@ -115,27 +143,37 @@ const OfferCard: React.FC<OfferCardProps> = ({
             </div>
           )}
 
-          {/* Expiration Date & Offer Tag */}
+          {/* Expiration / Countdown & Offer Tag */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
-            {product.offerLabelAr && (
+            {resolvedOfferLabel && (
               <span className="inline-flex items-center gap-1 font-semibold text-rose-700">
                 <Tag className="w-3 h-3 shrink-0" />
-                <span>{product.offerLabelAr}</span>
+                <span>{resolvedOfferLabel}</span>
               </span>
             )}
-            {product.offerExpiresAt && (
-              <span className="inline-flex items-center gap-1 text-slate-600 bg-slate-50 border border-slate-200 rounded px-2 py-0.5 tabular-nums">
-                <CalendarClock className="w-3 h-3 text-[#0F4C5C] shrink-0" />
+            {cadence === 'daily' ? (
+              <span className="inline-flex items-center gap-1 text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-0.5 font-semibold tabular-nums">
+                <Clock className="w-3 h-3 text-amber-600 shrink-0" />
                 <span>
-                  {lang === 'ar' ? 'ينتهي:' : 'Ends:'}{' '}
-                  <strong dir="ltr">{product.offerExpiresAt}</strong>
-                  {daysLeft !== null && (
-                    <span className="text-[#0284C7] ms-1">
-                      ({daysLeft} {lang === 'ar' ? 'يوم' : 'd'})
-                    </span>
-                  )}
+                  {lang === 'ar' ? 'ينتهي اليوم:' : 'Today ends:'}{' '}
+                  <strong dir="ltr">{dailyCountdown}</strong>
                 </span>
               </span>
+            ) : (
+              product.offerExpiresAt && (
+                <span className="inline-flex items-center gap-1 text-slate-600 bg-slate-50 border border-slate-200 rounded px-2 py-0.5 tabular-nums">
+                  <CalendarClock className="w-3 h-3 text-[#0F4C5C] shrink-0" />
+                  <span>
+                    {lang === 'ar' ? 'ينتهي:' : 'Ends:'}{' '}
+                    <strong dir="ltr">{product.offerExpiresAt}</strong>
+                    {daysLeft !== null && (
+                      <span className="text-[#0284C7] ms-1">
+                        ({daysLeft} {lang === 'ar' ? 'يوم' : 'd'})
+                      </span>
+                    )}
+                  </span>
+                </span>
+              )
             )}
           </div>
         </div>
@@ -188,21 +226,49 @@ const OfferCard: React.FC<OfferCardProps> = ({
 export const StoreOffersPage: React.FC = () => {
   const { lang, isRTL, t, storeMainSections, productCategories, products } = useLanguage();
   const { addToCart, formatPrice, cartCount, cartSubtotalYER } = useClinic();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const initialCadenceParam = searchParams.get('type');
+  const [cadenceFilter, setCadenceFilter] = useState<CadenceFilter>(
+    initialCadenceParam === 'daily' || initialCadenceParam === 'seasonal'
+      ? initialCadenceParam
+      : 'all'
+  );
   const [offerTypeFilter, setOfferTypeFilter] = useState<OfferTypeFilter>('all');
   const [selectedSectionId, setSelectedSectionId] = useState<string>('all');
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState(() => getEndOfDayCountdown());
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setCountdown(getEndOfDayCountdown());
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
   const discountedProducts = useMemo(() => {
-    return products.filter(
-      (p) => p.isOnSale || (p.originalPriceYER !== undefined && p.originalPriceYER > p.priceYER)
-    );
+    return products.filter((p) => isProductOnOffer(p));
   }, [products]);
 
+  const dailyOffersCount = useMemo(
+    () => discountedProducts.filter((p) => resolveOfferCadence(p) === 'daily').length,
+    [discountedProducts]
+  );
+
+  const seasonalOffersCount = useMemo(
+    () => discountedProducts.filter((p) => resolveOfferCadence(p) === 'seasonal').length,
+    [discountedProducts]
+  );
+
+  const cadenceScopedOffers = useMemo(() => {
+    if (cadenceFilter === 'all') return discountedProducts;
+    return discountedProducts.filter((p) => resolveOfferCadence(p) === cadenceFilter);
+  }, [discountedProducts, cadenceFilter]);
+
   const visibleOffers = useMemo(() => {
-    return discountedProducts.filter((p) => {
+    return cadenceScopedOffers.filter((p) => {
       if (selectedSectionId !== 'all' && p.mainSectionId !== selectedSectionId) return false;
       if (offerTypeFilter !== 'all') {
         const resolvedType = p.offerType || 'discount';
@@ -210,7 +276,17 @@ export const StoreOffersPage: React.FC = () => {
       }
       return true;
     });
-  }, [discountedProducts, selectedSectionId, offerTypeFilter]);
+  }, [cadenceScopedOffers, selectedSectionId, offerTypeFilter]);
+
+  const handleCadenceSelect = (next: CadenceFilter) => {
+    setCadenceFilter(next);
+    if (next === 'all') {
+      searchParams.delete('type');
+    } else {
+      searchParams.set('type', next);
+    }
+    setSearchParams(searchParams, { replace: true });
+  };
 
   const handleQuickAdd = (prdId: string, option?: string) => {
     const res = addToCart(prdId, 1, option);
@@ -221,7 +297,7 @@ export const StoreOffersPage: React.FC = () => {
   };
 
   const offerTypeOptions: { id: OfferTypeFilter; ar: string; en: string }[] = [
-    { id: 'all', ar: 'جميع العروض', en: 'All Offers' },
+    { id: 'all', ar: 'جميع الأنواع', en: 'All Categories' },
     { id: 'discount', ar: 'خصومات مئوية', en: 'Percentage Discounts' },
     { id: 'bundle', ar: 'باقات وأطقم التوفير', en: 'Value Bundles' },
     { id: 'medical', ar: 'الأجهزة والمستلزمات الطبية', en: 'Medical & Rehab' },
@@ -268,7 +344,127 @@ export const StoreOffersPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Movable Top Filter Bar: Classify Offers by Type & Store Group */}
+      {/* Daily vs Seasonal Offers Showcase Switcher */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onClick={() => handleCadenceSelect('all')}
+          className={`text-start p-4 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+            cadenceFilter === 'all'
+              ? 'bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-md'
+              : 'bg-white border-slate-200 text-slate-900 hover:border-[#0F4C5C]/50'
+          }`}
+        >
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-display font-bold text-sm">
+              <Percent
+                className={`w-4 h-4 ${cadenceFilter === 'all' ? 'text-sky-300' : 'text-rose-600'}`}
+              />
+              <span>{lang === 'ar' ? 'جميع العروض المتاحة' : 'All Active Offers'}</span>
+            </div>
+            <p
+              className={`text-xs ${
+                cadenceFilter === 'all' ? 'text-sky-100/90' : 'text-slate-500'
+              }`}
+            >
+              {lang === 'ar'
+                ? 'استعراض العروض اليومية والموسمية معًا'
+                : 'Browse both daily and seasonal savings'}
+            </p>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0 ${
+              cadenceFilter === 'all'
+                ? 'bg-white/15 text-white'
+                : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            {discountedProducts.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleCadenceSelect('daily')}
+          className={`text-start p-4 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+            cadenceFilter === 'daily'
+              ? 'bg-gradient-to-br from-amber-500 to-orange-500 text-slate-950 border-amber-400 shadow-md'
+              : 'bg-white border-amber-200/80 text-slate-900 hover:border-amber-400'
+          }`}
+        >
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-display font-bold text-sm">
+              <Zap
+                className={`w-4 h-4 ${
+                  cadenceFilter === 'daily' ? 'text-slate-950' : 'text-amber-600'
+                }`}
+              />
+              <span>{lang === 'ar' ? 'العروض اليومية السريعة' : 'Daily Flash Offers'}</span>
+            </div>
+            <div
+              className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${
+                cadenceFilter === 'daily' ? 'text-slate-900' : 'text-amber-700'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {lang === 'ar' ? 'يتجدد خلال' : 'Ends in'}{' '}
+                <strong dir="ltr">{countdown.formatted}</strong>
+              </span>
+            </div>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0 ${
+              cadenceFilter === 'daily'
+                ? 'bg-slate-950/15 text-slate-950'
+                : 'bg-amber-100 text-amber-800'
+            }`}
+          >
+            {dailyOffersCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleCadenceSelect('seasonal')}
+          className={`text-start p-4 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+            cadenceFilter === 'seasonal'
+              ? 'bg-gradient-to-br from-[#0F4C5C] to-[#0284C7] text-white border-[#0284C7] shadow-md'
+              : 'bg-white border-sky-200/80 text-slate-900 hover:border-sky-400'
+          }`}
+        >
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-display font-bold text-sm">
+              <Sparkles
+                className={`w-4 h-4 ${
+                  cadenceFilter === 'seasonal' ? 'text-sky-200' : 'text-[#0284C7]'
+                }`}
+              />
+              <span>{lang === 'ar' ? 'العروض الموسمية' : 'Seasonal Promotions'}</span>
+            </div>
+            <p
+              className={`text-xs ${
+                cadenceFilter === 'seasonal' ? 'text-sky-100/90' : 'text-slate-500'
+              }`}
+            >
+              {lang === 'ar'
+                ? 'حملات موسمية ممتدة للوقاية والعناية والتأهيل'
+                : 'Extended seasonal care & rehab deals'}
+            </p>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0 ${
+              cadenceFilter === 'seasonal'
+                ? 'bg-white/20 text-white'
+                : 'bg-sky-50 text-[#0F4C5C]'
+            }`}
+          >
+            {seasonalOffersCount}
+          </span>
+        </button>
+      </div>
+
+      {/* Movable Top Filter Bar: Classify Offers by Mechanism Type & Store Group */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <ScrollableFilterBar
@@ -278,8 +474,9 @@ export const StoreOffersPage: React.FC = () => {
             {offerTypeOptions.map((opt) => {
               const count =
                 opt.id === 'all'
-                  ? discountedProducts.length
-                  : discountedProducts.filter((p) => (p.offerType || 'discount') === opt.id).length;
+                  ? cadenceScopedOffers.length
+                  : cadenceScopedOffers.filter((p) => (p.offerType || 'discount') === opt.id)
+                      .length;
               const isActive = offerTypeFilter === opt.id;
               return (
                 <button
@@ -313,7 +510,7 @@ export const StoreOffersPage: React.FC = () => {
               {lang === 'ar' ? 'كل المجموعات' : 'All Store Groups'}
             </option>
             {storeMainSections.map((sec) => {
-              const count = discountedProducts.filter((p) => p.mainSectionId === sec.id).length;
+              const count = cadenceScopedOffers.filter((p) => p.mainSectionId === sec.id).length;
               if (count === 0) return null;
               return (
                 <option key={sec.id} value={sec.id}>
@@ -338,6 +535,7 @@ export const StoreOffersPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              handleCadenceSelect('all');
               setOfferTypeFilter('all');
               setSelectedSectionId('all');
             }}
@@ -364,6 +562,7 @@ export const StoreOffersPage: React.FC = () => {
                 addedLabel={t('store.product.addedFeedback')}
                 saveLabel={t('store.offers.saveLabel')}
                 outOfStockLabel={t('store.product.outOfStock')}
+                dailyCountdown={countdown.formatted}
               />
             );
           })}

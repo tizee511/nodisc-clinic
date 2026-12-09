@@ -9,9 +9,16 @@
     "home": "Home",
     "about": "About NODISC",
     "departments": "Departments",
+    "departmentsAndSpecs": "Departments & Specialties",
+    "departmentsHub": "All Medical Departments",
+    "specializations": "13 Subspecialties",
     "doctors": "Doctors",
     "services": "Services",
     "library": "Medical Library",
+    "libraryAndMedia": "Library & Media",
+    "mediaCenter": "Media Center",
+    "locations": "Locations & Branches",
+    "branchesAndContact": "Locations & Contact",
     "store": "Pharmacy Store",
     "contact": "Contact Us",
     "bookAppointment": "Book Appointment",
@@ -25,9 +32,16 @@
     "survey": "Site Experience Survey",
     "prescriptionOrder": "Order by Prescription",
     "offers": "Offers & Discounts",
+    "medicalDisclaimer": "Medical Disclaimer",
     "menu": "Menu",
     "closeMenu": "Close menu",
     "languageLabel": "Language"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "common": {
     "readMore": "Read Details",

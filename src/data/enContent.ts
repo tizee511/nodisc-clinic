@@ -107,7 +107,7 @@ export const enDepartments: Record<string, Partial<Department>> = {
   rehabilitation: {
     nameAr: 'NODISC Rehabilitation',
     nameEn: 'نوديسك للتأهيل والعلاج الطبيعي',
-    shortDesc: 'Computerized digital spinal decompression (traction) and physiotherapy achieving over 85% non-surgical improvement.',
+    shortDesc: 'Computerized digital spinal decompression (traction) and physiotherapy supporting non-surgical spine recovery.',
     fullOverview:
       'NODISC Rehabilitation delivers structured physical therapy and computerized spinal decompression traction programs designed to relieve disc pressure, strengthen core stabilizers, and support recovery after spine surgery or injury.',
     scopeItems: [
@@ -172,16 +172,16 @@ export const enDoctors: Record<string, Partial<Doctor>> = {
     nameEn: 'د. محمد عبدالله الجرباني',
     roleTitle: 'Consultant Neurosurgeon & Spine Surgeon — Founder of NODISC Clinic',
     imagePlaceholderNote: 'Official clinical portrait of Dr. Mohammed Abdullah Al-Jurbani',
-    bio: 'Dr. Mohammed Abdullah Al-Jurbani is a Consultant Neurosurgeon and Spine Surgeon with over 15 years of specialized surgical practice and more than 4,500 operations and clinical cases across 13 neurosurgical sub-specialties. At NODISC Clinic (Ibn Sina Medical Diagnostic Center, Sana’a), his clinical philosophy starts with careful listening and MRI evaluation—prioritizing conservative treatment (>85% non-surgical improvement) and reserving microscopic surgery only when truly indicated.',
+    bio: 'Dr. Mohammed Abdullah Al-Jurbani is a Consultant Neurosurgeon and Spine Surgeon practicing across 13 neurosurgical and spine sub-specialties. At NODISC Clinic (Ibn Sina Medical Diagnostic Center, Sana’a), his clinical philosophy starts with careful listening and MRI evaluation—prioritizing conservative non-surgical care and reserving microscopic surgery only when truly indicated.',
     qualifications: [
-      'Consultant Neurosurgeon & Spine Surgeon — Over 15 years of specialized clinical and surgical practice',
-      'Over 4,500 successful surgical operations and evaluated spine & neuro cases with a 98% safety & satisfaction rate',
+      'Consultant Neurosurgeon & Spine Surgeon — Dedicated clinical and microsurgical practice',
+      'Evidence-based evaluation and microsurgical management of spine, brain, and nerve conditions',
       'Comprehensive diagnostic coverage spanning 13 neurosurgical and spine sub-specialties',
     ],
     experiences: [
       'Lead Consultant at NODISC Clinic — Ibn Sina Medical Diagnostic Center, Sana’a (Taiz St., 45 Roundabout)',
       'Microscopic & minimally invasive decompression for cervical and lumbar disc herniation and spinal stenosis',
-      'Multidisciplinary non-surgical spine pathway integrating NODISC Rehabilitation (>85% improvement rate)',
+      'Multidisciplinary non-surgical spine pathway integrating Mayo Clinic-standard Pain Care and Digital Rehabilitation',
     ],
     focusAreas: [
       'Lumbar & Cervical Disc Herniation (Conservative & Microscopic)',
@@ -280,9 +280,14 @@ export const enLibrary: Record<string, Partial<LibraryItem>> = {
   'lib-cond-lumbar-disc': {
     typeLabel: 'Condition',
     title: 'Lumbar Disc Herniation & Sciatica Explained',
-    authorName: 'Dr. Mohammed Al-Jurbani (Demo Educational Copy)',
+    authorName: 'Dr. Mohammed Abdullah Al-Jurbani',
     readTime: '4 min read',
     summary: 'Understand how lumbar disc herniation occurs, key nerve symptoms, and when conservative care versus microscopic surgery is considered.',
+    tags: ['Disc Herniation', 'Sciatica', 'Lumbar Spine', 'Microsurgery'],
+    references: [
+      { title: 'Diagnosis and Treatment of Lumbar Disc Herniation with Radiculopathy', source: 'North American Spine Society (NASS) Clinical Guidelines' },
+      { title: 'Herniated Disk Overview & Conservative Care', source: 'Mayo Clinic Medical Education' },
+    ],
     sections: [
       {
         heading: 'What Is Lumbar Disc Herniation?',
@@ -304,6 +309,11 @@ export const enLibrary: Record<string, Partial<LibraryItem>> = {
     authorName: 'NODISC Pain Team',
     readTime: '3 min read',
     summary: 'Comparing long-term oral analgesics with precision local interventions that calm inflamed nerves and joints.',
+    tags: ['Interventional Pain', 'Nerve Block', 'Non-Surgical Relief'],
+    references: [
+      { title: 'Pain Rehabilitation & Interventional Spine Care Standards', source: 'Mayo Clinic Pain Rehabilitation Framework' },
+      { title: 'Epidural & Selective Nerve Root Block Guidance', source: 'International Spine Intervention Society' },
+    ],
     sections: [
       {
         heading: 'Limits of Long-Term Oral Painkillers',
@@ -318,9 +328,13 @@ export const enLibrary: Record<string, Partial<LibraryItem>> = {
   'lib-proc-microdiscectomy': {
     typeLabel: 'Procedure',
     title: 'Microscopic Nerve Decompression & Discectomy Overview',
-    authorName: 'Dr. Mohammed Al-Jurbani',
+    authorName: 'Dr. Mohammed Abdullah Al-Jurbani',
     readTime: '4 min read',
     summary: 'An accessible overview of microscopic disc removal to relieve nerve compression and the subsequent recovery pathway.',
+    tags: ['Microsurgery', 'Nerve Decompression', 'Post-Op Recovery'],
+    references: [
+      { title: 'Microdiscectomy Surgical Overview & Patient Recovery', source: 'American Association of Neurological Surgeons (AANS)' },
+    ],
     sections: [
       {
         heading: 'Purpose of the Procedure',
@@ -366,6 +380,10 @@ export const enLibrary: Record<string, Partial<LibraryItem>> = {
     authorName: 'Rehabilitation & Neurosurgery Teams',
     readTime: '3 min read',
     summary: 'Distinguishing muscular neck strain from cervical nerve root compression.',
+    tags: ['Cervical Spine', 'Neck Pain', 'Arm Numbness'],
+    references: [
+      { title: 'Cervical Radiculopathy Evaluation & Management', source: 'NASS Spine Clinical Practice Guidelines' },
+    ],
     sections: [
       {
         heading: 'Initial Symptom Differences',

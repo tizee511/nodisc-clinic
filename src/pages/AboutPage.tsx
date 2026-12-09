@@ -48,15 +48,15 @@ export const AboutPage: React.FC = () => {
             num: '02',
             title: 'الأولوية للعلاج التحفظي',
             summary:
-              'أكثر من 85% من حالات الديسك وآلام العمود الفقري تتحسن دون جراحة عبر العلاج الدوائي الموجه وتعديل نمط الحركة.',
-            linkTo: '/services',
-            linkLabel: 'استعراض برامج العلاج',
+              'تعتمد منهجية المركز على استنفاد خيارات العلاج الدوائي الموجه وتعديل نمط الحركة قبل التفكير بأي تدخل جراحي.',
+            linkTo: '/specializations',
+            linkLabel: 'التخصصات الدقيقة (13 تخصصًا)',
           },
           {
             num: '03',
             title: 'علاج الألم والتأهيل الحركي',
             summary:
-              'تخفيف الانضغاط العصبي، الحقن التداخلية الموجهة، والشد الرقمي الآمن مع جلسات التأهيل والتمارين العلاجية.',
+              'تخفيف الانضغاط العصبي، الحقن التداخلية الموجهة وفق معايير Mayo Clinic، والشد الرقمي الآمن مع التأهيل الحركي.',
             linkTo: '/departments/rehabilitation',
             linkLabel: 'قسم التأهيل الحركي',
           },
@@ -82,15 +82,15 @@ export const AboutPage: React.FC = () => {
             num: '02',
             title: 'Non-Surgical Care First',
             summary:
-              'Over 85% of spine disc and back pain cases recover without surgery via targeted medical & conservative therapy.',
-            linkTo: '/services',
-            linkLabel: 'Explore Treatment Services',
+              'Our care philosophy prioritizes conservative pharmacological and movement-based care before recommending surgery.',
+            linkTo: '/specializations',
+            linkLabel: '13 Clinical Subspecialties',
           },
           {
             num: '03',
             title: 'Pain Relief & Active Rehab',
             summary:
-              'Guided interventional pain relief, digital spinal decompression, and individualized physical rehabilitation.',
+              'Mayo Clinic-standard pain care, digital spinal decompression, and individualized physical rehabilitation.',
             linkTo: '/departments/rehabilitation',
             linkLabel: 'Rehabilitation Center',
           },
@@ -105,10 +105,10 @@ export const AboutPage: React.FC = () => {
         ];
 
   const deptAccents = [
-    'from-[#0F4C5C] via-[#0284C7] to-[#38BDF8]',
-    'from-[#0284C7] via-sky-400 to-indigo-500',
-    'from-emerald-500 via-teal-400 to-cyan-500',
-    'from-[#0F4C5C] via-cyan-500 to-amber-500',
+    'from-[#1B4965] via-[#5FA8D3] to-[#D4A843]',
+    'from-[#5FA8D3] via-[#2787BE] to-[#1B4965]',
+    'from-emerald-600 via-teal-500 to-[#5FA8D3]',
+    'from-[#1B4965] via-[#D4A843] to-[#9B7125]',
   ];
 
   const gallery = localizedConfig.brand.clinicGallery;
@@ -126,15 +126,15 @@ export const AboutPage: React.FC = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-            className="rounded-3xl p-[1.5px] bg-gradient-to-br from-[#0F4C5C]/30 via-[#0284C7]/35 to-emerald-400/30 shadow-sm"
+            className="rounded-3xl p-[1.5px] bg-gradient-to-br from-[#1B4965]/35 via-[#5FA8D3]/35 to-[#D4A843]/35 shadow-sm"
           >
-            <div className="relative overflow-hidden rounded-[22.5px] bg-white p-5 sm:p-10 space-y-8">
+            <div className="relative overflow-hidden rounded-[22.5px] bg-white dark:bg-[#1E293B] p-5 sm:p-10 space-y-8">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.03]"
+                className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.06]"
                 style={{
                   backgroundImage:
-                    'linear-gradient(to right, #0F4C5C 1px, transparent 1px), linear-gradient(to bottom, #0F4C5C 1px, transparent 1px)',
+                    'linear-gradient(to right, #1B4965 1px, transparent 1px), linear-gradient(to bottom, #1B4965 1px, transparent 1px)',
                   backgroundSize: '36px 36px',
                 }}
               />
@@ -142,62 +142,62 @@ export const AboutPage: React.FC = () => {
               <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-7 space-y-5">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <span className="text-[#0284C7]" dir="ltr">
+                    <span className="text-[#1B4965] dark:text-[#97CDE9]" dir="ltr">
                       {localizedConfig.brand.nameEn}
                     </span>
-                    <span aria-hidden="true" className="text-slate-300">
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
                       ·
                     </span>
-                    <span className="text-slate-500">{localizedConfig.contact.city}</span>
+                    <span className="text-[#64748B] dark:text-[#CBD5E1]">{localizedConfig.contact.city}</span>
                   </div>
 
                   <div>
-                    <h1 className="font-display font-bold text-2xl sm:text-4xl text-slate-900 leading-tight">
+                    <h1 className="font-display font-bold text-2xl sm:text-4xl text-[#1E293B] dark:text-[#F8FAFC] leading-tight">
                       {localizedConfig.brand.nameAr}
                     </h1>
-                    <p className="text-sm sm:text-base font-semibold text-[#0F4C5C] mt-1.5">
+                    <p className="text-sm sm:text-base font-semibold text-[#1B4965] dark:text-[#E0C279] mt-1.5">
                       {localizedConfig.brand.tagline}
                     </p>
                   </div>
 
-                  <p className="text-base text-slate-600 leading-relaxed">
+                  <p className="text-base text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
                     {localizedConfig.brand.shortAbout}
                   </p>
 
                   {/* Color-Framed Vision & Mission Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <div className="relative overflow-hidden rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/65 via-white to-white p-4 space-y-2">
+                    <div className="relative overflow-hidden rounded-2xl border border-[#D4A843]/40 dark:border-[#D4A843]/30 bg-gradient-to-br from-[#FBF8EE]/80 via-white to-white dark:from-[#0B1F2B] dark:via-[#1E293B] dark:to-[#1E293B] p-4 space-y-2">
                       <span
                         aria-hidden="true"
-                        className="absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r from-emerald-500 to-teal-400"
+                        className="absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r from-[#D4A843] to-[#9B7125]"
                       />
                       <div className="flex items-center gap-2 pt-0.5">
-                        <span className="w-7 h-7 rounded-lg bg-emerald-600 text-white inline-flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#1B4965] text-[#D4A843] inline-flex items-center justify-center shrink-0">
                           <Eye className="w-3.5 h-3.5" />
                         </span>
-                        <h2 className="font-display font-bold text-sm text-[#0F4C5C]">
+                        <h2 className="font-display font-bold text-sm text-[#1B4965] dark:text-[#F8FAFC]">
                           {lang === 'ar' ? 'الرؤية الطبية' : 'Clinical Vision'}
                         </h2>
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
                         {localizedConfig.brand.vision}
                       </p>
                     </div>
 
-                    <div className="relative overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-br from-sky-50/70 via-white to-white p-4 space-y-2">
+                    <div className="relative overflow-hidden rounded-2xl border border-[#BCE0EF] dark:border-[#334155] bg-gradient-to-br from-[#F0F7FB]/80 via-white to-white dark:from-[#0B1F2B] dark:via-[#1E293B] dark:to-[#1E293B] p-4 space-y-2">
                       <span
                         aria-hidden="true"
-                        className="absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r from-[#0284C7] to-indigo-500"
+                        className="absolute top-0 inset-x-4 h-[3px] rounded-b-full bg-gradient-to-r from-[#5FA8D3] to-[#1B4965]"
                       />
                       <div className="flex items-center gap-2 pt-0.5">
-                        <span className="w-7 h-7 rounded-lg bg-[#0284C7] text-white inline-flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#5FA8D3] text-[#0B1F2B] inline-flex items-center justify-center shrink-0">
                           <Compass className="w-3.5 h-3.5" />
                         </span>
-                        <h2 className="font-display font-bold text-sm text-[#0F4C5C]">
+                        <h2 className="font-display font-bold text-sm text-[#1B4965] dark:text-[#F8FAFC]">
                           {lang === 'ar' ? 'رسالتنا ورعايتنا' : 'Our Mission'}
                         </h2>
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">
                         {localizedConfig.brand.mission}
                       </p>
                     </div>
@@ -207,9 +207,9 @@ export const AboutPage: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                     <BookActionButton
                       sourceLabel={localizedConfig.brand.nameAr}
-                      className="btn-interactive btn-sheen w-full sm:w-auto justify-center min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] hover:from-[#093542] hover:to-[#0369A1] text-white border border-sky-300/40 text-sm font-bold shadow-[0_8px_20px_-6px_rgba(15,76,92,0.5)] whitespace-nowrap"
+                      className="btn-interactive btn-sheen w-full sm:w-auto justify-center min-h-[46px] inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#1B4965] to-[#143344] hover:from-[#143344] hover:to-[#0B1F2B] text-white border border-[#5FA8D3]/35 text-sm font-bold shadow-[0_8px_20px_-6px_rgba(27,73,101,0.45)] whitespace-nowrap"
                     >
-                      <Calendar className="w-4 h-4 text-[#7DD3FC]" />
+                      <Calendar className="w-4 h-4 text-[#D4A843]" />
                       <span>{t('common.bookNow')}</span>
                     </BookActionButton>
 
@@ -222,18 +222,18 @@ export const AboutPage: React.FC = () => {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl border-2 border-emerald-500/45 bg-emerald-50/75 hover:bg-emerald-100/80 hover:border-emerald-600 text-emerald-900 text-sm font-bold whitespace-nowrap shadow-2xs"
+                        className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl border border-emerald-500/45 bg-emerald-50/75 dark:bg-emerald-950/50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 text-sm font-bold whitespace-nowrap shadow-2xs"
                       >
-                        <MessageSquare className="w-4 h-4 text-emerald-700" />
+                        <MessageSquare className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                         <span>{t('common.whatsapp')}</span>
                       </a>
                     )}
 
                     <Link
-                      to="/services"
-                      className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-xl border-2 border-[#0F4C5C]/25 bg-white hover:border-[#0284C7] hover:bg-sky-50/70 text-[#0F4C5C] text-sm font-bold whitespace-nowrap"
+                      to="/specializations"
+                      className="btn-interactive flex-1 sm:flex-none justify-center min-h-[46px] inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1F2B] hover:border-[#5FA8D3] text-[#1B4965] dark:text-[#97CDE9] text-sm font-bold whitespace-nowrap"
                     >
-                      <span>{t('nav.services')}</span>
+                      <span>{t('nav.specializations')}</span>
                       <ArrowIcon className="w-4 h-4" />
                     </Link>
                   </div>
@@ -241,8 +241,8 @@ export const AboutPage: React.FC = () => {
 
                 {/* Framed Clinic Visual */}
                 <div className="lg:col-span-5">
-                  <div className="rounded-2xl p-[2px] bg-gradient-to-br from-[#0F4C5C]/30 via-[#0284C7]/40 to-emerald-400/35 shadow-sm">
-                    <div className="rounded-[14px] overflow-hidden bg-white">
+                  <div className="rounded-2xl p-[2px] bg-gradient-to-br from-[#1B4965]/35 via-[#5FA8D3]/40 to-[#D4A843]/40 shadow-sm">
+                    <div className="rounded-[14px] overflow-hidden bg-white dark:bg-[#0B1F2B]">
                       <SafeImage
                         src={localizedConfig.brand.heroImage}
                         alt={localizedConfig.brand.nameAr}
@@ -250,7 +250,7 @@ export const AboutPage: React.FC = () => {
                       />
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2.5 text-center">
+                  <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-2.5 text-center">
                     {localizedConfig.contact.landmark}
                   </p>
                 </div>
@@ -265,21 +265,21 @@ export const AboutPage: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-          className="rounded-2xl p-[1.5px] bg-gradient-to-r from-[#0F4C5C]/30 via-[#0284C7]/45 to-emerald-400/40 shadow-xs"
+          className="rounded-2xl p-[1.5px] bg-gradient-to-r from-[#1B4965]/35 via-[#5FA8D3]/45 to-[#D4A843]/40 shadow-xs"
         >
-          <div className="rounded-[14.5px] bg-gradient-to-br from-sky-50/85 via-white to-emerald-50/40 p-5 sm:p-7 space-y-4">
+          <div className="rounded-[14.5px] bg-gradient-to-br from-[#F0F7FB] via-white to-[#FBF8EE]/50 dark:from-[#0B1F2B] dark:via-[#1E293B] dark:to-[#1E293B] p-5 sm:p-7 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F4C5C] to-[#0284C7] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1B4965] to-[#143344] text-[#D4A843] inline-flex items-center justify-center shrink-0 shadow-xs">
                   <ShieldCheck className="w-4.5 h-4.5" />
                 </span>
                 <div>
-                  <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900">
+                  <h2 className="font-display font-bold text-lg sm:text-xl text-[#1E293B] dark:text-[#F8FAFC]">
                     {lang === 'ar'
                       ? 'منظومة نوديسك المتكاملة — ركائز الرعاية تحت سقف واحد'
                       : 'Integrated NODISC Care — Pillars Under One Roof'}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
                     {lang === 'ar'
                       ? 'اضغط على أي ركيزة لاستعراض دورها في رحلة تعافي المريض'
                       : 'Select any pillar to explore how it supports your recovery journey'}
@@ -299,15 +299,15 @@ export const AboutPage: React.FC = () => {
                     aria-pressed={isSelected}
                     className={`btn-interactive text-start rounded-xl px-4 py-3 border transition-all flex items-center gap-3 ${
                       isSelected
-                        ? 'bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white border-[#0284C7] shadow-[0_8px_18px_-6px_rgba(2,132,199,0.45)]'
-                        : 'bg-white border-sky-200/80 text-slate-800 hover:border-[#0284C7] hover:bg-sky-50/70'
+                        ? 'bg-gradient-to-r from-[#1B4965] to-[#143344] text-white border-[#1B4965] dark:border-[#5FA8D3] shadow-[0_8px_18px_-6px_rgba(27,73,101,0.45)]'
+                        : 'bg-white dark:bg-[#0B1F2B] border-[#E2E8F0] dark:border-[#334155] text-[#1E293B] dark:text-[#F8FAFC] hover:border-[#5FA8D3] hover:bg-[#F0F7FB] dark:hover:bg-[#243449]'
                     }`}
                   >
                     <span
                       className={`w-7 h-7 rounded-lg font-mono text-xs font-extrabold tabular-nums inline-flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-sky-100 text-[#0F4C5C]'
+                          ? 'bg-[#D4A843]/25 text-[#E0C279]'
+                          : 'bg-[#F0F7FB] dark:bg-[#1E293B] text-[#1B4965] dark:text-[#97CDE9]'
                       }`}
                     >
                       {pillar.num}
@@ -327,17 +327,17 @@ export const AboutPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                className="rounded-xl bg-white/95 border border-sky-200/80 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-xl bg-white/95 dark:bg-[#0B1F2B]/90 border border-[#BCE0EF] dark:border-[#334155] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <CheckCircle2 className="w-4.5 h-4.5 text-[#0284C7] shrink-0 mt-0.5" />
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <CheckCircle2 className="w-4.5 h-4.5 text-[#1B4965] dark:text-[#5FA8D3] shrink-0 mt-0.5" />
+                  <p className="text-xs sm:text-sm text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed">
                     {carePillars[activeCareModelIdx]?.summary}
                   </p>
                 </div>
                 <Link
                   to={carePillars[activeCareModelIdx]?.linkTo || '/services'}
-                  className="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F4C5C] hover:bg-[#093542] text-white text-xs font-bold whitespace-nowrap shrink-0 self-start sm:self-center"
+                  className="btn-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1B4965] hover:bg-[#143344] text-white text-xs font-bold whitespace-nowrap shrink-0 self-start sm:self-center"
                 >
                   <span>{carePillars[activeCareModelIdx]?.linkLabel}</span>
                   <ArrowIcon className="w-3.5 h-3.5" />
@@ -351,19 +351,19 @@ export const AboutPage: React.FC = () => {
         <section className="space-y-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display font-bold text-2xl text-slate-900">
+              <h2 className="font-display font-bold text-2xl text-[#1E293B] dark:text-[#F8FAFC]">
                 {t('home.departmentsHeading')}
               </h2>
               <div aria-hidden="true" className="flex items-center gap-1.5 mt-2">
-                <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#0F4C5C] to-[#38BDF8]" />
-                <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#0284C7]" />
+                <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#1B4965] to-[#5FA8D3]" />
+                <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#D4A843]" />
               </div>
             </div>
             <Link
-              to="/services"
-              className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0284C7] text-xs sm:text-sm font-bold text-[#0F4C5C] whitespace-nowrap"
+              to="/departments"
+              className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] hover:border-[#5FA8D3] text-xs sm:text-sm font-bold text-[#1B4965] dark:text-[#97CDE9] whitespace-nowrap"
             >
-              <span>{t('nav.services')}</span>
+              <span>{t('nav.departmentsHub')}</span>
               <ArrowIcon className="w-4 h-4" />
             </Link>
           </div>
@@ -379,7 +379,7 @@ export const AboutPage: React.FC = () => {
               >
                 <Link
                   to={`/departments/${dept.slug}`}
-                  className="btn-interactive group relative overflow-hidden h-full bg-white rounded-2xl border border-slate-200 hover:border-[#0284C7]/55 hover:shadow-md flex flex-col justify-between transition-all"
+                  className="btn-interactive group relative overflow-hidden h-full bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] hover:shadow-md flex flex-col justify-between transition-all"
                 >
                   <span
                     aria-hidden="true"
@@ -389,20 +389,20 @@ export const AboutPage: React.FC = () => {
                   />
                   <div className="p-5 space-y-2 pt-6">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-slate-400 truncate" dir="ltr">
+                      <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 truncate" dir="ltr">
                         {dept.nameEn}
                       </span>
-                      <span className="font-mono text-[11px] font-bold text-[#0284C7] tabular-nums shrink-0">
+                      <span className="font-mono text-[11px] font-bold text-[#D4A843] tabular-nums shrink-0">
                         0{idx + 1}
                       </span>
                     </div>
-                    <h3 className="font-display font-bold text-base text-slate-900 group-hover:text-[#0F4C5C] transition-colors">
+                    <h3 className="font-display font-bold text-base text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9] transition-colors">
                       {dept.nameAr}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{dept.shortDesc}</p>
+                    <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] leading-relaxed">{dept.shortDesc}</p>
                   </div>
-                  <div className="px-5 py-3.5 border-t border-[#0F4C5C]/25 bg-gradient-to-r from-[#0F4C5C]/20 via-sky-100/95 to-[#0284C7]/18 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/95 group-hover:bg-gradient-to-r group-hover:from-[#0F4C5C] group-hover:to-[#0284C7] text-[#0F4C5C] group-hover:text-white border border-[#0F4C5C]/20 group-hover:border-transparent text-xs font-bold shadow-2xs transition-all duration-200 whitespace-nowrap">
+                  <div className="px-5 py-3.5 border-t border-[#E2E8F0] dark:border-[#334155] bg-[#F0F7FB]/80 dark:bg-[#0B1F2B]/80 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#1E293B] group-hover:bg-[#1B4965] text-[#1B4965] dark:text-[#97CDE9] group-hover:text-white border border-[#E2E8F0] dark:border-[#334155] group-hover:border-transparent text-xs font-bold shadow-2xs transition-all duration-200 whitespace-nowrap">
                       <span>{t('common.readMore')}</span>
                       <ArrowIcon className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                     </span>
@@ -417,15 +417,15 @@ export const AboutPage: React.FC = () => {
         <section className="space-y-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display font-bold text-2xl text-slate-900">{t('nav.doctors')}</h2>
+              <h2 className="font-display font-bold text-2xl text-[#1E293B] dark:text-[#F8FAFC]">{t('nav.doctors')}</h2>
               <div aria-hidden="true" className="flex items-center gap-1.5 mt-2">
-                <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#0284C7] to-emerald-400" />
-                <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#0F4C5C]" />
+                <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#5FA8D3] to-[#1B4965]" />
+                <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#D4A843]" />
               </div>
             </div>
             <Link
               to="/doctors"
-              className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0284C7] text-xs sm:text-sm font-bold text-[#0F4C5C] whitespace-nowrap"
+              className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] hover:border-[#5FA8D3] text-xs sm:text-sm font-bold text-[#1B4965] dark:text-[#97CDE9] whitespace-nowrap"
             >
               <span>{t('common.viewAll')}</span>
               <ArrowIcon className="w-4 h-4" />
@@ -436,9 +436,9 @@ export const AboutPage: React.FC = () => {
             {doctors.map((doc) => (
               <div
                 key={doc.id}
-                className="group relative overflow-hidden rounded-2xl p-[1.5px] bg-gradient-to-br from-[#0F4C5C]/25 via-[#0284C7]/35 to-emerald-400/25 shadow-xs hover:shadow-md transition-all"
+                className="group relative overflow-hidden rounded-2xl p-[1.5px] bg-gradient-to-br from-[#1B4965]/30 via-[#5FA8D3]/35 to-[#D4A843]/30 shadow-xs hover:shadow-md transition-all"
               >
-                <div className="relative h-full rounded-[14.5px] bg-white p-5 flex flex-col justify-between space-y-4">
+                <div className="relative h-full rounded-[14.5px] bg-white dark:bg-[#1E293B] p-5 flex flex-col justify-between space-y-4">
                   <div className="space-y-4">
                     <Link to={`/doctors/${doc.slug}`} className="block">
                       <DoctorPortraitFrame
@@ -450,21 +450,21 @@ export const AboutPage: React.FC = () => {
                     <div>
                       <Link
                         to={`/doctors/${doc.slug}`}
-                        className="font-display font-bold text-lg text-slate-900 hover:text-[#0F4C5C] transition-colors block"
+                        className="font-display font-bold text-lg text-[#1E293B] dark:text-[#F8FAFC] hover:text-[#1B4965] dark:hover:text-[#97CDE9] transition-colors block"
                       >
                         {doc.nameAr}
                       </Link>
-                      <p className="text-xs font-semibold text-[#0284C7] mt-1">{doc.roleTitle}</p>
-                      <p className="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+                      <p className="text-xs font-semibold text-[#3176A6] dark:text-[#E0C279] mt-1">{doc.roleTitle}</p>
+                      <p className="text-xs text-[#64748B] dark:text-[#CBD5E1] mt-2 line-clamp-2 leading-relaxed">
                         {doc.bio}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2">
                     <Link
                       to={`/doctors/${doc.slug}`}
-                      className="btn-interactive text-xs font-bold text-[#0F4C5C] hover:text-[#0284C7] inline-flex items-center gap-1"
+                      className="btn-interactive text-xs font-bold text-[#1B4965] dark:text-[#97CDE9] hover:underline inline-flex items-center gap-1"
                     >
                       <span>{t('home.doctorProfileCta')}</span>
                       <ArrowIcon className="w-3.5 h-3.5" />
@@ -473,9 +473,9 @@ export const AboutPage: React.FC = () => {
                       departmentId={doc.departmentId}
                       doctorId={doc.id}
                       sourceLabel={doc.nameAr}
-                      className="btn-interactive btn-sheen inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white text-xs font-bold shadow-2xs"
+                      className="btn-interactive btn-sheen inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B4965] hover:bg-[#143344] text-white text-xs font-bold shadow-2xs"
                     >
-                      <Calendar className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#D4A843]" />
                       <span>{t('common.bookNow')}</span>
                     </BookActionButton>
                   </div>
@@ -488,14 +488,14 @@ export const AboutPage: React.FC = () => {
         {/* Interactive Clinic Facilities Gallery */}
         <section className="space-y-6">
           <div>
-            <h2 className="font-display font-bold text-2xl text-slate-900">
+            <h2 className="font-display font-bold text-2xl text-[#1E293B] dark:text-[#F8FAFC]">
               {lang === 'ar' ? 'جولة في مرافق المركز' : 'Clinic Facilities Gallery'}
             </h2>
             <div aria-hidden="true" className="flex items-center gap-1.5 mt-2">
-              <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#0F4C5C] to-[#38BDF8]" />
-              <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#0284C7]" />
+              <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-[#1B4965] to-[#5FA8D3]" />
+              <span className="w-1.5 h-1.5 rotate-45 rounded-[1px] bg-[#D4A843]" />
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2">
+            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] mt-2">
               {lang === 'ar'
                 ? 'اضغط على أي صورة لمعاينة مرافق العيادة والتأهيل والصيدلية بحجم أكبر'
                 : 'Select any facility photo to inspect clinic, rehab, and pharmacy spaces in detail'}
@@ -510,13 +510,13 @@ export const AboutPage: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.38, delay: idx * 0.05, ease: EASE_OUT_EXPO }}
-                className="group relative bg-white rounded-2xl border border-slate-200 hover:border-[#0284C7]/55 hover:shadow-md overflow-hidden transition-all flex flex-col"
+                className="group relative bg-white dark:bg-[#1E293B] rounded-2xl border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] hover:shadow-md overflow-hidden transition-all flex flex-col"
               >
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
                   aria-label={item.caption}
-                  className="relative w-full text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
+                  className="relative w-full text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5FA8D3]"
                 >
                   <SafeImage
                     src={item.url}
@@ -524,12 +524,12 @@ export const AboutPage: React.FC = () => {
                     aspectClass="aspect-[4/3]"
                     className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                  <span className="absolute bottom-2.5 end-2.5 w-8 h-8 rounded-lg bg-[#093542]/80 text-white inline-flex items-center justify-center opacity-85 group-hover:opacity-100 group-hover:bg-[#0284C7] transition-all shadow-sm">
+                  <span className="absolute bottom-2.5 end-2.5 w-8 h-8 rounded-lg bg-[#0B1F2B]/80 text-white inline-flex items-center justify-center opacity-85 group-hover:opacity-100 group-hover:bg-[#1B4965] transition-all shadow-sm">
                     <Maximize2 className="w-3.5 h-3.5" />
                   </span>
                 </button>
-                <figcaption className="p-3.5 flex-1 flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
-                  <span className="font-mono text-[11px] font-bold text-[#0284C7] tabular-nums shrink-0 mt-0.5">
+                <figcaption className="p-3.5 flex-1 flex items-start gap-2 text-xs text-[#1E293B] dark:text-[#CBD5E1] leading-relaxed">
+                  <span className="font-mono text-[11px] font-bold text-[#D4A843] tabular-nums shrink-0 mt-0.5">
                     0{idx + 1}
                   </span>
                   <span>{item.caption}</span>
@@ -542,25 +542,25 @@ export const AboutPage: React.FC = () => {
         {/* Address & Latest News */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Framed Location & Contact Card */}
-          <div className="lg:col-span-5 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#0F4C5C]/30 via-[#0284C7]/35 to-emerald-400/30 shadow-xs">
-            <div className="relative h-full rounded-[14.5px] bg-gradient-to-br from-sky-50/45 via-white to-white p-6 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-5 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#1B4965]/35 via-[#5FA8D3]/35 to-[#D4A843]/35 shadow-xs">
+            <div className="relative h-full rounded-[14.5px] bg-gradient-to-br from-[#F0F7FB]/50 via-white to-white dark:from-[#0B1F2B] dark:via-[#1E293B] dark:to-[#1E293B] p-6 flex flex-col justify-between space-y-5">
               <div className="space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F4C5C] to-[#0284C7] text-white inline-flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-[#1B4965] text-[#D4A843] inline-flex items-center justify-center shrink-0">
                     <MapPin className="w-4.5 h-4.5" />
                   </span>
-                  <h2 className="font-display font-bold text-xl text-slate-900">
+                  <h2 className="font-display font-bold text-xl text-[#1E293B] dark:text-[#F8FAFC]">
                     {t('home.locationHeading')}
                   </h2>
                 </div>
 
-                <div className="space-y-3 text-sm text-slate-700">
-                  <p className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80">
-                    <MapPin className="w-4 h-4 text-[#0284C7] mt-0.5 shrink-0" />
+                <div className="space-y-3 text-sm text-[#1E293B] dark:text-[#CBD5E1]">
+                  <p className="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155]">
+                    <MapPin className="w-4 h-4 text-[#5FA8D3] mt-0.5 shrink-0" />
                     <span>{localizedConfig.contact.address}</span>
                   </p>
-                  <p className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80">
-                    <Clock className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                  <p className="flex items-start gap-2.5 p-3 rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155]">
+                    <Clock className="w-4 h-4 text-[#D4A843] mt-0.5 shrink-0" />
                     <span>
                       {localizedConfig.contact.workingDays} —{' '}
                       {localizedConfig.contact.workingPeriods.map((p) => p.time).join(' / ')}
@@ -568,15 +568,15 @@ export const AboutPage: React.FC = () => {
                   </p>
                   <a
                     href={`tel:${localizedConfig.contact.phones[0].value.replace(/\s+/g, '')}`}
-                    className="btn-interactive flex items-center justify-between gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 hover:border-[#0284C7]"
+                    className="btn-interactive flex items-center justify-between gap-2.5 p-3 rounded-xl bg-white dark:bg-[#0B1F2B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3]"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Phone className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                      <Phone className="w-4 h-4 text-[#1B4965] dark:text-[#5FA8D3] shrink-0" />
                       <span dir="ltr" className="font-semibold tabular-nums">
                         {localizedConfig.contact.phones[0].value}
                       </span>
                     </span>
-                    <ArrowIcon className="w-3.5 h-3.5 text-[#0284C7]" />
+                    <ArrowIcon className="w-3.5 h-3.5 text-[#5FA8D3]" />
                   </a>
                 </div>
               </div>
@@ -584,58 +584,58 @@ export const AboutPage: React.FC = () => {
               <div className="flex flex-wrap gap-2.5 pt-2">
                 <BookActionButton
                   sourceLabel={t('home.locationHeading')}
-                  className="btn-interactive btn-sheen inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white text-xs font-bold shadow-xs"
+                  className="btn-interactive btn-sheen inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1B4965] hover:bg-[#143344] text-white text-xs font-bold shadow-xs"
                 >
-                  <Calendar className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#D4A843]" />
                   <span>{t('common.bookNow')}</span>
                 </BookActionButton>
                 <Link
-                  to="/contact"
-                  className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-[#0284C7] text-xs font-bold text-[#0F4C5C]"
+                  to="/locations"
+                  className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1F2B] hover:border-[#5FA8D3] text-xs font-bold text-[#1B4965] dark:text-[#97CDE9]"
                 >
-                  <Activity className="w-3.5 h-3.5 text-[#0284C7]" />
-                  <span>{t('nav.contact')}</span>
+                  <Activity className="w-3.5 h-3.5 text-[#5FA8D3]" />
+                  <span>{t('nav.locations')}</span>
                 </Link>
               </div>
             </div>
           </div>
 
           {/* Framed Latest News Card */}
-          <div className="lg:col-span-7 rounded-2xl p-[1.5px] bg-gradient-to-br from-sky-200/80 via-slate-200/80 to-emerald-200/70 shadow-xs">
-            <div className="h-full rounded-[14.5px] bg-white p-6 space-y-4">
+          <div className="lg:col-span-7 rounded-2xl p-[1.5px] bg-gradient-to-br from-[#BCE0EF] via-[#E2E8F0] to-[#D4A843]/40 dark:from-[#334155] dark:via-[#1E293B] dark:to-[#334155] shadow-xs">
+            <div className="h-full rounded-[14.5px] bg-white dark:bg-[#1E293B] p-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-[#0284C7] inline-flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-[#F0F7FB] dark:bg-[#0B1F2B] border border-[#BCE0EF] dark:border-[#334155] text-[#1B4965] dark:text-[#5FA8D3] inline-flex items-center justify-center shrink-0">
                     <Newspaper className="w-4.5 h-4.5" />
                   </span>
-                  <h2 className="font-display font-bold text-xl text-slate-900">
+                  <h2 className="font-display font-bold text-xl text-[#1E293B] dark:text-[#F8FAFC]">
                     {t('home.newsHeading')}
                   </h2>
                 </div>
                 <Link
                   to="/news"
-                  className="btn-interactive inline-flex items-center gap-1 text-xs font-bold text-[#0F4C5C] hover:text-[#0284C7]"
+                  className="btn-interactive inline-flex items-center gap-1 text-xs font-bold text-[#1B4965] dark:text-[#97CDE9] hover:underline"
                 >
                   <span>{t('common.viewAll')}</span>
                   <ArrowIcon className="w-3.5 h-3.5" />
                 </Link>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-700/70">
                 {news.map((n) => (
                   <Link
                     key={n.id}
                     to={`/news/${n.slug}`}
-                    className="group flex items-center justify-between gap-3 py-3.5 hover:text-[#0F4C5C] transition-colors"
+                    className="group flex items-center justify-between gap-3 py-3.5 hover:text-[#1B4965] dark:hover:text-[#97CDE9] transition-colors"
                   >
                     <div className="min-w-0">
-                      <span className="text-xs text-slate-500 tabular-nums">
+                      <span className="text-xs text-[#64748B] dark:text-slate-400 tabular-nums">
                         {n.date} · {n.categoryLabel}
                       </span>
-                      <p className="text-sm font-semibold text-slate-900 group-hover:text-[#0F4C5C] mt-0.5 transition-colors">
+                      <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#1B4965] dark:group-hover:text-[#97CDE9] mt-0.5 transition-colors">
                         {n.title}
                       </p>
                     </div>
-                    <ArrowIcon className="w-4 h-4 text-slate-400 group-hover:text-[#0284C7] shrink-0 transition-transform group-hover:-translate-x-0.5" />
+                    <ArrowIcon className="w-4 h-4 text-slate-400 group-hover:text-[#5FA8D3] shrink-0 transition-transform group-hover:-translate-x-0.5" />
                   </Link>
                 ))}
               </div>
@@ -662,7 +662,7 @@ export const AboutPage: React.FC = () => {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: 10 }}
                 transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200"
+                className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#1E293B] shadow-2xl border border-[#E2E8F0] dark:border-[#334155]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="relative bg-slate-900">
@@ -680,8 +680,8 @@ export const AboutPage: React.FC = () => {
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-white">
-                  <p className="text-sm font-semibold text-slate-800">{activeGalleryItem.caption}</p>
+                <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#1E293B]">
+                  <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">{activeGalleryItem.caption}</p>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
@@ -690,7 +690,7 @@ export const AboutPage: React.FC = () => {
                           prev === null ? 0 : (prev - 1 + gallery.length) % gallery.length
                         )
                       }
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#0284C7] text-xs font-bold text-[#0F4C5C]"
+                      className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#334155] hover:border-[#5FA8D3] text-xs font-bold text-[#1B4965] dark:text-[#97CDE9]"
                     >
                       {lang === 'ar' ? 'السابق' : 'Previous'}
                     </button>
@@ -701,7 +701,7 @@ export const AboutPage: React.FC = () => {
                           prev === null ? 0 : (prev + 1) % gallery.length
                         )
                       }
-                      className="px-3 py-1.5 rounded-lg bg-[#0F4C5C] hover:bg-[#093542] text-white text-xs font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-[#1B4965] hover:bg-[#143344] text-white text-xs font-bold"
                     >
                       {lang === 'ar' ? 'التالي' : 'Next'}
                     </button>
