@@ -89,10 +89,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.title =
-      lang === 'ar'
-        ? `${store.siteConfigState.brand.nameAr} — ${store.siteConfigState.brand.nameEn}`
-        : `${store.siteConfigState.brand.nameEn} — Neurosurgery, Pain Management, Rehabilitation & Pharmacy`;
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+      document.title =
+        lang === 'ar'
+          ? `${store.siteConfigState.brand.nameAr} — لوحة الإدارة`
+          : `${store.siteConfigState.brand.nameEn} — Admin Console`;
+    }
   }, [lang, store.siteConfigState.brand.nameAr, store.siteConfigState.brand.nameEn]);
 
   // Sync live theme colors to CSS variables

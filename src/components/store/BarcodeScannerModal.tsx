@@ -159,27 +159,27 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-3 sm:p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-16"
+      className="fixed inset-0 z-50 bg-[#292933]/60 backdrop-blur-xs flex items-start justify-center p-3 sm:p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-16"
       role="dialog"
       aria-modal="true"
       aria-label={lang === 'ar' ? 'البحث بالباركود' : 'Barcode Search'}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl bg-white dark:bg-[#1B202C] rounded-3xl border border-[#EAECF0] dark:border-[#2C3344] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 bg-gradient-to-r from-[#062B35] via-[#093542] to-[#0F4C5C] text-white flex items-center justify-between gap-3">
+        <div className="px-5 py-4 bg-gradient-to-r from-[#004E4E] via-[#006464] to-[#015555] text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-white/15 border border-sky-300/30 inline-flex items-center justify-center">
-              <QrCode className="w-5 h-5 text-[#7DD3FC]" />
+            <span className="w-9 h-9 rounded-xl bg-white/15 border border-[#ACEC98]/35 inline-flex items-center justify-center">
+              <QrCode className="w-5 h-5 text-[#ACEC98]" />
             </span>
             <div>
-              <h2 className="font-display font-bold text-base sm:text-lg leading-tight">
+              <h2 className="font-display font-extrabold text-base sm:text-lg leading-tight">
                 {lang === 'ar' ? 'البحث والمسح بالباركود' : 'Barcode Lookup & Scanner'}
               </h2>
-              <p className="text-[11px] text-sky-200">
+              <p className="text-[11px] text-[#ACEC98]">
                 {lang === 'ar'
                   ? 'امسح عبوة المنتج بالكاميرا أو أدخل رمز الباركود للوصول الفوري'
                   : 'Scan product barcode with camera or type the barcode number'}
@@ -190,7 +190,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
             type="button"
             onClick={onClose}
             aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
-            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center"
+            className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
@@ -200,7 +200,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
           {/* Barcode Input + Camera Toggle */}
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3.5" />
+              <Search className="w-4 h-4 text-[#667085] absolute top-1/2 -translate-y-1/2 start-3.5" />
               <input
                 type="text"
                 dir="ltr"
@@ -208,7 +208,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
                 value={barcodeInput}
                 onChange={(e) => setBarcodeInput(e.target.value)}
                 placeholder={lang === 'ar' ? 'مثال: ND-1001 أو ND-5001' : 'e.g. ND-1001 or ND-5001'}
-                className="w-full min-h-[44px] ps-10 pe-3 py-2 rounded-xl border border-slate-300 font-mono text-sm focus:border-[#0F4C5C] focus:outline-none"
+                className="w-full min-h-[44px] ps-10 pe-3 py-2 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] font-mono text-sm focus:border-[#6CBE45] focus:outline-none"
               />
             </div>
 
@@ -216,7 +216,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
               <button
                 type="button"
                 onClick={stopCamera}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0"
               >
                 <VideoOff className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'إيقاف الكاميرا' : 'Stop Camera'}</span>
@@ -225,7 +225,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
               <button
                 type="button"
                 onClick={startCameraScan}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#0F4C5C] hover:bg-[#093542] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#006464] hover:bg-[#039D55] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
               >
                 <Camera className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'مسح بالكاميرا' : 'Scan with Camera'}</span>
@@ -234,10 +234,10 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
           </div>
 
           {cameraActive && (
-            <div className="relative rounded-xl overflow-hidden border border-sky-300/40 bg-slate-950 aspect-video max-h-56">
+            <div className="relative rounded-xl overflow-hidden border border-[#6CBE45]/50 bg-slate-950 aspect-video max-h-56">
               <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
-              <div className="pointer-events-none absolute inset-6 border-2 border-dashed border-[#38BDF8]/80 rounded-xl flex items-end justify-center p-2">
-                <span className="px-2.5 py-1 rounded bg-slate-900/80 text-[#7DD3FC] text-[11px] font-semibold">
+              <div className="pointer-events-none absolute inset-6 border-2 border-dashed border-[#6CBE45]/80 rounded-xl flex items-end justify-center p-2">
+                <span className="px-2.5 py-1 rounded bg-slate-900/80 text-[#ACEC98] text-[11px] font-semibold">
                   {lang === 'ar' ? 'وجّه الكاميرا نحو رمز الباركود' : 'Point camera at product barcode'}
                 </span>
               </div>
@@ -245,14 +245,14 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
           )}
 
           {cameraError && (
-            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <p className="text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3">
               {cameraError}
             </p>
           )}
 
           {/* Quick Sample Barcodes */}
           <div className="space-y-1.5">
-            <span className="text-xs font-semibold text-slate-500 block">
+            <span className="text-xs font-bold text-[#667085] dark:text-[#94A3B8] block">
               {lang === 'ar' ? 'تجربة سريعة بأكواد منتجات الصيدلية:' : 'Quick test barcodes:'}
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -261,7 +261,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
                   key={sample.barcode}
                   type="button"
                   onClick={() => setBarcodeInput(sample.barcode)}
-                  className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200/80 hover:border-[#0284C7] text-xs font-mono font-bold text-[#0F4C5C] inline-flex items-center gap-1.5"
+                  className="px-2.5 py-1 rounded-lg bg-[#E9F5E3] dark:bg-[#006464]/35 border border-[#6CBE45]/35 hover:border-[#6CBE45] text-xs font-mono font-bold text-[#006464] dark:text-[#ACEC98] inline-flex items-center gap-1.5 transition-colors"
                 >
                   <span dir="ltr">{sample.barcode}</span>
                 </button>
@@ -271,15 +271,15 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
 
           {/* Lookup Results */}
           {barcodeInput.trim() && (
-            <div className="space-y-2.5 pt-2 border-t border-slate-100">
+            <div className="space-y-2.5 pt-3 border-t border-[#EAECF0] dark:border-[#2C3344]">
               {matchedProducts.length === 0 ? (
                 <div className="text-center py-6 space-y-2">
-                  <p className="text-sm font-semibold text-slate-800">
+                  <p className="text-sm font-bold text-[#292933] dark:text-[#F1F5F9]">
                     {lang === 'ar'
                       ? 'لم يتم العثور على منتج مطابق لهذا الباركود'
                       : 'No product found matching this barcode'}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                     {lang === 'ar'
                       ? 'يمكنك إرسال وصفة طبية أو سؤال الصيدلي لتوفير المنتج.'
                       : 'You can submit a prescription or consult our pharmacist.'}
@@ -294,39 +294,41 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
                     return (
                       <div
                         key={prd.id}
-                        className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/75 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="p-3.5 rounded-2xl border border-[#EAECF0] dark:border-[#2C3344] bg-[#F7F8FA] dark:bg-[#141720] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <SafeImage
                             src={prd.image}
                             alt={prd.name}
-                            aspectClass="w-16 h-14 shrink-0 rounded-lg border border-slate-200"
+                            aspectClass="w-16 h-14 shrink-0 rounded-xl border border-[#EAECF0] dark:border-[#2C3344] bg-white"
                           />
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2 text-[11px]">
                               {prd.barcode && (
                                 <span
                                   dir="ltr"
-                                  className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 font-mono font-bold text-slate-800"
+                                  className="px-1.5 py-0.5 rounded bg-[#E9F5E3] dark:bg-[#006464]/40 font-mono font-bold text-[#006464] dark:text-[#ACEC98]"
                                 >
                                   {prd.barcode}
                                 </span>
                               )}
-                              <span className="text-[#0284C7] font-medium">{cat?.nameAr}</span>
+                              <span className="text-[#006464] dark:text-[#6CBE45] font-semibold">
+                                {lang === 'ar' ? cat?.nameAr : cat?.nameEn || cat?.nameAr}
+                              </span>
                               <StockStatusBadge product={prd} />
                             </div>
                             <Link
                               to={`/store/product/${prd.slug}`}
                               onClick={onClose}
-                              className="font-display font-bold text-sm text-slate-900 hover:text-[#0F4C5C] block truncate"
+                              className="font-display font-extrabold text-sm text-[#292933] dark:text-[#F1F5F9] hover:text-[#006464] dark:hover:text-[#ACEC98] block truncate"
                             >
                               {prd.name}
                             </Link>
                             <div className="flex items-center gap-2.5 text-xs">
-                              <span className="font-bold text-[#0F4C5C] tabular-nums">
+                              <span className="font-extrabold text-[#006464] dark:text-[#ACEC98] font-tabular">
                                 {formatPrice(prd.priceYER)}
                               </span>
-                              <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                              <span className="inline-flex items-center gap-1 text-[#039D55] dark:text-[#6CBE45] font-bold">
                                 <Sparkles className="w-3 h-3" />+{pts}{' '}
                                 {lang === 'ar' ? 'نقطة ولاء' : 'pts'}
                               </span>
@@ -338,7 +340,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
                           <Link
                             to={`/store/product/${prd.slug}`}
                             onClick={onClose}
-                            className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:border-[#0F4C5C]"
+                            className="px-3 py-2 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#1B202C] text-xs font-bold text-[#292933] dark:text-[#E2E8F0] hover:border-[#006464]"
                           >
                             {lang === 'ar' ? 'التفاصيل' : 'Details'}
                           </Link>
@@ -346,10 +348,10 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
                             type="button"
                             disabled={!prd.inStock}
                             onClick={() => handleQuickAdd(prd.id, prd.options?.[0])}
-                            className={`px-3.5 py-2 rounded-lg text-xs font-bold text-white inline-flex items-center gap-1.5 ${
+                            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold text-white inline-flex items-center gap-1.5 transition-colors ${
                               added
-                                ? 'bg-emerald-600'
-                                : 'bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] disabled:opacity-40'
+                                ? 'bg-[#039D55]'
+                                : 'bg-[#6CBE45] hover:bg-[#039D55] disabled:opacity-40'
                             }`}
                           >
                             {added ? (

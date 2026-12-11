@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Briefcase,
   Check,
@@ -29,8 +29,18 @@ export const AdminInboxPage: React.FC = () => {
     surveys,
   } = useDataStore();
   const { lang } = useLanguage();
+  const [searchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<InboxTab>('messages');
+  const [tab, setTab] = useState<InboxTab>(() => {
+    const t = searchParams.get('tab');
+    return t === 'comments' || t === 'careers' || t === 'surveys' ? t : 'messages';
+  });
+  useEffect(() => {
+    const t = searchParams.get('tab');
+    if (t === 'messages' || t === 'comments' || t === 'careers' || t === 'surveys') {
+      setTab(t);
+    }
+  }, [searchParams]);
   const [msgFilter, setMsgFilter] = useState<'all' | 'new' | 'in_progress' | 'closed'>('all');
   const [commentFilter, setCommentFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>(
     'pending'

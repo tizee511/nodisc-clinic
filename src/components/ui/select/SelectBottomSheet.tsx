@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Search, X } from 'lucide-react';
 import { matchesNormalizedQuery } from '../../../utils/arabicText';
 import { SelectOptionRenderer } from './SelectOptionRenderer';
-import { SelectGroupData, SelectOptionData, useResolvedDir } from './types';
+import { SelectGroupData, SelectOptionData, SelectVariant, useResolvedDir } from './types';
 
 interface SelectBottomSheetProps<T extends string = string> {
   open: boolean;
@@ -22,6 +22,7 @@ interface SelectBottomSheetProps<T extends string = string> {
   onSelect: (value: T) => void;
   onClear?: () => void;
   dir?: 'rtl' | 'ltr' | 'auto';
+  variant?: SelectVariant;
   renderOption?: (option: SelectOptionData<T>, state: { selected: boolean; query?: string }) => React.ReactNode;
 }
 
@@ -41,8 +42,10 @@ export function SelectBottomSheet<T extends string = string>({
   onSelect,
   onClear,
   dir: explicitDir,
+  variant = 'clinic',
   renderOption,
 }: SelectBottomSheetProps<T>) {
+  const isStore = variant === 'store';
   const dir = useResolvedDir(explicitDir);
   const isRTL = dir === 'rtl';
   const [query, setQuery] = useState('');
@@ -103,7 +106,11 @@ export function SelectBottomSheet<T extends string = string>({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="relative z-10 w-full max-h-[82vh] flex flex-col rounded-t-3xl bg-white dark:bg-[#1E293B] border-t border-[#E2E8F0] dark:border-[#334155] shadow-2xl"
+            className={`relative z-10 w-full max-h-[82vh] flex flex-col rounded-t-3xl border-t shadow-2xl ${
+              isStore
+                ? 'bg-white dark:bg-[#1B202C] border-[#EAECF0] dark:border-[#2C3344]'
+                : 'bg-white dark:bg-[#1E293B] border-[#E2E8F0] dark:border-[#334155]'
+            }`}
           >
             {/* Grab Handle */}
             <div className="pt-3 pb-1 flex justify-center shrink-0">
@@ -185,7 +192,9 @@ export function SelectBottomSheet<T extends string = string>({
                     <button
                       type="button"
                       onClick={() => setQuery('')}
-                      className="text-xs font-bold text-[#1B4965] dark:text-[#5FA8D3] hover:underline"
+                      className={`text-xs font-bold hover:underline ${
+                        isStore ? 'text-[#006464] dark:text-[#6CBE45]' : 'text-[#1B4965] dark:text-[#5FA8D3]'
+                      }`}
                     >
                       {isRTL ? 'مسح البحث' : 'Reset search'}
                     </button>
@@ -213,14 +222,23 @@ export function SelectBottomSheet<T extends string = string>({
                           }}
                           className={`w-full min-h-[48px] px-3 py-2.5 rounded-xl flex items-center text-start transition-colors ${
                             isSelected
-                              ? 'bg-[#E0F0F7] dark:bg-[#1B4965]/40'
+                              ? isStore
+                                ? 'bg-[#E9F5E3] dark:bg-[#006464]/35'
+                                : 'bg-[#E0F0F7] dark:bg-[#1B4965]/40'
+                              : isStore
+                              ? 'hover:bg-[#F9FAFB] dark:hover:bg-[#222836]'
                               : 'hover:bg-[#F0F7FB] dark:hover:bg-[#243449]'
                           } ${opt.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
                           {renderOption ? (
                             renderOption(opt, { selected: isSelected, query })
                           ) : (
-                            <SelectOptionRenderer option={opt} selected={isSelected} query={query} />
+                            <SelectOptionRenderer
+                              option={opt}
+                              selected={isSelected}
+                              query={query}
+                              variant={variant}
+                            />
                           )}
                         </button>
                       );
@@ -244,14 +262,23 @@ export function SelectBottomSheet<T extends string = string>({
                       }}
                       className={`w-full min-h-[48px] px-3 py-2.5 rounded-xl flex items-center text-start transition-colors ${
                         isSelected
-                          ? 'bg-[#E0F0F7] dark:bg-[#1B4965]/40'
+                          ? isStore
+                            ? 'bg-[#E9F5E3] dark:bg-[#006464]/35'
+                            : 'bg-[#E0F0F7] dark:bg-[#1B4965]/40'
+                          : isStore
+                          ? 'hover:bg-[#F9FAFB] dark:hover:bg-[#222836]'
                           : 'hover:bg-[#F0F7FB] dark:hover:bg-[#243449]'
                       } ${opt.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
                       {renderOption ? (
                         renderOption(opt, { selected: isSelected, query })
                       ) : (
-                        <SelectOptionRenderer option={opt} selected={isSelected} query={query} />
+                        <SelectOptionRenderer
+                          option={opt}
+                          selected={isSelected}
+                          query={query}
+                          variant={variant}
+                        />
                       )}
                     </button>
                   );
@@ -264,7 +291,9 @@ export function SelectBottomSheet<T extends string = string>({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full min-h-[44px] rounded-xl bg-[#1B4965] hover:bg-[#143344] text-white text-sm font-bold"
+                  className={`w-full min-h-[44px] rounded-xl text-white text-sm font-bold ${
+                    isStore ? 'bg-[#006464] hover:bg-[#004E4E]' : 'bg-[#1B4965] hover:bg-[#143344]'
+                  }`}
                 >
                   {isRTL ? 'تأكيد الاختيار' : 'Done'}
                 </button>

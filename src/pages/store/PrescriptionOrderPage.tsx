@@ -97,61 +97,67 @@ export const PrescriptionOrderPage: React.FC = () => {
             { label: t('store.prescription.title') },
           ]}
         />
-        <h1 className="font-display font-bold text-3xl text-slate-900">
+        <h1 className="font-display font-black text-2xl sm:text-3xl text-[#292933] dark:text-[#F8FAFC]">
           {t('store.prescription.title')}
         </h1>
-        <p className="text-sm sm:text-base text-slate-600 mt-2">
+        <p className="text-sm sm:text-base text-[#667085] dark:text-[#94A3B8] mt-2">
           {t('store.prescription.subtitle')}
         </p>
       </div>
 
       {lastPrescription ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-10 space-y-6">
+        <div className="rounded-3xl border border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#1B202C] p-6 sm:p-10 space-y-6 shadow-xs">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-7 h-7 text-[#6CBE45] shrink-0 mt-0.5" />
             <div>
-              <span className="text-xs font-semibold text-[#0284C7]">
+              <span className="text-xs font-extrabold text-[#006464] dark:text-[#ACEC98]">
                 {t('store.prescription.resultStatus')}
               </span>
-              <h2 className="font-display font-bold text-2xl text-slate-900 mt-0.5">
+              <h2 className="font-display font-black text-2xl text-[#292933] dark:text-[#F8FAFC] mt-0.5">
                 {t('store.prescription.resultTitle')}
               </h2>
             </div>
           </div>
 
-          <div className="bg-slate-50 rounded-xl border border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div className="rounded-2xl border border-[#EAECF0] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.result.referenceLabel')}</span>
-              <span className="font-mono font-bold text-base text-[#0F4C5C] tabular-nums" dir="ltr">
+              <span className="text-xs text-[#667085] dark:text-[#94A3B8] block">
+                {t('booking.result.referenceLabel')}
+              </span>
+              <span className="font-mono font-extrabold text-base text-[#006464] dark:text-[#ACEC98] font-tabular" dir="ltr">
                 {lastPrescription.referenceId}
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.fields.patientName')}</span>
-              <span className="font-semibold text-slate-900">{lastPrescription.patientName}</span>
+              <span className="text-xs text-[#667085] dark:text-[#94A3B8] block">
+                {t('booking.fields.patientName')}
+              </span>
+              <span className="font-bold text-[#292933] dark:text-[#F8FAFC]">{lastPrescription.patientName}</span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.fields.phone')}</span>
-              <span className="font-mono text-slate-800 tabular-nums" dir="ltr">
+              <span className="text-xs text-[#667085] dark:text-[#94A3B8] block">
+                {t('booking.fields.phone')}
+              </span>
+              <span className="font-mono text-[#292933] dark:text-[#CBD5E1] font-tabular" dir="ltr">
                 {lastPrescription.phone}
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 block">
+              <span className="text-xs text-[#667085] dark:text-[#94A3B8] block">
                 {lang === 'ar' ? 'الملف المرفق' : 'Attached File'}
               </span>
-              <span className="text-slate-800">
+              <span className="text-[#292933] dark:text-[#CBD5E1]">
                 {lastPrescription.fileName} ({lastPrescription.fileSizeLabel})
               </span>
             </div>
           </div>
 
           {lastPrescription.previewUrl && (
-            <div className="max-w-sm rounded-lg overflow-hidden border border-slate-200">
+            <div className="max-w-sm rounded-2xl overflow-hidden border border-[#EAECF0] dark:border-[#2C3344]">
               <img
                 src={lastPrescription.previewUrl}
                 alt={lastPrescription.fileName}
-                className="w-full h-auto object-contain max-h-64 bg-slate-50"
+                className="w-full h-auto object-contain max-h-64 bg-[#F9FAFB] dark:bg-[#141720]"
               />
             </div>
           )}
@@ -166,13 +172,13 @@ export const PrescriptionOrderPage: React.FC = () => {
                 setPhone('');
                 setNotes('');
               }}
-              className="px-5 py-2.5 rounded-lg bg-[#0F4C5C] text-white text-sm font-semibold"
+              className="nodsec-btn-primary px-5 py-2.5 rounded-xl text-white text-sm font-extrabold"
             >
               {lang === 'ar' ? 'إرسال وصفة أخرى' : 'Submit Another Prescription'}
             </button>
             <Link
               to="/store"
-              className="px-5 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium"
+              className="px-5 py-2.5 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] text-[#292933] dark:text-[#F8FAFC] hover:border-[#6CBE45] text-sm font-bold"
             >
               {t('store.orderResult.continueShopping')}
             </Link>
@@ -181,25 +187,27 @@ export const PrescriptionOrderPage: React.FC = () => {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-6"
+          className="rounded-3xl border border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#1B202C] p-6 sm:p-8 space-y-6 shadow-xs"
         >
           {errorMsg && (
-            <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-200 text-sm font-bold">
               {errorMsg}
             </div>
           )}
 
           {/* File Upload & Preview */}
           <div className="space-y-3">
-            <label className="block text-sm font-semibold text-slate-800">
+            <label className="block text-sm font-extrabold text-[#292933] dark:text-[#F8FAFC]">
               {t('store.prescription.dropLabel')} *
             </label>
-            <p className="text-xs text-slate-500">{localizedConfig.prescriptionRules.helperText}</p>
+            <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
+              {localizedConfig.prescriptionRules.helperText}
+            </p>
 
             {!file ? (
-              <label className="flex flex-col items-center justify-center p-8 rounded-xl border-2 border-dashed border-slate-300 hover:border-[#0F4C5C] bg-slate-50 cursor-pointer transition-colors text-center">
-                <FileUp className="w-8 h-8 text-[#0F4C5C] mb-2" />
-                <span className="text-sm font-semibold text-slate-800">
+              <label className="flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-dashed border-[#D0D5DD] dark:border-[#2C3344] hover:border-[#6CBE45] bg-[#F9FAFB] dark:bg-[#141720] cursor-pointer transition-colors text-center">
+                <FileUp className="w-8 h-8 text-[#006464] dark:text-[#6CBE45] mb-2" />
+                <span className="text-sm font-extrabold text-[#292933] dark:text-[#F8FAFC]">
                   {t('store.prescription.dropLabel')}
                 </span>
                 <input
@@ -210,13 +218,15 @@ export const PrescriptionOrderPage: React.FC = () => {
                 />
               </label>
             ) : (
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <div className="p-4 rounded-2xl border border-[#EAECF0] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <FileText className="w-5 h-5 text-[#0F4C5C] shrink-0" />
+                    <FileText className="w-5 h-5 text-[#006464] dark:text-[#6CBE45] shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{file.name}</p>
-                      <p className="text-xs text-slate-500 tabular-nums">
+                      <p className="text-sm font-extrabold text-[#292933] dark:text-[#F8FAFC] truncate">
+                        {file.name}
+                      </p>
+                      <p className="text-xs text-[#667085] dark:text-[#94A3B8] font-tabular">
                         {(file.size / 1024).toFixed(0)} KB
                       </p>
                     </div>
@@ -224,7 +234,7 @@ export const PrescriptionOrderPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleRemoveFile}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium text-red-600 hover:bg-red-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1B202C] border border-[#D0D5DD] dark:border-[#2C3344] text-xs font-bold text-rose-600 hover:bg-rose-50"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>{t('store.prescription.removeFile')}</span>
@@ -235,7 +245,7 @@ export const PrescriptionOrderPage: React.FC = () => {
                   <img
                     src={previewUrl}
                     alt={file.name}
-                    className="max-h-64 rounded-lg border border-slate-200 bg-white object-contain"
+                    className="max-h-64 rounded-xl border border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#1B202C] object-contain"
                   />
                 )}
               </div>
@@ -244,7 +254,7 @@ export const PrescriptionOrderPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="rx-name" className="block text-sm font-semibold text-slate-800 mb-1.5">
+              <label htmlFor="rx-name" className="block text-sm font-extrabold text-[#292933] dark:text-[#F8FAFC] mb-1.5">
                 {t('booking.fields.patientName')} *
               </label>
               <input
@@ -252,12 +262,12 @@ export const PrescriptionOrderPage: React.FC = () => {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] text-sm outline-none focus:border-[#6CBE45]"
               />
             </div>
 
             <div>
-              <label htmlFor="rx-phone" className="block text-sm font-semibold text-slate-800 mb-1.5">
+              <label htmlFor="rx-phone" className="block text-sm font-extrabold text-[#292933] dark:text-[#F8FAFC] mb-1.5">
                 {t('booking.fields.phone')} *
               </label>
               <input
@@ -266,13 +276,13 @@ export const PrescriptionOrderPage: React.FC = () => {
                 dir="ltr"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm tabular-nums"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] text-sm font-tabular outline-none focus:border-[#6CBE45]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="rx-notes" className="block text-sm font-semibold text-slate-800 mb-1.5">
+            <label htmlFor="rx-notes" className="block text-sm font-extrabold text-[#292933] dark:text-[#F8FAFC] mb-1.5">
               {t('booking.fields.notes')}
             </label>
             <textarea
@@ -280,13 +290,13 @@ export const PrescriptionOrderPage: React.FC = () => {
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] text-sm outline-none focus:border-[#6CBE45]"
             />
           </div>
 
           <button
             type="submit"
-            className="px-6 py-3 rounded-lg bg-[#0F4C5C] hover:bg-[#093542] text-white text-sm font-semibold transition-colors"
+            className="nodsec-btn-primary px-7 py-3 rounded-xl text-white text-sm font-extrabold"
           >
             {t('store.prescription.submitBtn')}
           </button>

@@ -1,24 +1,37 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  AlertTriangle,
   CalendarCheck2,
   CheckCircle2,
+  ClipboardList,
   CreditCard,
   FileUp,
   MessageSquare,
   PackageOpen,
+  Pill,
   Plus,
   ShoppingCart,
+  Stethoscope,
+  Truck,
+  Wallet,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { ChartCard, StatCard } from '../../components/admin/ui';
 import { useDataStore } from '../../context/DataStoreContext';
+import { useAdminErp } from '../../context/AdminErpContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
-import { APPOINTMENT_STATUS_LABELS, ORDER_STATUS_LABELS } from '../../utils/adminLabels';
+import {
+  APPOINTMENT_STATUS_LABELS,
+  ORDER_STATUS_LABELS,
+  ROLE_META,
+} from '../../utils/adminLabels';
 
 export const AdminOverviewPage: React.FC = () => {
   const {
+    currentUser,
     appointments,
     orders,
     orderPayments,
@@ -26,15 +39,29 @@ export const AdminOverviewPage: React.FC = () => {
     products,
     supportMessages,
     stories,
-    campaigns,
     departments,
     hasPermission,
   } = useDataStore();
+
+  const {
+    activeBranchId,
+    invoices,
+    expenses,
+    batches,
+    posSales,
+    tasks,
+    shipments,
+    waitingQueue,
+    setTasks,
+  } = useAdminErp();
+
   const { lang } = useLanguage();
   const { formatPrice } = useClinic();
   const [periodFilter, setPeriodFilter] = useState<'today' | '7d' | '30d'>('7d');
 
-  // KPIs
+  const roleId = currentUser?.roleId || 'super_admin';
+
+  // Scoped metrics from live data
   const pendingBookings = appointments.filter(
     (a) => a.status === 'pending_review' || a.status === 'needs_revision'
   ).length;
@@ -42,15 +69,16 @@ export const AdminOverviewPage: React.FC = () => {
     (a) => a.status === 'confirmed' || a.status === 'attended'
   ).length;
   const newOrders = orders.filter((o) => o.fulfillmentStatus === 'pending_review').length;
-  const verifiedCollectionYER = orderPayments
-    .filter((p) => p.reviewStatus === 'verified')
-    .reduce((acc, p) => acc + p.amountYER, 0);
-  const lowStockCount = products.filter(
-    (p) => p.stockQty - (p.reservedQty || 0) <= (p.lowStockThreshold || 3)
-  ).length;
   const pendingRxCount = prescriptions.filter(
     (r) => r.status === 'new' || r.status === 'under_review'
   ).length;
+  const lowStockCount = products.filter(
+    (p) => p.stockQty - (p.reservedQty || 0) <= (p.lowStockThreshold || 3)
+  ).length;
+  const expiryAlertCount = batches.filter(
+    (b) => b.quantity > 0 && (b.status === 'expired' || b.status === 'near_expiry')
+  ).length;
+
   const pendingCommentsCount = stories.reduce(
     (acc, s) => acc + s.comments.filter((c) => c.status === 'pending').length,
     0
@@ -58,35 +86,170 @@ export const AdminOverviewPage: React.FC = () => {
   const pendingInboxCount =
     supportMessages.filter((m) => m.status === 'new').length + pendingCommentsCount;
 
-  // Bookings by Department chart data
-  const bookingsByDept = departments.map((d) => ({
-    id: d.id,
-    label: lang === 'ar' ? d.nameAr : d.nameEn,
-    count: appointments.filter((a) => a.departmentId === d.id).length,
-  }));
-  const maxDeptBookings = Math.max(1, ...bookingsByDept.map((b) => b.count));
+  const branchFilteredInvoices = useMemo(
+    () =>
+      activeBranchId === 'all'
+        ? invoices
+        : invoices.filter((i) => i.branchId === activeBranchId),
+    [invoices, activeBranchId]
+  );
 
-  // Orders vs Verified Collection summary
-  const totalOrdersValue = orders
-    .filter((o) => o.fulfillmentStatus !== 'cancelled')
-    .reduce((acc, o) => acc + o.total, 0);
-  const deliveredOrdersValue = orders
-    .filter((o) => o.fulfillmentStatus === 'delivered')
-    .reduce((acc, o) => acc + o.total, 0);
+  const clinicRevenueYER = branchFilteredInvoices
+    .filter((i) => i.type === 'clinic_service')
+    .reduce((s, i) => s + i.totalYER, 0);
+  const storePharmacyRevenueYER = branchFilteredInvoices
+    .filter((i) => i.type === 'store_order' || i.type === 'pos_sale')
+    .reduce((s, i) => s + i.totalYER, 0);
+  const verifiedCollectionYER = orderPayments
+    .filter((p) => p.reviewStatus === 'verified')
+    .reduce((s, p) => s + p.amountYER, 0);
+  const totalExpensesYER = (
+    activeBranchId === 'all'
+      ? expenses
+      : expenses.filter((e) => e.branchId === activeBranchId)
+  ).reduce((s, e) => s + e.amountYER, 0);
+
+  // Chart 1: Revenue & Expenses Comparison by Date (from real invoices & expenses)
+  const financialSeriesData = useMemo(() => {
+    const dayMap = new Map<
+      string,
+      { date: string; clinicYER: number; pharmacyStoreYER: number; expensesYER: number }
+    >();
+
+    const ensureDay = (date: string) => {
+      if (!dayMap.has(date)) {
+        dayMap.set(date, { date, clinicYER: 0, pharmacyStoreYER: 0, expensesYER: 0 });
+      }
+      return dayMap.get(date)!;
+    };
+
+    for (const inv of branchFilteredInvoices) {
+      const entry = ensureDay(inv.issuedAt);
+      if (inv.type === 'clinic_service') entry.clinicYER += inv.totalYER;
+      if (inv.type === 'store_order' || inv.type === 'pos_sale') {
+        entry.pharmacyStoreYER += inv.totalYER;
+      }
+    }
+    for (const exp of expenses) {
+      if (activeBranchId !== 'all' && exp.branchId !== activeBranchId) continue;
+      ensureDay(exp.date).expensesYER += exp.amountYER;
+    }
+
+    const sorted = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+    if (periodFilter === 'today') return sorted.slice(-1);
+    if (periodFilter === '7d') return sorted.slice(-7);
+    return sorted;
+  }, [branchFilteredInvoices, expenses, activeBranchId, periodFilter]);
+
+  // Chart 2: Bookings by Department
+  const bookingsChartData = useMemo(
+    () =>
+      departments.map((d) => ({
+        name: lang === 'ar' ? d.nameAr.replace('قسم ', '') : d.nameEn,
+        bookings: appointments.filter((a) => a.departmentId === d.id).length,
+      })),
+    [departments, appointments, lang]
+  );
+
+  // Chart 3: Top Selling Store & POS Products
+  const topProductsChartData = useMemo(() => {
+    const qtyMap = new Map<string, { name: string; qty: number }>();
+    for (const ord of orders) {
+      if (ord.fulfillmentStatus === 'cancelled') continue;
+      for (const item of ord.items) {
+        const prev = qtyMap.get(item.productId) || {
+          name: item.name.slice(0, 22),
+          qty: 0,
+        };
+        prev.qty += item.quantity;
+        qtyMap.set(item.productId, prev);
+      }
+    }
+    for (const sale of posSales) {
+      for (const item of sale.items) {
+        const prev = qtyMap.get(item.productId) || {
+          name: item.productName.slice(0, 22),
+          qty: 0,
+        };
+        prev.qty += item.quantity;
+        qtyMap.set(item.productId, prev);
+      }
+    }
+    return Array.from(qtyMap.values())
+      .sort((a, b) => b.qty - a.qty)
+      .slice(0, 5);
+  }, [orders, posSales]);
+
+  // Delivery-only simplified executive view when signed in as courier
+  if (roleId === 'delivery_staff') {
+    const activeShipments = shipments.filter((s) => s.status !== 'delivered');
+    const deliveredShipments = shipments.filter((s) => s.status === 'delivered');
+    const expectedCod = activeShipments.reduce((s, sh) => s + sh.codExpectedYER, 0);
+
+    return (
+      <AdminLayout titleAr="لوحة مندوب التوصيل" titleEn="Courier Delivery Console">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatCard
+            title={lang === 'ar' ? 'شحنات قيد التوصيل' : 'Active Shipments'}
+            value={activeShipments.length}
+            icon={Truck}
+            domain="pharmacy"
+            to="/admin/store-ops"
+          />
+          <StatCard
+            title={lang === 'ar' ? 'شحنات تم تسليمها' : 'Delivered Shipments'}
+            value={deliveredShipments.length}
+            icon={CheckCircle2}
+            domain="medical"
+            to="/admin/store-ops"
+          />
+          <StatCard
+            title={lang === 'ar' ? 'الدفع عند الاستلام المتوقع' : 'Expected COD'}
+            value={formatPrice(expectedCod)}
+            icon={Wallet}
+            domain="finance"
+            to="/admin/store-ops"
+          />
+        </div>
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] p-5 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
+              {lang === 'ar'
+                ? 'شاشة التوصيل المخصصة (معزولة عن البيانات الطبية والمالية)'
+                : 'Isolated Delivery Workspace'}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {lang === 'ar'
+                ? 'يمكنك تحديث حالة الشحنات المسندة وتأكيد استلام مبالغ الدفع عند التسليم من صفحة عمليات التوصيل.'
+                : 'Update assigned shipment statuses and confirm COD collections from Delivery Operations.'}
+            </p>
+          </div>
+          <Link
+            to="/admin/store-ops"
+            className="px-4 py-2 rounded-lg bg-[#006464] text-white text-xs font-semibold shrink-0"
+          >
+            {lang === 'ar' ? 'فتح شحناتي' : 'Open My Shipments'}
+          </Link>
+        </div>
+      </AdminLayout>
+    );
+  }
 
   return (
-    <AdminLayout titleAr="نظرة عامة" titleEn="Dashboard Overview">
-      {/* Period Bar + Quick Actions */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">
-            {lang === 'ar' ? 'نطاق العرض:' : 'Period:'}
+    <AdminLayout titleAr="لوحة المؤشرات والعمليات" titleEn="Executive Dashboard Overview">
+      {/* Period Selector & Role Quick Actions */}
+      <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] p-4 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            {lang === 'ar'
+              ? `الوضع النشط (${ROLE_META[roleId].ar}):`
+              : `Role (${ROLE_META[roleId].en}):`}
           </span>
           {(
             [
               { id: 'today', ar: 'اليوم', en: 'Today' },
               { id: '7d', ar: 'آخر 7 أيام', en: 'Last 7 Days' },
-              { id: '30d', ar: 'آخر 30 يومًا', en: 'Last 30 Days' },
+              { id: '30d', ar: 'الشهر كامل', en: 'Full Month' },
             ] as const
           ).map((p) => (
             <button
@@ -95,8 +258,8 @@ export const AdminOverviewPage: React.FC = () => {
               onClick={() => setPeriodFilter(p.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 periodFilter === p.id
-                  ? 'bg-[#0F4C5C] text-white border-[#0F4C5C]'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                  ? 'bg-[#1B4965] text-white border-[#1B4965]'
+                  : 'bg-slate-50 dark:bg-[#0F172A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#334155]'
               }`}
             >
               {lang === 'ar' ? p.ar : p.en}
@@ -107,343 +270,429 @@ export const AdminOverviewPage: React.FC = () => {
         <div className="flex flex-wrap gap-2">
           {hasPermission('manage_bookings') && (
             <Link
-              to="/admin/bookings?status=pending_review"
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0F4C5C] hover:text-white text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              to="/admin/calendar"
+              className="px-3 py-1.5 rounded-lg bg-[#F0F7FB] dark:bg-[#173C52] text-[#1B4965] dark:text-[#97CDE9] text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <CalendarCheck2 className="w-3.5 h-3.5" />
-              <span>{lang === 'ar' ? 'مراجعة المواعيد' : 'Review Bookings'}</span>
+              <span>{lang === 'ar' ? 'التقويم وقائمة الانتظار' : 'Calendar & Queue'}</span>
+            </Link>
+          )}
+          {hasPermission('manage_pos') && (
+            <Link
+              to="/admin/pos"
+              className="px-3 py-1.5 rounded-lg bg-[#ECF8F1] dark:bg-[#0F2922] text-[#006464] dark:text-[#6CBE45] text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <Pill className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'نقطة بيع الصيدلية' : 'Pharmacy POS'}</span>
             </Link>
           )}
           {hasPermission('manage_store') && (
             <Link
               to="/admin/products?new=1"
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0F4C5C] hover:text-white text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#243449] text-slate-800 dark:text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{lang === 'ar' ? 'إضافة منتج' : 'Add Product'}</span>
             </Link>
           )}
-          {hasPermission('manage_content') && (
+          {hasPermission('manage_finance') && (
             <Link
-              to="/admin/content"
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0F4C5C] hover:text-white text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              to="/admin/finance"
+              className="px-3 py-1.5 rounded-lg bg-[#FBF8EE] dark:bg-[#D4A843]/15 text-[#9B7125] dark:text-[#D4A843] text-xs font-semibold inline-flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{lang === 'ar' ? 'مادة طبية جديدة' : 'New Article'}</span>
-            </Link>
-          )}
-          {hasPermission('manage_prescriptions') && (
-            <Link
-              to="/admin/prescriptions"
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0F4C5C] hover:text-white text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-            >
-              <FileUp className="w-3.5 h-3.5" />
-              <span>{lang === 'ar' ? 'طابور الوصفات' : 'Rx Queue'}</span>
+              <Wallet className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'المالية والقيود' : 'Finance Hub'}</span>
             </Link>
           )}
         </div>
       </div>
 
-      {/* Clickable KPI Cards */}
+      {/* Role-Aware KPI Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <Link
-          to={hasPermission('manage_bookings') ? '/admin/bookings?status=pending_review' : '#'}
-          className="bg-white rounded-xl border border-slate-200 p-4 hover:border-[#0F4C5C]/50 transition-colors space-y-2"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{lang === 'ar' ? 'مواعيد بانتظار التأكيد' : 'Pending Bookings'}</span>
-            <CalendarCheck2 className="w-4 h-4 text-[#0284C7]" />
-          </div>
-          <p className="font-display font-bold text-2xl text-slate-900 tabular-nums">
-            {pendingBookings}
-          </p>
-          <p className="text-[11px] text-slate-500 tabular-nums">
-            {lang === 'ar' ? `${confirmedBookings} موعد مؤكد/مكتمل` : `${confirmedBookings} confirmed`}
-          </p>
-        </Link>
+        {hasPermission('manage_bookings') && (
+          <StatCard
+            title={lang === 'ar' ? 'مواعيد بانتظار التأكيد' : 'Pending Bookings'}
+            value={pendingBookings}
+            subtitle={
+              lang === 'ar'
+                ? `${confirmedBookings} مؤكد · ${waitingQueue.length} بالانتظار`
+                : `${confirmedBookings} confirmed`
+            }
+            icon={CalendarCheck2}
+            domain="medical"
+            to="/admin/bookings?status=pending_review"
+          />
+        )}
 
-        <Link
-          to={hasPermission('manage_orders') ? '/admin/orders?status=pending_review' : '#'}
-          className="bg-white rounded-xl border border-slate-200 p-4 hover:border-[#0F4C5C]/50 transition-colors space-y-2"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{lang === 'ar' ? 'طلبات المتجر الجديدة' : 'New Store Orders'}</span>
-            <ShoppingCart className="w-4 h-4 text-[#0F4C5C]" />
-          </div>
-          <p className="font-display font-bold text-2xl text-slate-900 tabular-nums">
-            {newOrders}
-          </p>
-          <p className="text-[11px] text-slate-500 tabular-nums">
-            {lang === 'ar' ? `إجمالي الطلبات: ${orders.length}` : `Total: ${orders.length}`}
-          </p>
-        </Link>
+        {hasPermission('manage_patients') && (
+          <StatCard
+            title={lang === 'ar' ? 'العيادات والاستشارات' : 'Clinic Revenue'}
+            value={formatPrice(clinicRevenueYER)}
+            subtitle={lang === 'ar' ? 'فواتير العيادات بالجلسة' : 'Session clinic invoices'}
+            icon={Stethoscope}
+            domain="medical"
+            to="/admin/patients"
+          />
+        )}
 
-        <Link
-          to={hasPermission('manage_orders') ? '/admin/orders' : '#'}
-          className="bg-white rounded-xl border border-slate-200 p-4 hover:border-[#0F4C5C]/50 transition-colors space-y-2"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{lang === 'ar' ? 'التحصيل المثبت' : 'Verified Collection'}</span>
-            <CreditCard className="w-4 h-4 text-emerald-600" />
-          </div>
-          <p className="font-display font-bold text-xl text-[#0F4C5C] tabular-nums">
-            {formatPrice(verifiedCollectionYER)}
-          </p>
-          <p className="text-[11px] text-slate-500 tabular-nums">
-            {lang === 'ar' ? 'من واقع المدفوعات المؤكدة' : 'Verified payment records'}
-          </p>
-        </Link>
+        {hasPermission('manage_orders') && (
+          <StatCard
+            title={lang === 'ar' ? 'طلبات المتجر الجديدة' : 'New Store Orders'}
+            value={newOrders}
+            subtitle={lang === 'ar' ? `إجمالي الطلبات: ${orders.length}` : `Total: ${orders.length}`}
+            icon={ShoppingCart}
+            domain="pharmacy"
+            to="/admin/orders?status=pending_review"
+          />
+        )}
 
-        <Link
-          to={hasPermission('manage_prescriptions') ? '/admin/prescriptions' : '#'}
-          className="bg-white rounded-xl border border-slate-200 p-4 hover:border-[#0F4C5C]/50 transition-colors space-y-2"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{lang === 'ar' ? 'وصفات للمراجعة' : 'Rx Queue'}</span>
-            <FileUp className="w-4 h-4 text-amber-600" />
-          </div>
-          <p className="font-display font-bold text-2xl text-slate-900 tabular-nums">
-            {pendingRxCount}
-          </p>
-          <p className="text-[11px] text-slate-500 tabular-nums">
-            {lang === 'ar' ? `من أصل ${prescriptions.length} وصفة` : `of ${prescriptions.length} total`}
-          </p>
-        </Link>
+        {hasPermission('manage_prescriptions') && (
+          <StatCard
+            title={lang === 'ar' ? 'وصفات للمراجعة' : 'Rx Queue'}
+            value={pendingRxCount}
+            subtitle={
+              lang === 'ar' ? `من أصل ${prescriptions.length} وصفة` : `of ${prescriptions.length}`
+            }
+            icon={FileUp}
+            domain="pharmacy"
+            to="/admin/prescriptions"
+          />
+        )}
 
-        <Link
-          to={hasPermission('manage_store') ? '/admin/products?stock=low' : '#'}
-          className="bg-white rounded-xl border border-slate-200 p-4 hover:border-[#0F4C5C]/50 transition-colors space-y-2"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{lang === 'ar' ? 'منتجات منخفضة المخزون' : 'Low Stock Alerts'}</span>
-            <PackageOpen className="w-4 h-4 text-red-600" />
-          </div>
-          <p className="font-display font-bold text-2xl text-slate-900 tabular-nums">
-            {lowStockCount}
-          </p>
-          <p className="text-[11px] text-slate-500">
-            {lang === 'ar' ? 'تحتاج إعادة تزويد' : 'Needs restock'}
-          </p>
-        </Link>
+        {(hasPermission('manage_inventory') || hasPermission('manage_store')) && (
+          <StatCard
+            title={lang === 'ar' ? 'تنبيهات المخزون والصلاحية' : 'Stock & Expiry Alerts'}
+            value={lowStockCount + expiryAlertCount}
+            subtitle={
+              lang === 'ar'
+                ? `${lowStockCount} نقص · ${expiryAlertCount} صلاحية`
+                : `${lowStockCount} low · ${expiryAlertCount} expiry`
+            }
+            icon={PackageOpen}
+            domain={expiryAlertCount > 0 ? 'danger' : 'warning'}
+            to={hasPermission('manage_inventory') ? '/admin/inventory' : '/admin/products?stock=low'}
+          />
+        )}
 
-        <Link
-          to={hasPermission('manage_inbox') ? '/admin/inbox' : '#'}
-          className="bg-white rounded-xl border border-slate-200 p-4 hover:border-[#0F4C5C]/50 transition-colors space-y-2"
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{lang === 'ar' ? 'رسائل وتعليقات معلقة' : 'Inbox & Moderation'}</span>
-            <MessageSquare className="w-4 h-4 text-[#0284C7]" />
-          </div>
-          <p className="font-display font-bold text-2xl text-slate-900 tabular-nums">
-            {pendingInboxCount}
-          </p>
-          <p className="text-[11px] text-slate-500">
-            {lang === 'ar'
-              ? `${pendingCommentsCount} تعليق بانتظار الاعتماد`
-              : `${pendingCommentsCount} pending comments`}
-          </p>
-        </Link>
+        {(hasPermission('manage_finance') || hasPermission('view_reports')) && (
+          <StatCard
+            title={lang === 'ar' ? 'إيراد الصيدلية والمتجر' : 'Pharmacy & Store Sales'}
+            value={formatPrice(storePharmacyRevenueYER)}
+            subtitle={
+              lang === 'ar'
+                ? `التحصيل المثبت: ${formatPrice(verifiedCollectionYER)}`
+                : `Verified: ${formatPrice(verifiedCollectionYER)}`
+            }
+            icon={CreditCard}
+            domain="finance"
+            to={hasPermission('manage_finance') ? '/admin/finance' : '/admin/reports'}
+          />
+        )}
+
+        {hasPermission('manage_inbox') && !hasPermission('manage_finance') && (
+          <StatCard
+            title={lang === 'ar' ? 'رسائل وتعليقات معلقة' : 'Inbox & Moderation'}
+            value={pendingInboxCount}
+            subtitle={
+              lang === 'ar'
+                ? `${pendingCommentsCount} تعليق بانتظار الاعتماد`
+                : `${pendingCommentsCount} pending comments`
+            }
+            icon={MessageSquare}
+            domain="medical"
+            to="/admin/inbox"
+          />
+        )}
       </div>
 
-      {/* Charts Row */}
+      {/* Interactive Recharts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Bookings by Department */}
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display font-bold text-base text-slate-900">
-              {lang === 'ar' ? 'توزيع الحجوزات حسب الأقسام' : 'Bookings by Department'}
-            </h2>
-            <span className="text-xs text-slate-500 tabular-nums">
-              {lang === 'ar' ? `الإجمالي: ${appointments.length}` : `Total: ${appointments.length}`}
-            </span>
+        <div className="lg:col-span-7">
+          <ChartCard
+            title={
+              lang === 'ar'
+                ? 'مقارنة إيرادات العيادة مقابل الصيدلية والمتجر والمصروفات'
+                : 'Clinic vs Pharmacy/Store Revenue & Expenses'
+            }
+            subtitle={
+              lang === 'ar'
+                ? 'احتساب فعلي من الفواتير وسندات المصروفات المرحّلة'
+                : 'Calculated live from posted invoices & operating expenses'
+            }
+            type="bar"
+            data={financialSeriesData}
+            xKey="date"
+            series={[
+              {
+                dataKey: 'clinicYER',
+                name: lang === 'ar' ? 'إيرادات العيادة' : 'Clinic Revenue',
+                color: '#1B4965',
+              },
+              {
+                dataKey: 'pharmacyStoreYER',
+                name: lang === 'ar' ? 'الصيدلية والمتجر' : 'Pharmacy & Store',
+                color: '#6CBE45',
+              },
+              {
+                dataKey: 'expensesYER',
+                name: lang === 'ar' ? 'المصروفات' : 'Expenses',
+                color: '#D4A843',
+              },
+            ]}
+            valueFormatter={(val) => `${val.toLocaleString()} YER`}
+            height={275}
+          />
+        </div>
+
+        <div className="lg:col-span-5">
+          <ChartCard
+            title={lang === 'ar' ? 'توزيع الحجوزات حسب الأقسام الطبية' : 'Bookings by Department'}
+            subtitle={
+              lang === 'ar'
+                ? `إجمالي طلبات المواعيد المسجلة: ${appointments.length}`
+                : `Total tracked appointments: ${appointments.length}`
+            }
+            type="pie"
+            data={bookingsChartData}
+            pieNameKey="name"
+            pieValueKey="bookings"
+            height={275}
+          />
+        </div>
+      </div>
+
+      {/* Top Products Chart + Actionable Tasks & Alerts */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5">
+          <ChartCard
+            title={lang === 'ar' ? 'أكثر المنتجات طلبًا وصرفًا' : 'Top Moving Store & POS Products'}
+            subtitle={
+              lang === 'ar'
+                ? 'مجمع من طلبات المتجر وفواتير نقطة البيع POS'
+                : 'Aggregated from Store orders & Pharmacy POS sales'
+            }
+            type="bar"
+            data={topProductsChartData}
+            xKey="name"
+            series={[
+              {
+                dataKey: 'qty',
+                name: lang === 'ar' ? 'الكمية المصروفة' : 'Units Sold',
+                color: '#006464',
+              },
+            ]}
+            height={250}
+          />
+        </div>
+
+        {/* Tasks & Alerts needing follow-up */}
+        <div className="lg:col-span-7 bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] overflow-hidden shadow-xs flex flex-col">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-[#334155] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="w-4 h-4 text-[#D4A843]" />
+              <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
+                {lang === 'ar'
+                  ? 'المهام والتنبيهات التي تتطلب متابعة'
+                  : 'Tasks & Alerts Requiring Action'}
+              </h2>
+            </div>
+            <Link
+              to="/admin/tasks"
+              className="text-xs font-semibold text-[#1B4965] dark:text-[#97CDE9] hover:underline"
+            >
+              {lang === 'ar' ? 'فتح مركز المهام' : 'All Tasks'}
+            </Link>
           </div>
-          <div className="space-y-3">
-            {bookingsByDept.map((row) => (
-              <div key={row.id} className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="font-medium text-slate-800">{row.label}</span>
-                  <span className="font-mono font-semibold text-[#0F4C5C] tabular-nums">
-                    {row.count}
-                  </span>
+          <div className="divide-y divide-slate-100 dark:divide-[#334155] flex-1">
+            {tasks.slice(0, 5).map((t) => (
+              <div
+                key={t.id}
+                className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-[#243449]"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        t.priority === 'high'
+                          ? 'text-rose-600'
+                          : t.priority === 'medium'
+                          ? 'text-amber-600'
+                          : 'text-slate-400'
+                      }`}
+                    />
+                    <Link
+                      to={t.linkTo}
+                      className={`text-xs font-semibold truncate hover:underline ${
+                        t.status === 'done'
+                          ? 'line-through text-slate-400'
+                          : 'text-slate-900 dark:text-white'
+                      }`}
+                    >
+                      {lang === 'ar' ? t.titleAr : t.titleEn}
+                    </Link>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 ps-5">
+                    {lang === 'ar' ? `الاستحقاق: ${t.dueAt}` : `Due: ${t.dueAt}`}
+                  </p>
                 </div>
-                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#0F4C5C] rounded-full transition-all"
-                    style={{ width: `${Math.round((row.count / maxDeptBookings) * 100)}%` }}
-                  />
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTasks((prev) =>
+                      prev.map((item) =>
+                        item.id === t.id
+                          ? { ...item, status: item.status === 'done' ? 'open' : 'done' }
+                          : item
+                      )
+                    )
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                    t.status === 'done'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:border-emerald-800'
+                      : 'bg-slate-50 dark:bg-[#0F172A] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-[#334155]'
+                  }`}
+                >
+                  {t.status === 'done'
+                    ? lang === 'ar'
+                      ? 'مكتملة'
+                      : 'Done'
+                    : lang === 'ar'
+                    ? 'تحديد كمكتمل'
+                    : 'Mark Done'}
+                </button>
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Store Value vs Delivered vs Verified Collection */}
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display font-bold text-base text-slate-900">
-              {lang === 'ar' ? 'مؤشرات قيمة الطلبات والتسليم والتحصيل' : 'Orders Value vs Collection'}
-            </h2>
-            <span className="text-xs text-slate-500">
-              {lang === 'ar' ? 'فصل مالي واضح' : 'Separated metrics'}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <span className="text-[11px] text-slate-500 block">
-                {lang === 'ar' ? 'قيمة الطلبات غير الملغاة' : 'Active Orders Value'}
-              </span>
-              <span className="font-bold text-sm text-slate-900 tabular-nums block">
-                {formatPrice(totalOrdersValue)}
-              </span>
-            </div>
-            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <span className="text-[11px] text-slate-500 block">
-                {lang === 'ar' ? 'قيمة الطلبات المسلمة' : 'Delivered Value'}
-              </span>
-              <span className="font-bold text-sm text-[#0F4C5C] tabular-nums block">
-                {formatPrice(deliveredOrdersValue)}
-              </span>
-            </div>
-            <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-1">
-              <span className="text-[11px] text-emerald-800 block">
-                {lang === 'ar' ? 'التحصيل المثبت فعليًا' : 'Verified Collection'}
-              </span>
-              <span className="font-bold text-sm text-emerald-900 tabular-nums block">
-                {formatPrice(verifiedCollectionYER)}
-              </span>
-            </div>
-          </div>
-
-          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-            <span>
+          <div className="px-5 py-3 bg-slate-50 dark:bg-[#0F172A] border-t border-slate-200 dark:border-[#334155] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+            <span className="tabular-nums">
               {lang === 'ar'
-                ? `الحملات الطبية المسجلة: ${campaigns.length}`
-                : `Configured Campaigns: ${campaigns.length}`}
+                ? `إجمالي المصروفات التشغيلية المسجلة: ${formatPrice(totalExpensesYER)}`
+                : `Recorded Operating Expenses: ${formatPrice(totalExpensesYER)}`}
             </span>
-            {hasPermission('view_reports') && (
-              <Link to="/admin/reports" className="font-semibold text-[#0F4C5C] hover:underline">
-                {lang === 'ar' ? 'فتح التقارير التفصيلية ←' : 'Open Detailed Reports →'}
-              </Link>
-            )}
+            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {lang === 'ar' ? 'البيانات متزامنة لحظيًا' : 'Synced across modules'}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Recent Bookings & Recent Orders */}
+      {/* Recent Bookings & Recent Orders Tables */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* Recent Bookings */}
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h2 className="font-display font-bold text-base text-slate-900">
-              {lang === 'ar' ? 'أحدث طلبات المواعيد' : 'Recent Appointments'}
-            </h2>
-            {hasPermission('manage_bookings') && (
-              <Link to="/admin/bookings" className="text-xs font-semibold text-[#0F4C5C] hover:underline">
+        {hasPermission('manage_bookings') && (
+          <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] overflow-hidden shadow-xs">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#334155] flex items-center justify-between">
+              <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
+                {lang === 'ar' ? 'أحدث طلبات المواعيد' : 'Recent Appointments'}
+              </h2>
+              <Link
+                to="/admin/bookings"
+                className="text-xs font-semibold text-[#1B4965] dark:text-[#97CDE9] hover:underline"
+              >
                 {lang === 'ar' ? 'عرض الكل' : 'View all'}
               </Link>
-            )}
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-start">
-              <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'المرجع' : 'Ref'}</th>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'المراجع' : 'Patient'}</th>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'اليوم' : 'Date'}</th>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'الحالة' : 'Status'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {appointments.slice(0, 5).map((app) => {
-                  const st = APPOINTMENT_STATUS_LABELS[app.status];
-                  return (
-                    <tr key={app.referenceId} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono font-semibold text-[#0F4C5C] tabular-nums" dir="ltr">
-                        {app.referenceId}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-slate-900">
-                        {app.patientName}
-                        {app.smsFollowUpRequired && (
-                          <span title={lang === 'ar' ? 'تعذر إرسال SMS' : 'SMS delivery failed'}>
-                            <AlertCircle className="w-3.5 h-3.5 text-red-600 inline ms-1" />
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-start">
+                <thead className="bg-slate-50 dark:bg-[#0F172A] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#334155]">
+                  <tr>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'المرجع' : 'Ref'}</th>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'المراجع' : 'Patient'}</th>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'اليوم' : 'Date'}</th>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'الحالة' : 'Status'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[#334155]">
+                  {appointments.slice(0, 5).map((app) => {
+                    const st = APPOINTMENT_STATUS_LABELS[app.status];
+                    return (
+                      <tr key={app.referenceId} className="hover:bg-slate-50 dark:hover:bg-[#243449]">
+                        <td
+                          className="px-4 py-3 font-mono font-semibold text-[#1B4965] dark:text-[#97CDE9] tabular-nums"
+                          dir="ltr"
+                        >
+                          {app.referenceId}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                          {app.patientName}
+                          {app.smsFollowUpRequired && (
+                            <AlertCircle className="w-3.5 h-3.5 text-rose-600 inline ms-1" />
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 tabular-nums">
+                          {app.preferredDay}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded border text-[11px] font-medium ${st.badgeClass}`}
+                          >
+                            {lang === 'ar' ? st.ar : st.en}
                           </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-slate-600 tabular-nums">{app.preferredDay}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-block px-2 py-0.5 rounded border text-[11px] font-medium ${st.badgeClass}`}>
-                          {lang === 'ar' ? st.ar : st.en}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Recent Store Orders */}
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h2 className="font-display font-bold text-base text-slate-900">
-              {lang === 'ar' ? 'أحدث طلبات المتجر' : 'Recent Store Orders'}
-            </h2>
-            {hasPermission('manage_orders') && (
-              <Link to="/admin/orders" className="text-xs font-semibold text-[#0F4C5C] hover:underline">
+        {hasPermission('manage_orders') && (
+          <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] overflow-hidden shadow-xs">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#334155] flex items-center justify-between">
+              <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
+                {lang === 'ar' ? 'أحدث طلبات المتجر' : 'Recent Store Orders'}
+              </h2>
+              <Link
+                to="/admin/orders"
+                className="text-xs font-semibold text-[#006464] dark:text-[#6CBE45] hover:underline"
+              >
                 {lang === 'ar' ? 'عرض الكل' : 'View all'}
               </Link>
-            )}
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-start">
+                <thead className="bg-slate-50 dark:bg-[#0F172A] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#334155]">
+                  <tr>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'رقم الطلب' : 'Order'}</th>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'العميل' : 'Customer'}</th>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'الإجمالي' : 'Total'}</th>
+                    <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'التنفيذ' : 'Status'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[#334155]">
+                  {orders.slice(0, 5).map((ord) => {
+                    const st = ORDER_STATUS_LABELS[ord.fulfillmentStatus];
+                    return (
+                      <tr key={ord.orderNumber} className="hover:bg-slate-50 dark:hover:bg-[#243449]">
+                        <td
+                          className="px-4 py-3 font-mono font-semibold text-[#006464] dark:text-[#6CBE45] tabular-nums"
+                          dir="ltr"
+                        >
+                          {ord.orderNumber}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                          {ord.customerName}
+                        </td>
+                        <td className="px-4 py-3 font-semibold tabular-nums text-slate-900 dark:text-white">
+                          {formatPrice(ord.total)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded border text-[11px] font-medium ${st.badgeClass}`}
+                          >
+                            {lang === 'ar' ? st.ar : st.en}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-start">
-              <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'رقم الطلب' : 'Order'}</th>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'العميل' : 'Customer'}</th>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'الإجمالي' : 'Total'}</th>
-                  <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'التنفيذ' : 'Status'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {orders.slice(0, 5).map((ord) => {
-                  const st = ORDER_STATUS_LABELS[ord.fulfillmentStatus];
-                  return (
-                    <tr key={ord.orderNumber} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono font-semibold text-[#0F4C5C] tabular-nums" dir="ltr">
-                        {ord.orderNumber}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-slate-900">
-                        {ord.customerName}
-                        {ord.refundFollowUpRequired && (
-                          <AlertCircle className="w-3.5 h-3.5 text-amber-600 inline ms-1" />
-                        )}
-                      </td>
-                      <td className="px-4 py-3 font-semibold tabular-nums text-slate-900">
-                        {formatPrice(ord.total)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-block px-2 py-0.5 rounded border text-[11px] font-medium ${st.badgeClass}`}>
-                          {lang === 'ar' ? st.ar : st.en}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-sky-50/60 border border-sky-200 rounded-xl px-4 py-3 text-xs text-[#093542] flex items-center gap-2">
-        <CheckCircle2 className="w-4 h-4 text-[#0284C7] shrink-0" />
-        <span>
-          {lang === 'ar'
-            ? 'جميع الأرقام والحجوزات والطلبات والمدفوعات مرتبطة لحظيًا بالموقع العام والمتجر خلال جلسة المعاينة.'
-            : 'All metrics, bookings, orders, and payments are synchronized live with the public site & store during this session.'}
-        </span>
+        )}
       </div>
     </AdminLayout>
   );

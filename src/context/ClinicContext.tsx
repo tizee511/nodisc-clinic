@@ -235,7 +235,7 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           return {
             fullName: String(parsed.fullName || ''),
             phone: String(parsed.phone || ''),
-            governorate: String(parsed.governorate || 'صنعاء'),
+            governorate: String(parsed.governorate || ''),
             address: String(parsed.address || ''),
             email: String(parsed.email || ''),
           };
@@ -247,7 +247,7 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return {
       fullName: '',
       phone: '',
-      governorate: 'صنعاء',
+      governorate: '',
       address: '',
       email: '',
     };
@@ -541,7 +541,7 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setCustomerProfile({
       fullName: '',
       phone: '',
-      governorate: 'صنعاء',
+      governorate: '',
       address: '',
       email: '',
     });

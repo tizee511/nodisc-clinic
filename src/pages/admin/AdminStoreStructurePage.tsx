@@ -16,6 +16,7 @@ import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useDataStore } from '../../context/DataStoreContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ProductCategory, StoreMainSection } from '../../types/clinic';
+import { CustomSelect } from '../../components/ui/select';
 
 const PRESET_STORE_IMAGES = [
   {
@@ -601,22 +602,19 @@ export const AdminStoreStructurePage: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-semibold text-slate-700">صورة المجموعة</label>
-                <select
+                <CustomSelect
+                  size="sm"
+                  label="صورة المجموعة"
                   value={editingSec.image || ''}
-                  onChange={(e) => setEditingSec({ ...editingSec, image: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-                >
-                  {PRESET_STORE_IMAGES.map((img) => (
-                    <option key={img.url} value={img.url}>
-                      {img.label}
-                    </option>
-                  ))}
-                  {editingSec.image &&
-                    !PRESET_STORE_IMAGES.some((x) => x.url === editingSec.image) && (
-                      <option value={editingSec.image}>صورة مخصصة مرفوعة</option>
-                    )}
-                </select>
+                  onChange={(val) => setEditingSec({ ...editingSec, image: val })}
+                  options={[
+                    ...PRESET_STORE_IMAGES.map((img) => ({ value: img.url, label: img.label })),
+                    ...(editingSec.image &&
+                    !PRESET_STORE_IMAGES.some((x) => x.url === editingSec.image)
+                      ? [{ value: editingSec.image, label: 'صورة مخصصة مرفوعة' }]
+                      : []),
+                  ]}
+                />
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-slate-300 hover:border-[#0F4C5C] text-xs font-medium text-slate-700 cursor-pointer">
                   <Upload className="w-3.5 h-3.5 text-[#0F4C5C]" />
                   <span>رفع صورة مخصصة للمجموعة</span>
@@ -665,24 +663,13 @@ export const AdminStoreStructurePage: React.FC = () => {
                 : 'إضافة تصنيف فرعي جديد'}
             </h3>
             <div className="space-y-3 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  المجموعة الرئيسية التابعة لها *
-                </label>
-                <select
-                  value={editingCat.mainSectionId}
-                  onChange={(e) =>
-                    setEditingCat({ ...editingCat, mainSectionId: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                >
-                  {storeMainSections.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.nameAr}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                size="md"
+                label="المجموعة الرئيسية التابعة لها *"
+                value={editingCat.mainSectionId}
+                onChange={(val) => setEditingCat({ ...editingCat, mainSectionId: val })}
+                options={storeMainSections.map((s) => ({ value: s.id, label: s.nameAr }))}
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -724,22 +711,19 @@ export const AdminStoreStructurePage: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-semibold text-slate-700">صورة التصنيف الفرعي</label>
-                <select
+                <CustomSelect
+                  size="sm"
+                  label="صورة التصنيف الفرعي"
                   value={editingCat.image}
-                  onChange={(e) => setEditingCat({ ...editingCat, image: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-                >
-                  {PRESET_STORE_IMAGES.map((img) => (
-                    <option key={img.url} value={img.url}>
-                      {img.label}
-                    </option>
-                  ))}
-                  {editingCat.image &&
-                    !PRESET_STORE_IMAGES.some((x) => x.url === editingCat.image) && (
-                      <option value={editingCat.image}>صورة مخصصة مرفوعة</option>
-                    )}
-                </select>
+                  onChange={(val) => setEditingCat({ ...editingCat, image: val })}
+                  options={[
+                    ...PRESET_STORE_IMAGES.map((img) => ({ value: img.url, label: img.label })),
+                    ...(editingCat.image &&
+                    !PRESET_STORE_IMAGES.some((x) => x.url === editingCat.image)
+                      ? [{ value: editingCat.image, label: 'صورة مخصصة مرفوعة' }]
+                      : []),
+                  ]}
+                />
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-slate-300 hover:border-[#0F4C5C] text-xs font-medium text-slate-700 cursor-pointer">
                   <Upload className="w-3.5 h-3.5 text-[#0F4C5C]" />
                   <span>رفع صورة مخصصة للفرع</span>

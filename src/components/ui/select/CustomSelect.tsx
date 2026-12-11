@@ -36,6 +36,7 @@ export function CustomSelect<T extends string = string>({
   emptyText,
   loadingText,
   size = 'md',
+  variant = 'clinic',
   dir: explicitDir,
   className = '',
   triggerClassName = '',
@@ -46,6 +47,7 @@ export function CustomSelect<T extends string = string>({
   dataTestId,
   onOpenChange,
 }: CustomSelectProps<T>) {
+  const isStore = variant === 'store';
   const dir = useResolvedDir(explicitDir);
   const isRTL = dir === 'rtl';
   const isMobile = useIsMobileViewport();
@@ -72,10 +74,16 @@ export function CustomSelect<T extends string = string>({
   const sizeClass = SELECT_SIZE_CLASSES[size];
   const triggerBaseClasses = [
     'w-full inline-flex items-center justify-between gap-2 rounded-xl border transition-all duration-150 text-start outline-none',
-    'bg-white dark:bg-[#0B1F2B] text-[#1E293B] dark:text-[#F8FAFC]',
-    'focus-visible:ring-2 focus-visible:ring-[#5FA8D3]/45 focus-visible:border-[#5FA8D3]',
+    isStore
+      ? 'bg-white dark:bg-[#1B202C] text-[#292933] dark:text-[#F8FAFC]'
+      : 'bg-white dark:bg-[#0B1F2B] text-[#1E293B] dark:text-[#F8FAFC]',
+    isStore
+      ? 'focus-visible:ring-2 focus-visible:ring-[#6CBE45]/45 focus-visible:border-[#6CBE45]'
+      : 'focus-visible:ring-2 focus-visible:ring-[#5FA8D3]/45 focus-visible:border-[#5FA8D3]',
     error
       ? 'border-rose-500 dark:border-rose-400'
+      : isStore
+      ? 'border-[#D0D5DD] dark:border-[#2C3344] hover:border-[#6CBE45]'
       : 'border-[#CBD5E1] dark:border-[#334155] hover:border-[#5FA8D3]',
     disabled ? 'opacity-60 cursor-not-allowed bg-[#F1F5F9] dark:bg-[#1E293B]' : 'cursor-pointer',
     sizeClass,
@@ -114,15 +122,17 @@ export function CustomSelect<T extends string = string>({
           key={radixVal}
           value={radixVal}
           disabled={opt.disabled}
-          className="relative flex w-full cursor-pointer select-none items-center rounded-xl px-3 py-2.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-[#F0F7FB] dark:data-[highlighted]:bg-[#243449] data-[state=checked]:bg-[#E0F0F7] dark:data-[state=checked]:bg-[#1B4965]/40 transition-colors"
+          className={`relative flex w-full cursor-pointer select-none items-center rounded-xl px-3 py-2.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors ${
+            isStore
+              ? 'data-[highlighted]:bg-[#F9FAFB] dark:data-[highlighted]:bg-[#222836] data-[highlighted]:text-[#6CBE45] data-[state=checked]:bg-[#E9F5E3] dark:data-[state=checked]:bg-[#006464]/35 data-[state=checked]:text-[#006464] dark:data-[state=checked]:text-[#ACEC98] data-[state=checked]:font-extrabold'
+              : 'data-[highlighted]:bg-[#F0F7FB] dark:data-[highlighted]:bg-[#243449] data-[state=checked]:bg-[#E0F0F7] dark:data-[state=checked]:bg-[#1B4965]/40'
+          }`}
         >
           <SelectPrimitive.ItemText>
             {opt.label}
           </SelectPrimitive.ItemText>
-          {/* Visual rich content layered neatly inside item */}
           <span className="sr-only">{opt.subtitle || opt.description || ''}</span>
           <div aria-hidden="true" className="w-full pointer-events-none hidden" />
-          {/* Note: Radix ItemText shows plain label; use custom span for rich row while keeping accessibility clean */}
           {opt.subtitle || opt.description || opt.avatarUrl !== undefined || opt.accentColor || isSelected ? (
             <span className="ms-auto ps-2 inline-flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8] shrink-0">
               {opt.accentColor && (
@@ -136,7 +146,11 @@ export function CustomSelect<T extends string = string>({
               )}
             </span>
           ) : null}
-          <SelectPrimitive.ItemIndicator className="ms-2 inline-flex items-center text-[#1B4965] dark:text-[#5FA8D3]">
+          <SelectPrimitive.ItemIndicator
+            className={`ms-2 inline-flex items-center ${
+              isStore ? 'text-[#6CBE45]' : 'text-[#1B4965] dark:text-[#5FA8D3]'
+            }`}
+          >
             ✓
           </SelectPrimitive.ItemIndicator>
         </SelectPrimitive.Item>
@@ -175,7 +189,7 @@ export function CustomSelect<T extends string = string>({
               <span className="min-w-0 flex-1 flex items-center">{displayLabel}</span>
               <span className="flex items-center gap-1 shrink-0">
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#5FA8D3]" />
+                  <Loader2 className={`w-4 h-4 animate-spin ${isStore ? 'text-[#6CBE45]' : 'text-[#5FA8D3]'}`} />
                 ) : (
                   <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8]" />
                 )}
@@ -199,6 +213,7 @@ export function CustomSelect<T extends string = string>({
               onSelect={(nextVal) => onChange(nextVal)}
               onClear={() => onChange('' as T)}
               dir={dir}
+              variant={variant}
               renderOption={renderOption}
             />
           </>

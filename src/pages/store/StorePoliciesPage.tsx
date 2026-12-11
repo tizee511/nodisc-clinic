@@ -71,9 +71,10 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: ShieldAlert,
-      accentGradient: 'from-[#1B4965] to-[#9B7125]',
-      badgeBg:
-        'bg-[#FBF8EE] dark:bg-amber-950/50 text-[#9B7125] dark:text-[#E0C279] border-[#ECDBAD] dark:border-amber-800',
+      accentGradient: isStoreContext ? 'from-[#004E4E] to-[#006464]' : 'from-[#1B4965] to-[#9B7125]',
+      badgeBg: isStoreContext
+        ? 'bg-[#ECF8F1] dark:bg-[#006464]/35 text-[#006464] dark:text-[#ACEC98] border-[#6CBE45]/45'
+        : 'bg-[#FBF8EE] dark:bg-amber-950/50 text-[#9B7125] dark:text-[#E0C279] border-[#ECDBAD] dark:border-amber-800',
       sections: [
         {
           headingAr: '1. طبيعة المعلومات الطبية المنشورة',
@@ -108,9 +109,10 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: RefreshCw,
-      accentGradient: 'from-[#1B4965] to-[#5FA8D3]',
-      badgeBg:
-        'bg-[#F0F7FB] dark:bg-[#143344]/60 text-[#1B4965] dark:text-[#97CDE9] border-[#BCE0EF] dark:border-[#1B4965]',
+      accentGradient: isStoreContext ? 'from-[#006464] to-[#039D55]' : 'from-[#1B4965] to-[#5FA8D3]',
+      badgeBg: isStoreContext
+        ? 'bg-[#E9F5E3] dark:bg-[#006464]/35 text-[#006464] dark:text-[#ACEC98] border-[#6CBE45]/45'
+        : 'bg-[#F0F7FB] dark:bg-[#143344]/60 text-[#1B4965] dark:text-[#97CDE9] border-[#BCE0EF] dark:border-[#1B4965]',
       sections: [
         {
           headingAr: '1. المدة المسموحة للاستبدال والاسترجاع',
@@ -159,9 +161,10 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: Truck,
-      accentGradient: 'from-emerald-700 to-teal-600',
-      badgeBg:
-        'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+      accentGradient: isStoreContext ? 'from-[#039D55] to-[#6CBE45]' : 'from-emerald-700 to-teal-600',
+      badgeBg: isStoreContext
+        ? 'bg-[#E9F5E3] dark:bg-[#006464]/35 text-[#039D55] dark:text-[#ACEC98] border-[#6CBE45]/45'
+        : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
       sections: [
         {
           headingAr: '1. طرق الاستلام المتاحة ومناطق التغطية',
@@ -210,9 +213,10 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: Lock,
-      accentGradient: 'from-[#1B4965] to-[#3176A6]',
-      badgeBg:
-        'bg-[#F0F7FB] dark:bg-[#143344]/60 text-[#1B4965] dark:text-[#97CDE9] border-[#BCE0EF] dark:border-[#1B4965]',
+      accentGradient: isStoreContext ? 'from-[#006464] to-[#004E4E]' : 'from-[#1B4965] to-[#3176A6]',
+      badgeBg: isStoreContext
+        ? 'bg-[#ECF8F1] dark:bg-[#006464]/35 text-[#006464] dark:text-[#ACEC98] border-[#6CBE45]/45'
+        : 'bg-[#F0F7FB] dark:bg-[#143344]/60 text-[#1B4965] dark:text-[#97CDE9] border-[#BCE0EF] dark:border-[#1B4965]',
       sections: [
         {
           headingAr: '1. سرية البيانات الصحية والوصفات الطبية',
@@ -249,9 +253,10 @@ export const StorePoliciesPage: React.FC = () => {
       updatedAr: 'آخر تحديث: نوفمبر 2026',
       updatedEn: 'Last updated: November 2026',
       icon: FileText,
-      accentGradient: 'from-[#143344] to-[#9B7125]',
-      badgeBg:
-        'bg-[#FBF8EE] dark:bg-amber-950/50 text-[#9B7125] dark:text-[#E0C279] border-[#ECDBAD] dark:border-amber-800',
+      accentGradient: isStoreContext ? 'from-[#004E4E] to-[#039D55]' : 'from-[#143344] to-[#9B7125]',
+      badgeBg: isStoreContext
+        ? 'bg-[#E9F5E3] dark:bg-[#006464]/35 text-[#006464] dark:text-[#ACEC98] border-[#6CBE45]/45'
+        : 'bg-[#FBF8EE] dark:bg-amber-950/50 text-[#9B7125] dark:text-[#E0C279] border-[#ECDBAD] dark:border-amber-800',
       sections: [
         {
           headingAr: '1. المحتوى التوعوي والاستشارات الطبية',
@@ -335,6 +340,8 @@ export const StorePoliciesPage: React.FC = () => {
               className={`btn-interactive text-start rounded-2xl p-3.5 border flex items-center gap-3 ${
                 isActive
                   ? `btn-sheen bg-gradient-to-r ${pol.accentGradient} text-white border-transparent shadow-md`
+                  : isStoreContext
+                  ? 'bg-white dark:bg-[#1B202C] border-[#EAECF0] dark:border-[#2C3344] text-[#292933] dark:text-[#CBD5E1] hover:border-[#6CBE45] hover:bg-[#ECF8F1] dark:hover:bg-[#141720] shadow-2xs'
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-[#5FA8D3] hover:bg-[#F0F7FB] dark:hover:bg-slate-800 shadow-2xs'
               }`}
             >
@@ -359,10 +366,24 @@ export const StorePoliciesPage: React.FC = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.24 }}
-        className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#1B4965]/25 via-[#5FA8D3]/25 to-slate-200 dark:to-slate-800 shadow-xs"
+        className={`rounded-2xl p-[1.5px] shadow-xs ${
+          isStoreContext
+            ? 'bg-gradient-to-br from-[#006464]/30 via-[#6CBE45]/35 to-[#EAECF0] dark:to-[#2C3344]'
+            : 'bg-gradient-to-br from-[#1B4965]/25 via-[#5FA8D3]/25 to-slate-200 dark:to-slate-800'
+        }`}
       >
-        <div className="rounded-[14.5px] bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div
+          className={`rounded-[14.5px] p-6 sm:p-8 space-y-6 ${
+            isStoreContext ? 'bg-white dark:bg-[#1B202C]' : 'bg-white dark:bg-slate-900'
+          }`}
+        >
+          <div
+            className={`flex items-center gap-3 pb-4 border-b ${
+              isStoreContext
+                ? 'border-[#EAECF0] dark:border-[#2C3344]'
+                : 'border-slate-100 dark:border-slate-800'
+            }`}
+          >
             <span
               className={`w-11 h-11 rounded-xl bg-gradient-to-br ${currentPolicy.accentGradient} text-white inline-flex items-center justify-center shadow-xs shrink-0`}
             >
@@ -382,16 +403,32 @@ export const StorePoliciesPage: React.FC = () => {
           <div className="space-y-6">
             {currentPolicy.sections.map((sec, idx) => (
               <section key={idx} className="space-y-3">
-                <h3 className="font-display font-bold text-base sm:text-lg text-[#1B4965] dark:text-[#97CDE9]">
+                <h3
+                  className={`font-display font-bold text-base sm:text-lg ${
+                    isStoreContext
+                      ? 'text-[#006464] dark:text-[#ACEC98]'
+                      : 'text-[#1B4965] dark:text-[#97CDE9]'
+                  }`}
+                >
                   {lang === 'ar' ? sec.headingAr : sec.headingEn}
                 </h3>
                 <ul className="space-y-2.5">
                   {(lang === 'ar' ? sec.pointsAr : sec.pointsEn).map((pt, pIdx) => (
                     <li
                       key={pIdx}
-                      className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50/75 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 rounded-xl p-3.5"
+                      className={`flex items-start gap-2.5 text-sm leading-relaxed border rounded-xl p-3.5 ${
+                        isStoreContext
+                          ? 'text-[#475467] dark:text-[#CBD5E1] bg-[#F7F8FA] dark:bg-[#141720] border-[#EAECF0] dark:border-[#2C3344]'
+                          : 'text-slate-700 dark:text-slate-300 bg-slate-50/75 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700'
+                      }`}
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#1B4965] dark:text-[#5FA8D3] shrink-0 mt-0.5" />
+                      <CheckCircle2
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${
+                          isStoreContext
+                            ? 'text-[#039D55] dark:text-[#6CBE45]'
+                            : 'text-[#1B4965] dark:text-[#5FA8D3]'
+                        }`}
+                      />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -401,7 +438,13 @@ export const StorePoliciesPage: React.FC = () => {
           </div>
 
           {/* Action Footer */}
-          <div className="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div
+            className={`pt-5 border-t flex flex-wrap items-center justify-between gap-3 ${
+              isStoreContext
+                ? 'border-[#EAECF0] dark:border-[#2C3344]'
+                : 'border-slate-100 dark:border-slate-800'
+            }`}
+          >
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {lang === 'ar'
                 ? 'لأي استفسار حول الطلبات أو الشحن أو الخصوصية يسعدنا تواصلكم المباشر.'
@@ -410,14 +453,22 @@ export const StorePoliciesPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/contact"
-                className="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#5FA8D3] text-[#1B4965] dark:text-[#97CDE9] text-xs font-bold"
+                className={`btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-bold whitespace-nowrap ${
+                  isStoreContext
+                    ? 'border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#141720] hover:border-[#6CBE45] text-[#006464] dark:text-[#ACEC98]'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#5FA8D3] text-[#1B4965] dark:text-[#97CDE9]'
+                }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'تواصل معنا' : 'Contact Us'}</span>
               </Link>
               <Link
                 to={isStoreContext ? '/store' : '/book'}
-                className="btn-interactive btn-sheen inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B4965] hover:bg-[#143344] text-white text-xs font-bold shadow-xs"
+                className={`btn-interactive btn-sheen inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-xs whitespace-nowrap ${
+                  isStoreContext
+                    ? 'nodsec-btn-teal'
+                    : 'bg-[#1B4965] hover:bg-[#143344]'
+                }`}
               >
                 <span>
                   {isStoreContext

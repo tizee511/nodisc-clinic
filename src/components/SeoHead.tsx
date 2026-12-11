@@ -31,7 +31,18 @@ function upsertCanonicalLink(href: string) {
 
 export const SeoHead: React.FC = () => {
   const { pathname } = useLocation();
-  const { lang, localizedConfig, departments, doctors, library, news, stories } = useLanguage();
+  const {
+    lang,
+    localizedConfig,
+    departments,
+    doctors,
+    library,
+    news,
+    stories,
+    products,
+    productCategories,
+    storeMainSections,
+  } = useLanguage();
 
   useEffect(() => {
     const brandName = lang === 'ar' ? 'نوديسك كلينك — د. محمد الجرباني' : 'NODISC Clinic — Dr. Al-Jurbani';
@@ -208,6 +219,153 @@ export const SeoHead: React.FC = () => {
         };
       }
 
+      if (pathname === '/store') {
+        return {
+          title:
+            lang === 'ar'
+              ? 'صيدلية ومتجر نوديسك كلينك | أدوية ومكملات ومستلزمات طبية في صنعاء'
+              : 'NODISC Clinic Pharmacy & Store | Supplements, Braces & Spine Care',
+          description:
+            lang === 'ar'
+              ? 'المتجر الطبي المعتمد لصيدلية نوديسك كلينك بصنعاء: مكملات الأعصاب والفيتامينات، دعامات العمود الفقري، والأجهزة التأهيلية مع توصيل سريع واستشارة صيدلانية.'
+              : 'Verified clinical pharmacy & medical supply store by NODISC Clinic Sana’a: nerve supplements, orthopedic supports, rehabilitation aids, and pharmacist guidance.',
+        };
+      }
+
+      if (pathname === '/store/offers') {
+        return {
+          title:
+            lang === 'ar'
+              ? 'عروض وخصومات صيدلية نوديسك كلينك | المتجر الطبي'
+              : 'Pharmacy Offers & Deals | NODISC Store',
+          description:
+            lang === 'ar'
+              ? 'تصفح العروض الأسبوعية والشهرية وكوبونات الخصم المعتمدة على المكملات والمستلزمات الطبية في متجر صيدلية نوديسك.'
+              : 'Explore active pharmacy discounts, seasonal packages, and promo coupons at NODISC Clinic Store.',
+        };
+      }
+
+      if (pathname.startsWith('/store/category/')) {
+        const slug = decodeURIComponent(pathname.replace('/store/category/', ''));
+        const cat = productCategories.find((c) => c.slug === slug || c.id === slug);
+        const sec = !cat ? storeMainSections.find((s) => s.slug === slug || s.id === slug) : undefined;
+        const catLabel = cat
+          ? lang === 'ar'
+            ? cat.nameAr
+            : cat.nameEn
+          : sec
+          ? lang === 'ar'
+            ? sec.nameAr
+            : sec.nameEn
+          : lang === 'ar'
+          ? 'جميع منتجات الصيدلية'
+          : 'All Pharmacy Products';
+        return {
+          title:
+            lang === 'ar'
+              ? `${catLabel} | صيدلية ومتجر نوديسك`
+              : `${catLabel} | NODISC Pharmacy Store`,
+          description:
+            sec?.description ||
+            (lang === 'ar'
+              ? `تصفح منتجات قسم ${catLabel} المعتمدة في متجر صيدلية نوديسك كلينك بصنعاء.`
+              : `Browse verified ${catLabel} products at NODISC Clinic Pharmacy Store in Sana’a.`),
+        };
+      }
+
+      if (pathname.startsWith('/store/product/')) {
+        const slug = decodeURIComponent(pathname.replace('/store/product/', ''));
+        const prod = products.find((p) => p.slug === slug || p.id === slug);
+        if (prod) {
+          return {
+            title:
+              lang === 'ar'
+                ? `${prod.name} | صيدلية نوديسك كلينك`
+                : `${prod.name} | NODISC Pharmacy Store`,
+            description: (prod.shortDesc || prod.fullDesc || prod.unit).slice(0, 155),
+          };
+        }
+      }
+
+      if (pathname === '/store/prescription') {
+        return {
+          title:
+            lang === 'ar'
+              ? 'إرسال وصفة طبية للصرف | صيدلية نوديسك كلينك'
+              : 'Upload Prescription | NODISC Pharmacy Store',
+          description:
+            lang === 'ar'
+              ? 'ارفع صورتك للوصفة الطبية للمراجعة المباشرة من صيدلي نوديسك كلينك وتجهيز الدواء.'
+              : 'Submit your prescription directly to NODISC Clinic pharmacists for review and preparation.',
+        };
+      }
+
+      if (pathname === '/store/cart') {
+        return {
+          title: lang === 'ar' ? 'سلة التسوق | متجر نوديسك كلينك' : 'Shopping Cart | NODISC Store',
+          description:
+            lang === 'ar'
+              ? 'مراجعة سلة مشترياتك وتطبيق كوبونات الخصم ونقاط الولاء قبل إتمام الطلب.'
+              : 'Review items in your pharmacy cart, apply promo codes, and redeem loyalty points.',
+        };
+      }
+
+      if (pathname === '/store/checkout') {
+        return {
+          title: lang === 'ar' ? 'إتمام الطلب والدفع | متجر نوديسك كلينك' : 'Checkout | NODISC Store',
+          description:
+            lang === 'ar'
+              ? 'إتمام طلب صيدلية نوديسك بخطوات مرنة والدفع عند الاستلام أو عبر المحافظ الإلكترونية المحلية.'
+              : 'Complete your NODISC Pharmacy order with flexible delivery and local payment methods.',
+        };
+      }
+
+      if (pathname === '/store/order-result') {
+        return {
+          title: lang === 'ar' ? 'تأكيد الطلب | متجر نوديسك كلينك' : 'Order Receipt | NODISC Store',
+          description:
+            lang === 'ar'
+              ? 'تفاصيل وإيصال طلبك من صيدلية نوديسك كلينك.'
+              : 'Confirmation summary and receipt for your NODISC Pharmacy order.',
+        };
+      }
+
+      if (pathname === '/store/wishlist') {
+        return {
+          title: lang === 'ar' ? 'المفضلة | متجر نوديسك كلينك' : 'Wishlist | NODISC Store',
+          description:
+            lang === 'ar'
+              ? 'المنتجات الطبية والمكملات المحفوظة في قائمة المفضلة الخاصة بك.'
+              : 'Saved supplements and medical supplies in your NODISC Store wishlist.',
+        };
+      }
+
+      if (pathname === '/store/account') {
+        return {
+          title:
+            lang === 'ar'
+              ? 'حسابي وتتبع الطلبات | صيدلية نوديسك الذكية'
+              : 'My Account & Order Tracking | NODISC Store',
+          description:
+            lang === 'ar'
+              ? 'تتبع حالة طلباتك، إدارة منبه الأدوية، ورصيد المحفظة ونقاط الولاء في صيدلية نوديسك.'
+              : 'Track pharmacy orders, manage medication dose reminders, wallet balance, and loyalty points.',
+        };
+      }
+
+      if (pathname.startsWith('/store/policies')) {
+        return {
+          title:
+            lang === 'ar'
+              ? 'سياسات المتجر والشحن والاسترجاع | صيدلية نوديسك'
+              : 'Store Policies, Shipping & Returns | NODISC Store',
+          description:
+            lang === 'ar'
+              ? 'سياسات الشحن والتوصيل، الاستبدال والاسترجاع، الخصوصية، والشروط والأحكام لمتجر نوديسك كلينك.'
+              : 'Shipping, return/exchange, privacy, and terms of service for NODISC Clinic Pharmacy Store.',
+        };
+      }
+
       return {
         title: brandName,
         description: localizedConfig.brand.tagline,
@@ -250,8 +408,46 @@ export const SeoHead: React.FC = () => {
     };
 
     const graphNodes: Record<string, unknown>[] = [clinicEntity];
+    const isStoreRoute = pathname.startsWith('/store');
 
-    if (pathname.startsWith('/doctors')) {
+    if (isStoreRoute) {
+      graphNodes.push({
+        '@type': 'Pharmacy',
+        '@id': `${origin}/store#pharmacy`,
+        name: lang === 'ar' ? 'صيدلية ومتجر نوديسك كلينك' : 'NODISC Clinic Pharmacy & Store',
+        url: `${origin}/store`,
+        telephone: '+967784545908',
+        parentOrganization: { '@id': `${origin}/#clinic` },
+        address: clinicEntity.address,
+      });
+
+      if (pathname.startsWith('/store/product/')) {
+        const slug = decodeURIComponent(pathname.replace('/store/product/', ''));
+        const matchedProduct = products.find((p) => p.slug === slug || p.id === slug);
+        if (matchedProduct) {
+          graphNodes.push({
+            '@type': 'Product',
+            name: matchedProduct.name,
+            description: matchedProduct.shortDesc || matchedProduct.fullDesc || matchedProduct.unit,
+            sku: matchedProduct.barcode || matchedProduct.id,
+            image: matchedProduct.image,
+            brand: matchedProduct.supplier
+              ? { '@type': 'Brand', name: matchedProduct.supplier }
+              : undefined,
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'YER',
+              price: matchedProduct.priceYER,
+              availability: matchedProduct.inStock
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+              url: canonicalUrl,
+              seller: { '@id': `${origin}/store#pharmacy` },
+            },
+          });
+        }
+      }
+    } else if (pathname.startsWith('/doctors')) {
       graphNodes.push({
         '@type': 'Physician',
         name: lang === 'ar' ? 'د. محمد عبدالله الجرباني' : 'Dr. Mohammed Abdullah Al-Jurbani',
@@ -318,7 +514,19 @@ export const SeoHead: React.FC = () => {
       document.head.appendChild(ldScript);
     }
     ldScript.textContent = JSON.stringify(schemaPayload);
-  }, [pathname, lang, localizedConfig, departments, doctors, library, news, stories]);
+  }, [
+    pathname,
+    lang,
+    localizedConfig,
+    departments,
+    doctors,
+    library,
+    news,
+    stories,
+    products,
+    productCategories,
+    storeMainSections,
+  ]);
 
   return null;
 };

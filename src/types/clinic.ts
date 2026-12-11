@@ -508,10 +508,29 @@ export interface MediaAsset {
   uploadedAt: string;
 }
 
-export type RoleId = 'admin' | 'editor' | 'reception' | 'store_manager' | 'reports_viewer';
+export type RoleId =
+  | 'super_admin'
+  | 'clinic_manager'
+  | 'doctor'
+  | 'physiotherapist'
+  | 'receptionist'
+  | 'pharmacist'
+  | 'store_manager'
+  | 'inventory_manager'
+  | 'accountant'
+  | 'content_manager'
+  | 'customer_support'
+  | 'delivery_staff'
+  | 'auditor';
 
 export type PermissionKey =
   | 'view_overview'
+  | 'manage_branches'
+  | 'manage_staff'
+  | 'manage_patients'
+  | 'view_emr'
+  | 'edit_emr'
+  | 'manage_clinical_units'
   | 'manage_content'
   | 'publish_content'
   | 'archive_records'
@@ -521,7 +540,13 @@ export type PermissionKey =
   | 'manage_store'
   | 'manage_prices'
   | 'manage_orders'
+  | 'manage_pos'
   | 'manage_prescriptions'
+  | 'manage_inventory'
+  | 'manage_purchasing'
+  | 'manage_delivery'
+  | 'manage_finance'
+  | 'post_journal_entries'
   | 'manage_inbox'
   | 'view_reports'
   | 'manage_users'
@@ -534,6 +559,7 @@ export interface DemoUser {
   roleId: RoleId;
   roleLabelAr: string;
   roleLabelEn: string;
+  branchIds?: string[];
   active: boolean;
 }
 
@@ -545,6 +571,7 @@ export interface AuditLogEntry {
   category: string;
   action: string;
   target: string;
+  branchId?: string;
 }
 
 export interface HomepageSectionConfig {

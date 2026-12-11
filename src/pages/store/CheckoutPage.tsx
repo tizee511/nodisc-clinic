@@ -36,6 +36,7 @@ import { WalletBrandIcon } from '../../components/PaymentMethodIcons';
 import { WizardStepper } from '../../components/WizardStepper';
 import { OrderRecord } from '../../types/clinic';
 import { CustomSelect } from '../../components/ui/select';
+import { CitySelect } from '../../shared/components/forms';
 
 type CheckoutStep = 1 | 2 | 3 | 4;
 
@@ -82,10 +83,8 @@ export const CheckoutPage: React.FC = () => {
   // Step 2: Recipient (prefilled from customer profile when saved)
   const [customerName, setCustomerName] = useState(customerProfile.fullName || '');
   const [phone, setPhone] = useState(customerProfile.phone || '');
-  const [address, setAddress] = useState(
-    customerProfile.address ||
-      (customerProfile.governorate ? `${customerProfile.governorate}` : '')
-  );
+  const [city, setCity] = useState(customerProfile.governorate || '');
+  const [address, setAddress] = useState(customerProfile.address || '');
   const [notes, setNotes] = useState('');
 
   // Step 3: Payment
@@ -171,12 +170,12 @@ export const CheckoutPage: React.FC = () => {
   if (cart.length === 0) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-display font-bold text-2xl text-slate-900">
+        <h1 className="font-display font-bold text-2xl text-[#292933] dark:text-[#F8FAFC]">
           {t('store.cart.emptyTitle')}
         </h1>
         <Link
           to="/store"
-          className="inline-flex px-5 py-2.5 rounded-lg bg-[#0F4C5C] text-white text-sm font-semibold"
+          className="nodsec-btn-teal inline-flex px-6 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap"
         >
           {t('store.cart.browseStore')}
         </Link>
@@ -340,7 +339,12 @@ export const CheckoutPage: React.FC = () => {
         customerName: customerName.trim(),
         phone: phone.trim(),
         deliveryMethod,
-        address: deliveryMethod === 'delivery' ? address.trim() : undefined,
+        address:
+          deliveryMethod === 'delivery'
+            ? city && !address.includes(city)
+              ? `${city} — ${address.trim()}`
+              : address.trim()
+            : undefined,
         notes: notes.trim() || undefined,
         paymentMode,
         paymentNetwork: paymentMode === 'epayment' ? activeNetworkObj?.name : undefined,
@@ -441,11 +445,11 @@ export const CheckoutPage: React.FC = () => {
           ]}
         />
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900">
+          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#292933] dark:text-[#F8FAFC]">
             {t('store.checkout.title')}
           </h1>
-          <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-            <ShieldCheck className="w-4 h-4 text-[#0F4C5C]" />
+          <div className="inline-flex items-center gap-1.5 text-xs text-[#475467] dark:text-[#CBD5E1] bg-[#ECF8F1] dark:bg-[#006464]/25 border border-[#6CBE45]/35 dark:border-[#6CBE45]/40 px-3 py-1.5 rounded-lg">
+            <ShieldCheck className="w-4 h-4 text-[#006464] dark:text-[#ACEC98]" />
             <span>
               {lang === 'ar'
                 ? 'وسائل دفع محلية مرنة ومعتمدة لدى نوديسك كلينك'
@@ -456,9 +460,10 @@ export const CheckoutPage: React.FC = () => {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="lg:col-span-8 bg-white dark:bg-[#1B202C] rounded-2xl border border-[#EAECF0] dark:border-[#2C3344] shadow-xs overflow-hidden">
           {/* 4-Step Checkout Stepper Header */}
           <WizardStepper
+            variant="store"
             steps={stepsMeta}
             currentStep={currentStep}
             maxReachedStep={maxReachedStep}
@@ -473,7 +478,7 @@ export const CheckoutPage: React.FC = () => {
             {submitError && (
               <div
                 role="alert"
-                className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex items-start gap-2.5"
+                className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-800 dark:text-red-300 text-sm flex items-start gap-2.5"
               >
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                 <span>{submitError}</span>
@@ -492,10 +497,10 @@ export const CheckoutPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div className="space-y-1.5">
-                    <h2 className="font-display font-bold text-xl text-slate-900">
+                    <h2 className="font-display font-bold text-xl text-[#292933] dark:text-[#F8FAFC]">
                       {t('store.checkout.wizard.step1Title')}
                     </h2>
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                    <p className="text-sm text-[#475467] dark:text-[#CBD5E1] leading-relaxed">
                       {t('store.checkout.wizard.step1Subtitle')}
                     </p>
                   </div>
@@ -507,16 +512,16 @@ export const CheckoutPage: React.FC = () => {
                       aria-pressed={deliveryMethod === 'delivery'}
                       className={`text-start p-5 sm:p-6 rounded-2xl border-2 transition-all flex flex-col gap-3 cursor-pointer ${
                         deliveryMethod === 'delivery'
-                          ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04] shadow-sm ring-2 ring-[#0F4C5C]/15'
-                          : 'border-slate-200 bg-white hover:border-slate-300'
+                          ? 'border-[#006464] dark:border-[#6CBE45] bg-[#ECF8F1]/60 dark:bg-[#006464]/20 shadow-sm ring-2 ring-[#6CBE45]/25'
+                          : 'border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#141720] hover:border-[#6CBE45]/60'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
                         <span
                           className={`w-12 h-12 rounded-xl inline-flex items-center justify-center ${
                             deliveryMethod === 'delivery'
-                              ? 'bg-[#0F4C5C] text-white'
-                              : 'bg-slate-100 text-[#0F4C5C]'
+                              ? 'bg-[#006464] text-white'
+                              : 'bg-[#F7F8FA] dark:bg-[#1B202C] text-[#006464] dark:text-[#ACEC98]'
                           }`}
                         >
                           <Truck className="w-6 h-6" />
@@ -524,18 +529,18 @@ export const CheckoutPage: React.FC = () => {
                         <span
                           className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center ${
                             deliveryMethod === 'delivery'
-                              ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white'
-                              : 'border-slate-300 bg-white'
+                              ? 'border-[#006464] dark:border-[#6CBE45] bg-[#006464] dark:bg-[#6CBE45] text-white'
+                              : 'border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#1B202C]'
                           }`}
                         >
                           {deliveryMethod === 'delivery' && <Check className="w-3.5 h-3.5" />}
                         </span>
                       </div>
                       <div className="space-y-1">
-                        <span className="block font-display font-bold text-base sm:text-lg text-slate-900">
+                        <span className="block font-display font-bold text-base sm:text-lg text-[#292933] dark:text-[#F8FAFC]">
                           {t('store.checkout.deliveryHome')}
                         </span>
-                        <span className="block text-xs sm:text-sm text-slate-600 tabular-nums">
+                        <span className="block text-xs sm:text-sm text-[#475467] dark:text-[#CBD5E1] tabular-nums">
                           {cartSubtotalYER >= freeDeliveryThreshold
                             ? t('store.cart.freeDelivery')
                             : `${formatPrice(localizedConfig.payment.deliveryFeeYER)} (${
@@ -551,16 +556,16 @@ export const CheckoutPage: React.FC = () => {
                       aria-pressed={deliveryMethod === 'pickup'}
                       className={`text-start p-5 sm:p-6 rounded-2xl border-2 transition-all flex flex-col gap-3 cursor-pointer ${
                         deliveryMethod === 'pickup'
-                          ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04] shadow-sm ring-2 ring-[#0F4C5C]/15'
-                          : 'border-slate-200 bg-white hover:border-slate-300'
+                          ? 'border-[#006464] dark:border-[#6CBE45] bg-[#ECF8F1]/60 dark:bg-[#006464]/20 shadow-sm ring-2 ring-[#6CBE45]/25'
+                          : 'border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#141720] hover:border-[#6CBE45]/60'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
                         <span
                           className={`w-12 h-12 rounded-xl inline-flex items-center justify-center ${
                             deliveryMethod === 'pickup'
-                              ? 'bg-[#0F4C5C] text-white'
-                              : 'bg-slate-100 text-[#0F4C5C]'
+                              ? 'bg-[#006464] text-white'
+                              : 'bg-[#F7F8FA] dark:bg-[#1B202C] text-[#006464] dark:text-[#ACEC98]'
                           }`}
                         >
                           <Building2 className="w-6 h-6" />
@@ -568,18 +573,18 @@ export const CheckoutPage: React.FC = () => {
                         <span
                           className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center ${
                             deliveryMethod === 'pickup'
-                              ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white'
-                              : 'border-slate-300 bg-white'
+                              ? 'border-[#006464] dark:border-[#6CBE45] bg-[#006464] dark:bg-[#6CBE45] text-white'
+                              : 'border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#1B202C]'
                           }`}
                         >
                           {deliveryMethod === 'pickup' && <Check className="w-3.5 h-3.5" />}
                         </span>
                       </div>
                       <div className="space-y-1">
-                        <span className="block font-display font-bold text-base sm:text-lg text-slate-900">
+                        <span className="block font-display font-bold text-base sm:text-lg text-[#292933] dark:text-[#F8FAFC]">
                           {t('store.checkout.deliveryPickup')}
                         </span>
-                        <span className="block text-xs sm:text-sm font-semibold text-emerald-700">
+                        <span className="block text-xs sm:text-sm font-semibold text-[#039D55] dark:text-[#ACEC98]">
                           {t('store.checkout.freeLabel')}
                         </span>
                       </div>
@@ -587,14 +592,14 @@ export const CheckoutPage: React.FC = () => {
                   </div>
 
                   {deliveryMethod === 'pickup' && (
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 flex items-start gap-3">
-                      <MapPin className="w-5 h-5 text-[#0F4C5C] shrink-0 mt-0.5" />
+                    <div className="p-4 rounded-xl bg-[#F7F8FA] dark:bg-[#141720] border border-[#EAECF0] dark:border-[#2C3344] text-xs sm:text-sm text-[#475467] dark:text-[#CBD5E1] flex items-start gap-3">
+                      <MapPin className="w-5 h-5 text-[#006464] dark:text-[#ACEC98] shrink-0 mt-0.5" />
                       <div className="space-y-0.5">
-                        <strong className="text-slate-900 block">
+                        <strong className="text-[#292933] dark:text-[#F8FAFC] block">
                           {lang === 'ar' ? 'موقع الاستلام المباشر:' : 'Clinic Pickup Location:'}
                         </strong>
                         <span>{localizedConfig.contact.address}</span>
-                        <span className="block text-xs text-slate-500">
+                        <span className="block text-xs text-[#667085] dark:text-[#94A3B8]">
                           {localizedConfig.contact.landmark}
                         </span>
                       </div>
@@ -614,15 +619,17 @@ export const CheckoutPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div className="space-y-1.5">
-                    <h2 className="font-display font-bold text-xl text-slate-900">
+                    <h2 className="font-display font-bold text-xl text-[#292933] dark:text-[#F8FAFC]">
                       {t('store.checkout.wizard.step2Title')}
                     </h2>
-                    <p className="text-sm text-slate-600">{t('store.checkout.wizard.step2Subtitle')}</p>
+                    <p className="text-sm text-[#475467] dark:text-[#CBD5E1]">
+                      {t('store.checkout.wizard.step2Subtitle')}
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="chk-name" className="block text-sm font-semibold text-slate-800 mb-1.5">
+                      <label htmlFor="chk-name" className="block text-sm font-semibold text-[#292933] dark:text-[#F8FAFC] mb-1.5">
                         {t('booking.fields.patientName')} *
                       </label>
                       <input
@@ -640,17 +647,17 @@ export const CheckoutPage: React.FC = () => {
                           }
                         }}
                         placeholder={lang === 'ar' ? 'الاسم الكامل للمستلم' : 'Recipient full name'}
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white ${
-                          errors.customerName ? 'border-red-500' : 'border-slate-300'
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] focus:outline-none focus:border-[#006464] dark:focus:border-[#6CBE45] ${
+                          errors.customerName ? 'border-red-500' : 'border-[#D0D5DD] dark:border-[#2C3344]'
                         }`}
                       />
                       {errors.customerName && (
-                        <p className="text-xs text-red-600 mt-1">{errors.customerName}</p>
+                        <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.customerName}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="chk-phone" className="block text-sm font-semibold text-slate-800 mb-1.5">
+                      <label htmlFor="chk-phone" className="block text-sm font-semibold text-[#292933] dark:text-[#F8FAFC] mb-1.5">
                         {t('booking.fields.phone')} *
                       </label>
                       <input
@@ -669,49 +676,65 @@ export const CheckoutPage: React.FC = () => {
                           }
                         }}
                         placeholder="+967 77..."
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm tabular-nums bg-white ${
-                          errors.phone ? 'border-red-500' : 'border-slate-300'
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm tabular-nums bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] focus:outline-none focus:border-[#006464] dark:focus:border-[#6CBE45] ${
+                          errors.phone ? 'border-red-500' : 'border-[#D0D5DD] dark:border-[#2C3344]'
                         }`}
                       />
-                      {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone}</p>}
+                      {errors.phone && (
+                        <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.phone}</p>
+                      )}
                     </div>
                   </div>
 
                   {deliveryMethod === 'delivery' ? (
-                    <div>
-                      <label htmlFor="chk-address" className="block text-sm font-semibold text-slate-800 mb-1.5">
-                        {t('store.checkout.address')} *
-                      </label>
-                      <input
-                        id="chk-address"
-                        type="text"
-                        value={address}
-                        onChange={(e) => {
-                          setAddress(e.target.value);
-                          if (errors.address) {
-                            setErrors((prev) => {
-                              const copy = { ...prev };
-                              delete copy.address;
-                              return copy;
-                            });
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                      <div className="sm:col-span-4">
+                        <CitySelect
+                          variant="store"
+                          size="md"
+                          label={lang === 'ar' ? 'المدينة (اختياري)' : 'City (Optional)'}
+                          value={city}
+                          onChange={setCity}
+                          clearable
+                        />
+                      </div>
+                      <div className="sm:col-span-8">
+                        <label htmlFor="chk-address" className="block text-sm font-semibold text-[#292933] dark:text-[#F8FAFC] mb-1.5">
+                          {t('store.checkout.address')} *
+                        </label>
+                        <input
+                          id="chk-address"
+                          type="text"
+                          value={address}
+                          onChange={(e) => {
+                            setAddress(e.target.value);
+                            if (errors.address) {
+                              setErrors((prev) => {
+                                const copy = { ...prev };
+                                delete copy.address;
+                                return copy;
+                              });
+                            }
+                          }}
+                          placeholder={
+                            lang === 'ar'
+                              ? 'مثال: شارع حدة – جوار...'
+                              : 'e.g., Hadda St. – Near...'
                           }
-                        }}
-                        placeholder={
-                          lang === 'ar'
-                            ? 'مثال: صنعاء – شارع حدة – جوار...'
-                            : 'e.g., Sana’a – Hadda St. – Near...'
-                        }
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white ${
-                          errors.address ? 'border-red-500' : 'border-slate-300'
-                        }`}
-                      />
-                      {errors.address && <p className="text-xs text-red-600 mt-1">{errors.address}</p>}
+                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] focus:outline-none focus:border-[#006464] dark:focus:border-[#6CBE45] ${
+                            errors.address ? 'border-red-500' : 'border-[#D0D5DD] dark:border-[#2C3344]'
+                          }`}
+                        />
+                        {errors.address && (
+                          <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.address}</p>
+                        )}
+                      </div>
                     </div>
                   ) : (
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#0F4C5C] shrink-0 mt-0.5" />
+                    <div className="p-3.5 rounded-xl bg-[#F7F8FA] dark:bg-[#141720] border border-[#EAECF0] dark:border-[#2C3344] text-xs text-[#475467] dark:text-[#CBD5E1] flex items-start gap-2.5">
+                      <MapPin className="w-4 h-4 text-[#006464] dark:text-[#ACEC98] shrink-0 mt-0.5" />
                       <div>
-                        <strong className="text-slate-900 block">
+                        <strong className="text-[#292933] dark:text-[#F8FAFC] block">
                           {lang === 'ar' ? 'عنوان الاستلام المباشر:' : 'Clinic Pickup Address:'}
                         </strong>
                         <span>{localizedConfig.contact.address}</span>
@@ -720,7 +743,7 @@ export const CheckoutPage: React.FC = () => {
                   )}
 
                   <div>
-                    <label htmlFor="chk-notes" className="block text-sm font-semibold text-slate-800 mb-1.5">
+                    <label htmlFor="chk-notes" className="block text-sm font-semibold text-[#292933] dark:text-[#F8FAFC] mb-1.5">
                       {t('booking.fields.notes')}
                     </label>
                     <textarea
@@ -728,7 +751,7 @@ export const CheckoutPage: React.FC = () => {
                       rows={2}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] text-sm bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] focus:outline-none focus:border-[#006464] dark:focus:border-[#6CBE45]"
                     />
                   </div>
                 </motion.div>
@@ -746,14 +769,16 @@ export const CheckoutPage: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-1">
-                      <h2 className="font-display font-bold text-xl text-slate-900">
+                      <h2 className="font-display font-bold text-xl text-[#292933] dark:text-[#F8FAFC]">
                         {t('store.checkout.wizard.step3Title')}
                       </h2>
-                      <p className="text-sm text-slate-600">{t('store.checkout.wizard.step3Subtitle')}</p>
+                      <p className="text-sm text-[#475467] dark:text-[#CBD5E1]">
+                        {t('store.checkout.wizard.step3Subtitle')}
+                      </p>
                     </div>
-                    <span className="text-xs text-slate-500 tabular-nums bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                    <span className="text-xs text-[#475467] dark:text-[#CBD5E1] tabular-nums bg-[#ECF8F1] dark:bg-[#006464]/25 px-3 py-1.5 rounded-lg border border-[#6CBE45]/35 dark:border-[#6CBE45]/40">
                       {lang === 'ar' ? 'الإجمالي المستحق:' : 'Amount due:'}{' '}
-                      <strong className="text-[#0F4C5C]">{formatPrice(totalYER)}</strong>
+                      <strong className="text-[#006464] dark:text-[#ACEC98]">{formatPrice(totalYER)}</strong>
                     </span>
                   </div>
 
@@ -762,8 +787,8 @@ export const CheckoutPage: React.FC = () => {
                     <label
                       className={`block p-4 rounded-xl border-2 cursor-pointer transition-colors ${
                         paymentMode === 'cod'
-                          ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04]'
-                          : 'border-slate-200 hover:border-slate-300'
+                          ? 'border-[#006464] dark:border-[#6CBE45] bg-[#ECF8F1]/60 dark:bg-[#006464]/20'
+                          : 'border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#141720] hover:border-[#6CBE45]/60'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -776,14 +801,14 @@ export const CheckoutPage: React.FC = () => {
                               setPaymentMode('cod');
                               setErrors({});
                             }}
-                            className="mt-1"
+                            className="mt-1 accent-[#006464]"
                           />
                           <div className="space-y-1">
-                            <span className="font-semibold text-sm text-slate-900 flex items-center gap-2">
-                              <Banknote className="w-4 h-4 text-[#0F4C5C]" />
+                            <span className="font-semibold text-sm text-[#292933] dark:text-[#F8FAFC] flex items-center gap-2">
+                              <Banknote className="w-4 h-4 text-[#006464] dark:text-[#ACEC98]" />
                               <span>{codLabel}</span>
                             </span>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                               {deliveryMethod === 'pickup'
                                 ? lang === 'ar'
                                   ? 'ادفع نقدًا عند استلام طلبك من صيدلية نوديسك كلينك.'
@@ -794,7 +819,7 @@ export const CheckoutPage: React.FC = () => {
                             </p>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold text-emerald-700 shrink-0 tabular-nums">
+                        <span className="text-xs font-semibold text-[#039D55] dark:text-[#ACEC98] shrink-0 tabular-nums">
                           {localizedConfig.payment.codFeeYER > 0
                             ? `+${formatPrice(localizedConfig.payment.codFeeYER)}`
                             : t('store.checkout.freeLabel')}
@@ -806,8 +831,8 @@ export const CheckoutPage: React.FC = () => {
                     <div
                       className={`rounded-xl border-2 transition-colors ${
                         paymentMode === 'epayment'
-                          ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.03]'
-                          : 'border-slate-200 hover:border-slate-300'
+                          ? 'border-[#006464] dark:border-[#6CBE45] bg-[#ECF8F1]/45 dark:bg-[#006464]/15'
+                          : 'border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#141720] hover:border-[#6CBE45]/60'
                       }`}
                     >
                       <label className="p-4 cursor-pointer flex items-start justify-between gap-3">
@@ -820,21 +845,21 @@ export const CheckoutPage: React.FC = () => {
                               setPaymentMode('epayment');
                               setErrors({});
                             }}
-                            className="mt-1"
+                            className="mt-1 accent-[#006464]"
                           />
                           <div className="space-y-1">
-                            <span className="font-semibold text-sm text-slate-900 flex items-center gap-2">
-                              <Wallet className="w-4 h-4 text-[#0F4C5C]" />
+                            <span className="font-semibold text-sm text-[#292933] dark:text-[#F8FAFC] flex items-center gap-2">
+                              <Wallet className="w-4 h-4 text-[#006464] dark:text-[#ACEC98]" />
                               <span>{t('store.checkout.epayment')}</span>
                             </span>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                               {lang === 'ar'
                                 ? 'التحويل المباشر عبر الكريمي حاسب، محفظة جوالي، جيب، ون كاش، أو فلوسك.'
                                 : 'Direct transfer via Al-Kuraimi Hasib, Jawali, Jeeb, OneCash, or Flousak.'}
                             </p>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold text-emerald-700 shrink-0 tabular-nums">
+                        <span className="text-xs font-semibold text-[#039D55] dark:text-[#ACEC98] shrink-0 tabular-nums">
                           {localizedConfig.payment.ePaymentFeeYER > 0
                             ? `+${formatPrice(localizedConfig.payment.ePaymentFeeYER)}`
                             : t('store.checkout.freeLabel')}
@@ -842,10 +867,10 @@ export const CheckoutPage: React.FC = () => {
                       </label>
 
                       {paymentMode === 'epayment' && (
-                        <div className="px-4 pb-5 pt-2 border-t border-slate-200/80 space-y-5">
+                        <div className="px-4 pb-5 pt-3 border-t border-[#EAECF0] dark:border-[#2C3344] space-y-5">
                           {/* Sub-step 1: Select Wallet Card */}
                           <div className="space-y-2.5">
-                            <span className="block text-xs font-semibold text-slate-700">
+                            <span className="block text-xs font-semibold text-[#292933] dark:text-[#F8FAFC]">
                               1. {t('store.checkout.selectNetwork')}
                             </span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -859,8 +884,8 @@ export const CheckoutPage: React.FC = () => {
                                     onClick={() => setSelectedNetwork(net.id)}
                                     className={`text-start p-3 rounded-lg border transition-all flex items-center justify-between gap-2.5 ${
                                       isSelected
-                                        ? 'border-[#0F4C5C] bg-white ring-1 ring-[#0F4C5C]/25'
-                                        : 'border-slate-200 bg-white/80 hover:border-slate-300'
+                                        ? 'border-[#006464] dark:border-[#6CBE45] bg-white dark:bg-[#1B202C] ring-1 ring-[#6CBE45]/40'
+                                        : 'border-[#EAECF0] dark:border-[#2C3344] bg-white/85 dark:bg-[#1B202C]/70 hover:border-[#6CBE45]/60'
                                     }`}
                                   >
                                     <div className="flex items-center gap-2.5 min-w-0">
@@ -871,11 +896,11 @@ export const CheckoutPage: React.FC = () => {
                                         name={net.name}
                                       />
                                       <div className="min-w-0 space-y-0.5">
-                                        <span className="text-xs font-bold text-slate-900 block truncate">
+                                        <span className="text-xs font-bold text-[#292933] dark:text-[#F8FAFC] block truncate">
                                           {net.name}
                                         </span>
                                         <span
-                                          className="text-[11px] font-mono text-[#0284C7] block tabular-nums"
+                                          className="text-[11px] font-mono text-[#006464] dark:text-[#ACEC98] block tabular-nums"
                                           dir="ltr"
                                         >
                                           {acct}
@@ -883,7 +908,7 @@ export const CheckoutPage: React.FC = () => {
                                       </div>
                                     </div>
                                     {isSelected && (
-                                      <CheckCircle2 className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                                      <CheckCircle2 className="w-4 h-4 text-[#039D55] dark:text-[#6CBE45] shrink-0" />
                                     )}
                                   </button>
                                 );
@@ -893,8 +918,8 @@ export const CheckoutPage: React.FC = () => {
 
                           {/* Sub-step 2: Account & Transfer Amount Card */}
                           {activeNetworkObj && (
-                            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-                              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div className="bg-white dark:bg-[#1B202C] rounded-xl border border-[#EAECF0] dark:border-[#2C3344] p-4 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EAECF0] dark:border-[#2C3344]">
                                 <div className="flex items-center gap-2.5">
                                   <WalletBrandIcon
                                     id={activeNetworkObj.id}
@@ -903,25 +928,25 @@ export const CheckoutPage: React.FC = () => {
                                     name={activeNetworkObj.name}
                                   />
                                   <div>
-                                    <span className="text-[11px] text-slate-500 block">
+                                    <span className="text-[11px] text-[#667085] dark:text-[#94A3B8] block">
                                       2.{' '}
                                       {lang === 'ar'
                                         ? 'حوّل المبلغ إلى الحساب التالي:'
                                         : 'Transfer total amount to:'}
                                     </span>
-                                    <strong className="text-sm text-slate-900">
+                                    <strong className="text-sm text-[#292933] dark:text-[#F8FAFC]">
                                       {activeNetworkObj.name}
                                     </strong>
                                   </div>
                                 </div>
                                 <div className="text-end">
-                                  <span className="text-[11px] text-slate-500 block">
+                                  <span className="text-[11px] text-[#667085] dark:text-[#94A3B8] block">
                                     {lang === 'ar' ? 'المبلغ المطلوب تحويله' : 'Transfer Amount'}
                                   </span>
-                                  <span className="text-sm font-bold text-[#0F4C5C] tabular-nums">
+                                  <span className="text-sm font-bold text-[#006464] dark:text-[#ACEC98] tabular-nums">
                                     {formatPrice(totalYER)}
                                     {currencyCode !== 'YER' && (
-                                      <span className="text-xs text-slate-500 ms-1.5">
+                                      <span className="text-xs text-[#667085] dark:text-[#94A3B8] ms-1.5">
                                         ({totalYER.toLocaleString('en-US')} ر.ي)
                                       </span>
                                     )}
@@ -929,13 +954,13 @@ export const CheckoutPage: React.FC = () => {
                                 </div>
                               </div>
 
-                              <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-lg p-3 border border-slate-200/80">
+                              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F7F8FA] dark:bg-[#141720] rounded-lg p-3 border border-[#EAECF0] dark:border-[#2C3344]">
                                 <div className="min-w-0">
-                                  <span className="text-[11px] text-slate-500 block">
+                                  <span className="text-[11px] text-[#667085] dark:text-[#94A3B8] block">
                                     {activeNetworkObj.accountHint}
                                   </span>
                                   <span
-                                    className="font-mono font-bold text-base text-slate-900 tabular-nums block mt-0.5"
+                                    className="font-mono font-bold text-base text-[#292933] dark:text-[#F8FAFC] tabular-nums block mt-0.5"
                                     dir="ltr"
                                   >
                                     {activeAccountNumber}
@@ -946,18 +971,18 @@ export const CheckoutPage: React.FC = () => {
                                   onClick={() =>
                                     handleCopyAccount(activeAccountNumber, activeNetworkObj.id)
                                   }
-                                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-[#0F4C5C] text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 transition-colors shrink-0"
+                                  className="px-3 py-1.5 rounded-lg border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#1B202C] hover:border-[#006464] dark:hover:border-[#6CBE45] text-xs font-semibold text-[#292933] dark:text-[#F8FAFC] inline-flex items-center gap-1.5 transition-colors shrink-0"
                                 >
                                   {copiedId === activeNetworkObj.id ? (
                                     <>
-                                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                      <span className="text-emerald-700">
+                                      <Check className="w-3.5 h-3.5 text-[#039D55] dark:text-[#6CBE45]" />
+                                      <span className="text-[#039D55] dark:text-[#ACEC98]">
                                         {t('store.checkout.copiedAccount')}
                                       </span>
                                     </>
                                   ) : (
                                     <>
-                                      <Copy className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                                      <Copy className="w-3.5 h-3.5 text-[#006464] dark:text-[#ACEC98]" />
                                       <span>{t('store.checkout.copyAccount')}</span>
                                     </>
                                   )}
@@ -967,12 +992,12 @@ export const CheckoutPage: React.FC = () => {
                           )}
 
                           {/* Sub-step 3: Verification Control */}
-                          <div className="space-y-3 bg-white rounded-xl border border-slate-200 p-4">
+                          <div className="space-y-3 bg-white dark:bg-[#1B202C] rounded-xl border border-[#EAECF0] dark:border-[#2C3344] p-4">
                             <div className="space-y-0.5">
-                              <span className="block text-xs font-bold text-slate-800">
+                              <span className="block text-xs font-bold text-[#292933] dark:text-[#F8FAFC]">
                                 3. {t('store.checkout.wizard.verifyRequiredTitle')}
                               </span>
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-[11px] text-[#667085] dark:text-[#94A3B8]">
                                 {t('store.checkout.wizard.verifyRequiredHint')}
                               </p>
                             </div>
@@ -981,7 +1006,7 @@ export const CheckoutPage: React.FC = () => {
                               <div>
                                 <label
                                   htmlFor="chk-ref"
-                                  className="block text-xs font-medium text-slate-600 mb-1"
+                                  className="block text-xs font-medium text-[#475467] dark:text-[#CBD5E1] mb-1"
                                 >
                                   {t('store.checkout.transferRefLabel')}
                                 </label>
@@ -1002,14 +1027,14 @@ export const CheckoutPage: React.FC = () => {
                                     }
                                   }}
                                   placeholder={t('store.checkout.transferRefPlaceholder')}
-                                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono"
+                                  className="w-full px-3 py-2 rounded-lg border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] text-xs font-mono focus:outline-none focus:border-[#006464] dark:focus:border-[#6CBE45]"
                                 />
                               </div>
 
                               <div>
                                 <label
                                   htmlFor="chk-sender"
-                                  className="block text-xs font-medium text-slate-600 mb-1"
+                                  className="block text-xs font-medium text-[#475467] dark:text-[#CBD5E1] mb-1"
                                 >
                                   {t('store.checkout.transferSenderLabel')}
                                 </label>
@@ -1023,15 +1048,15 @@ export const CheckoutPage: React.FC = () => {
                                       ? 'اسم صاحب الحساب أو رقمه'
                                       : 'Account holder or phone'
                                   }
-                                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                                  className="w-full px-3 py-2 rounded-lg border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] text-xs focus:outline-none focus:border-[#006464] dark:focus:border-[#6CBE45]"
                                 />
                               </div>
                             </div>
 
                             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                               <div>
-                                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 hover:border-[#0F4C5C] bg-slate-50 hover:bg-white text-xs font-medium text-slate-700 cursor-pointer transition-colors">
-                                  <Upload className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-[#D0D5DD] dark:border-[#2C3344] hover:border-[#006464] dark:hover:border-[#6CBE45] bg-[#F7F8FA] dark:bg-[#141720] hover:bg-white dark:hover:bg-[#1B202C] text-xs font-medium text-[#292933] dark:text-[#CBD5E1] cursor-pointer transition-colors">
+                                  <Upload className="w-3.5 h-3.5 text-[#006464] dark:text-[#ACEC98]" />
                                   <span>{t('store.checkout.transferReceiptLabel')}</span>
                                   <input
                                     type="file"
@@ -1041,14 +1066,14 @@ export const CheckoutPage: React.FC = () => {
                                   />
                                 </label>
                                 {paymentReceiptName && (
-                                  <div className="inline-flex items-center gap-1.5 ms-2 text-xs text-emerald-700 font-medium">
+                                  <div className="inline-flex items-center gap-1.5 ms-2 text-xs text-[#039D55] dark:text-[#ACEC98] font-medium">
                                     <FileText className="w-3.5 h-3.5" />
                                     <span className="max-w-[160px] truncate">{paymentReceiptName}</span>
                                     <button
                                       type="button"
                                       onClick={() => setPaymentReceiptName('')}
                                       aria-label={t('common.cancel')}
-                                      className="text-slate-400 hover:text-red-600"
+                                      className="text-[#667085] hover:text-red-600"
                                     >
                                       <X className="w-3.5 h-3.5" />
                                     </button>
@@ -1056,9 +1081,10 @@ export const CheckoutPage: React.FC = () => {
                                 )}
                               </div>
 
-                              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                              <label className="inline-flex items-center gap-2 text-xs text-[#475467] dark:text-[#CBD5E1] cursor-pointer">
                                 <input
                                   type="checkbox"
+                                  className="accent-[#006464]"
                                   checked={confirmLaterViaWhatsapp}
                                   onChange={(e) => {
                                     setConfirmLaterViaWhatsapp(e.target.checked);
@@ -1088,8 +1114,8 @@ export const CheckoutPage: React.FC = () => {
                       <div
                         className={`rounded-xl border-2 transition-colors ${
                           paymentMode === 'split'
-                            ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.03]'
-                            : 'border-slate-200 hover:border-slate-300'
+                            ? 'border-[#006464] dark:border-[#6CBE45] bg-[#ECF8F1]/45 dark:bg-[#006464]/15'
+                            : 'border-[#EAECF0] dark:border-[#2C3344] bg-white dark:bg-[#141720] hover:border-[#6CBE45]/60'
                         }`}
                       >
                         <label className="p-4 cursor-pointer flex items-start justify-between gap-3">
@@ -1102,14 +1128,14 @@ export const CheckoutPage: React.FC = () => {
                                 setPaymentMode('split');
                                 setErrors({});
                               }}
-                              className="mt-1"
+                              className="mt-1 accent-[#006464]"
                             />
                             <div className="space-y-1">
-                              <span className="font-semibold text-sm text-slate-900 flex items-center gap-2">
-                                <Layers className="w-4 h-4 text-[#0F4C5C]" />
+                              <span className="font-semibold text-sm text-[#292933] dark:text-[#F8FAFC] flex items-center gap-2">
+                                <Layers className="w-4 h-4 text-[#006464] dark:text-[#ACEC98]" />
                                 <span>{t('store.checkout.splitToggle')}</span>
                               </span>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                                 {lang === 'ar'
                                   ? 'ادفع جزءًا مقدمًا عبر المحفظة الإلكترونية والباقي نقدًا عند الاستلام، أو قسّم المبلغ بين وسيلتين.'
                                   : 'Pay part via local wallet and the rest on delivery, or split across two wallets.'}
@@ -1119,15 +1145,15 @@ export const CheckoutPage: React.FC = () => {
                         </label>
 
                         {paymentMode === 'split' && (
-                          <div className="px-4 pb-5 pt-2 border-t border-slate-200/80 space-y-4">
+                          <div className="px-4 pb-5 pt-3 border-t border-[#EAECF0] dark:border-[#2C3344] space-y-4">
                             <div className="flex flex-wrap items-center gap-2 text-xs">
-                              <span className="text-slate-500">
+                              <span className="text-[#667085] dark:text-[#94A3B8]">
                                 {lang === 'ar' ? 'توزيع سريع:' : 'Quick split:'}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => applySplitPreset(Math.floor(totalYER / 2))}
-                                className="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:border-[#0F4C5C] text-slate-700 font-medium"
+                                className="px-2.5 py-1 rounded-md border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#1B202C] hover:border-[#006464] dark:hover:border-[#6CBE45] text-[#292933] dark:text-[#CBD5E1] font-medium"
                               >
                                 50% / 50%
                               </button>
@@ -1135,7 +1161,7 @@ export const CheckoutPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => applySplitPreset(totalYER - 5000)}
-                                  className="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:border-[#0F4C5C] text-slate-700 font-medium tabular-nums"
+                                  className="px-2.5 py-1 rounded-md border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#1B202C] hover:border-[#006464] dark:hover:border-[#6CBE45] text-[#292933] dark:text-[#CBD5E1] font-medium tabular-nums"
                                 >
                                   {lang === 'ar'
                                     ? 'عربون 5,000 ر.ي بالثانية'
@@ -1145,18 +1171,19 @@ export const CheckoutPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={handleAutoBalanceSplit}
-                                className="px-2.5 py-1 rounded-md bg-[#0F4C5C]/10 hover:bg-[#0F4C5C]/15 text-[#0F4C5C] font-semibold"
+                                className="px-2.5 py-1 rounded-md bg-[#E9F5E3] dark:bg-[#006464]/35 hover:bg-[#6CBE45]/25 text-[#006464] dark:text-[#ACEC98] font-semibold"
                               >
                                 {t('store.checkout.autoBalance')}
                               </button>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <div className="bg-white p-3.5 rounded-lg border border-slate-200 space-y-2">
-                                <label className="block text-xs font-semibold text-slate-700">
+                              <div className="bg-white dark:bg-[#1B202C] p-3.5 rounded-lg border border-[#EAECF0] dark:border-[#2C3344] space-y-2">
+                                <label className="block text-xs font-semibold text-[#292933] dark:text-[#F8FAFC]">
                                   {t('store.checkout.splitMethod1')} (YER)
                                 </label>
                                 <CustomSelect
+                                  variant="store"
                                   ariaLabel={t('store.checkout.splitMethod1')}
                                   size="sm"
                                   mobileBottomSheet={false}
@@ -1187,15 +1214,16 @@ export const CheckoutPage: React.FC = () => {
                                   min={1}
                                   value={splitAmount1}
                                   onChange={(e) => setSplitAmount1(e.target.value)}
-                                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm tabular-nums bg-white font-semibold"
+                                  className="w-full px-3 py-2 rounded-lg border border-[#D0D5DD] dark:border-[#2C3344] text-sm tabular-nums bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] font-semibold"
                                 />
                               </div>
 
-                              <div className="bg-white p-3.5 rounded-lg border border-slate-200 space-y-2">
-                                <label className="block text-xs font-semibold text-slate-700">
+                              <div className="bg-white dark:bg-[#1B202C] p-3.5 rounded-lg border border-[#EAECF0] dark:border-[#2C3344] space-y-2">
+                                <label className="block text-xs font-semibold text-[#292933] dark:text-[#F8FAFC]">
                                   {t('store.checkout.splitMethod2')} (YER)
                                 </label>
                                 <CustomSelect
+                                  variant="store"
                                   ariaLabel={t('store.checkout.splitMethod2')}
                                   size="sm"
                                   mobileBottomSheet={false}
@@ -1226,20 +1254,20 @@ export const CheckoutPage: React.FC = () => {
                                   min={1}
                                   value={splitAmount2}
                                   onChange={(e) => setSplitAmount2(e.target.value)}
-                                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm tabular-nums bg-white font-semibold"
+                                  className="w-full px-3 py-2 rounded-lg border border-[#D0D5DD] dark:border-[#2C3344] text-sm tabular-nums bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] font-semibold"
                                 />
                               </div>
                             </div>
 
                             {splitElectronicNetwork && (
-                              <div className="bg-white rounded-lg border border-slate-200 p-3.5 space-y-3 text-xs">
+                              <div className="bg-white dark:bg-[#1B202C] rounded-lg border border-[#EAECF0] dark:border-[#2C3344] p-3.5 space-y-3 text-xs">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                   <div>
-                                    <span className="text-slate-500 block">
+                                    <span className="text-[#667085] dark:text-[#94A3B8] block">
                                       {splitElectronicNetwork.name}
                                     </span>
                                     <span
-                                      className="font-mono font-bold text-slate-900 tabular-nums"
+                                      className="font-mono font-bold text-[#292933] dark:text-[#F8FAFC] tabular-nums"
                                       dir="ltr"
                                     >
                                       {extractAccountNumber(splitElectronicNetwork.accountHint)}
@@ -1262,7 +1290,7 @@ export const CheckoutPage: React.FC = () => {
                                         }
                                       }}
                                       placeholder={t('store.checkout.transferRefPlaceholder')}
-                                      className="px-2.5 py-1.5 rounded border border-slate-300 text-xs font-mono w-full sm:w-44"
+                                      className="px-2.5 py-1.5 rounded border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] text-xs font-mono w-full sm:w-44"
                                     />
                                     <button
                                       type="button"
@@ -1272,7 +1300,7 @@ export const CheckoutPage: React.FC = () => {
                                           'split-acct'
                                         )
                                       }
-                                      className="px-2.5 py-1.5 rounded border border-slate-300 hover:border-[#0F4C5C] text-xs font-semibold shrink-0"
+                                      className="px-2.5 py-1.5 rounded border border-[#D0D5DD] dark:border-[#2C3344] hover:border-[#006464] dark:hover:border-[#6CBE45] text-[#292933] dark:text-[#F8FAFC] text-xs font-semibold shrink-0"
                                     >
                                       {copiedId === 'split-acct'
                                         ? t('store.checkout.copiedAccount')
@@ -1281,9 +1309,9 @@ export const CheckoutPage: React.FC = () => {
                                   </div>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 hover:border-[#0F4C5C] bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
-                                    <Upload className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EAECF0] dark:border-[#2C3344]">
+                                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-dashed border-[#D0D5DD] dark:border-[#2C3344] hover:border-[#006464] dark:hover:border-[#6CBE45] bg-[#F7F8FA] dark:bg-[#141720] text-xs font-medium text-[#292933] dark:text-[#CBD5E1] cursor-pointer">
+                                    <Upload className="w-3.5 h-3.5 text-[#006464] dark:text-[#ACEC98]" />
                                     <span>{paymentReceiptName || t('store.checkout.transferReceiptLabel')}</span>
                                     <input
                                       type="file"
@@ -1293,9 +1321,10 @@ export const CheckoutPage: React.FC = () => {
                                     />
                                   </label>
 
-                                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                                  <label className="inline-flex items-center gap-1.5 text-xs text-[#475467] dark:text-[#CBD5E1] cursor-pointer">
                                     <input
                                       type="checkbox"
+                                      className="accent-[#006464]"
                                       checked={confirmLaterViaWhatsapp}
                                       onChange={(e) => {
                                         setConfirmLaterViaWhatsapp(e.target.checked);
@@ -1318,16 +1347,16 @@ export const CheckoutPage: React.FC = () => {
                               </div>
                             )}
 
-                            <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs flex flex-wrap justify-between items-center gap-2 tabular-nums">
-                              <span>
+                            <div className="p-3 rounded-lg bg-white dark:bg-[#1B202C] border border-[#EAECF0] dark:border-[#2C3344] text-xs flex flex-wrap justify-between items-center gap-2 tabular-nums">
+                              <span className="text-[#475467] dark:text-[#CBD5E1]">
                                 {t('store.checkout.splitSum')}:{' '}
-                                <strong>{formatPrice(splitSum)}</strong>
+                                <strong className="text-[#292933] dark:text-[#F8FAFC]">{formatPrice(splitSum)}</strong>
                               </span>
                               <span
                                 className={
                                   Math.abs(splitRemaining) > 0.01
-                                    ? 'text-red-600 font-semibold'
-                                    : 'text-emerald-700 font-semibold'
+                                    ? 'text-red-600 dark:text-red-400 font-semibold'
+                                    : 'text-[#039D55] dark:text-[#ACEC98] font-semibold'
                                 }
                               >
                                 {Math.abs(splitRemaining) <= 0.01
@@ -1344,14 +1373,14 @@ export const CheckoutPage: React.FC = () => {
                   </div>
 
                   {errors.split && (
-                    <p className="text-xs sm:text-sm font-medium text-red-600 flex items-center gap-1.5">
+                    <p className="text-xs sm:text-sm font-medium text-red-600 dark:text-red-400 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>{errors.split}</span>
                     </p>
                   )}
 
                   {errors.epaymentProof && (
-                    <p className="text-xs sm:text-sm font-medium text-red-600 flex items-center gap-1.5">
+                    <p className="text-xs sm:text-sm font-medium text-red-600 dark:text-red-400 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>{errors.epaymentProof}</span>
                     </p>
@@ -1370,22 +1399,24 @@ export const CheckoutPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div className="space-y-1.5">
-                    <h2 className="font-display font-bold text-xl text-slate-900">
+                    <h2 className="font-display font-bold text-xl text-[#292933] dark:text-[#F8FAFC]">
                       {t('store.checkout.wizard.step4Title')}
                     </h2>
-                    <p className="text-sm text-slate-600">{t('store.checkout.wizard.step4Subtitle')}</p>
+                    <p className="text-sm text-[#475467] dark:text-[#CBD5E1]">
+                      {t('store.checkout.wizard.step4Subtitle')}
+                    </p>
                   </div>
 
                   {/* Stock Verification Control Banner */}
                   <div
                     className={`rounded-xl border p-3.5 text-xs sm:text-sm flex items-center gap-2.5 ${
                       isStockVerified
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                        : 'bg-red-50 border-red-200 text-red-800'
+                        ? 'bg-[#E9F5E3] dark:bg-[#006464]/25 border-[#6CBE45]/45 text-[#006464] dark:text-[#ACEC98]'
+                        : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/60 text-red-800 dark:text-red-300'
                     }`}
                   >
                     {isStockVerified ? (
-                      <PackageCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                      <PackageCheck className="w-5 h-5 text-[#039D55] dark:text-[#6CBE45] shrink-0" />
                     ) : (
                       <AlertTriangle className="w-5 h-5 text-red-600 shrink-0" />
                     )}
@@ -1399,65 +1430,65 @@ export const CheckoutPage: React.FC = () => {
                   {/* Structured Review Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Fulfillment & Recipient */}
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
-                        <span className="text-xs font-bold text-slate-700">
+                    <div className="rounded-xl bg-[#F7F8FA] dark:bg-[#141720] border border-[#EAECF0] dark:border-[#2C3344] p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#EAECF0] dark:border-[#2C3344] pb-2">
+                        <span className="text-xs font-bold text-[#292933] dark:text-[#F8FAFC]">
                           {t('store.checkout.contactSection')}
                         </span>
                         <button
                           type="button"
                           onClick={() => jumpToStep(2)}
-                          className="text-xs font-semibold text-[#0F4C5C] hover:underline"
+                          className="text-xs font-semibold text-[#006464] dark:text-[#ACEC98] hover:underline"
                         >
                           {t('store.checkout.wizard.editBtn')}
                         </button>
                       </div>
                       <dl className="space-y-1.5 text-xs">
                         <div>
-                          <dt className="text-slate-500">{t('store.checkout.deliveryMethod')}</dt>
-                          <dd className="font-semibold text-slate-900">
+                          <dt className="text-[#667085] dark:text-[#94A3B8]">{t('store.checkout.deliveryMethod')}</dt>
+                          <dd className="font-semibold text-[#292933] dark:text-[#F8FAFC]">
                             {deliveryMethod === 'pickup'
                               ? t('store.checkout.deliveryPickup')
                               : t('store.checkout.deliveryHome')}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-slate-500">{t('booking.fields.patientName')}</dt>
-                          <dd className="font-semibold text-slate-900">{customerName}</dd>
+                          <dt className="text-[#667085] dark:text-[#94A3B8]">{t('booking.fields.patientName')}</dt>
+                          <dd className="font-semibold text-[#292933] dark:text-[#F8FAFC]">{customerName}</dd>
                         </div>
                         <div>
-                          <dt className="text-slate-500">{t('booking.fields.phone')}</dt>
-                          <dd className="font-mono text-slate-800" dir="ltr">
+                          <dt className="text-[#667085] dark:text-[#94A3B8]">{t('booking.fields.phone')}</dt>
+                          <dd className="font-mono text-[#292933] dark:text-[#CBD5E1]" dir="ltr">
                             {phone}
                           </dd>
                         </div>
                         {deliveryMethod === 'delivery' && address && (
                           <div>
-                            <dt className="text-slate-500">{t('store.checkout.address')}</dt>
-                            <dd className="text-slate-800">{address}</dd>
+                            <dt className="text-[#667085] dark:text-[#94A3B8]">{t('store.checkout.address')}</dt>
+                            <dd className="text-[#292933] dark:text-[#CBD5E1]">{address}</dd>
                           </div>
                         )}
                       </dl>
                     </div>
 
                     {/* Payment Recap */}
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
-                        <span className="text-xs font-bold text-slate-700">
+                    <div className="rounded-xl bg-[#F7F8FA] dark:bg-[#141720] border border-[#EAECF0] dark:border-[#2C3344] p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#EAECF0] dark:border-[#2C3344] pb-2">
+                        <span className="text-xs font-bold text-[#292933] dark:text-[#F8FAFC]">
                           {t('store.checkout.paymentSection')}
                         </span>
                         <button
                           type="button"
                           onClick={() => jumpToStep(3)}
-                          className="text-xs font-semibold text-[#0F4C5C] hover:underline"
+                          className="text-xs font-semibold text-[#006464] dark:text-[#ACEC98] hover:underline"
                         >
                           {t('store.checkout.wizard.editBtn')}
                         </button>
                       </div>
                       <dl className="space-y-1.5 text-xs">
                         <div>
-                          <dt className="text-slate-500">{t('store.checkout.paymentSection')}</dt>
-                          <dd className="font-semibold text-slate-900">
+                          <dt className="text-[#667085] dark:text-[#94A3B8]">{t('store.checkout.paymentSection')}</dt>
+                          <dd className="font-semibold text-[#292933] dark:text-[#F8FAFC]">
                             {paymentMode === 'cod'
                               ? codLabel
                               : paymentMode === 'epayment'
@@ -1466,7 +1497,7 @@ export const CheckoutPage: React.FC = () => {
                           </dd>
                         </div>
                         {paymentMode === 'split' && (
-                          <div className="space-y-0.5 text-slate-700 tabular-nums">
+                          <div className="space-y-0.5 text-[#475467] dark:text-[#CBD5E1] tabular-nums">
                             <div>
                               {splitMethod1}: <strong>{formatPrice(num1)}</strong>
                             </div>
@@ -1477,8 +1508,8 @@ export const CheckoutPage: React.FC = () => {
                         )}
                         {paymentMode !== 'cod' && (
                           <div>
-                            <dt className="text-slate-500">{t('store.checkout.transferRefLabel')}</dt>
-                            <dd className="font-mono font-semibold text-[#0F4C5C]">
+                            <dt className="text-[#667085] dark:text-[#94A3B8]">{t('store.checkout.transferRefLabel')}</dt>
+                            <dd className="font-mono font-semibold text-[#006464] dark:text-[#ACEC98]">
                               {paymentReference.trim() ||
                                 (paymentReceiptName
                                   ? paymentReceiptName
@@ -1495,9 +1526,9 @@ export const CheckoutPage: React.FC = () => {
                   </div>
 
                   {/* Collection note & fail toggle */}
-                  <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <div className="pt-2 border-t border-[#EAECF0] dark:border-[#2C3344] flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] dark:text-[#94A3B8]">
                     <span>{localizedConfig.payment.collectionNote}</span>
-                    <label className="inline-flex items-center gap-1.5 text-slate-500 hover:text-red-700 cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 text-[#667085] dark:text-[#94A3B8] hover:text-red-700 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={simulateFail}
@@ -1508,7 +1539,7 @@ export const CheckoutPage: React.FC = () => {
                   </div>
 
                   {/* Quick Policy Links Notice */}
-                  <div className="rounded-xl bg-sky-50/70 border border-sky-200/80 px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <div className="rounded-xl bg-[#ECF8F1] dark:bg-[#006464]/20 border border-[#6CBE45]/35 dark:border-[#6CBE45]/40 px-4 py-3 text-xs text-[#475467] dark:text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>
                       {lang === 'ar'
                         ? 'بإتمام الطلب فإنك توافق على:'
@@ -1516,28 +1547,28 @@ export const CheckoutPage: React.FC = () => {
                     </span>
                     <Link
                       to="/store/policies/shipping"
-                      className="font-bold text-[#0F4C5C] hover:text-[#0284C7] underline"
+                      className="font-bold text-[#006464] dark:text-[#ACEC98] hover:underline underline"
                     >
                       {lang === 'ar' ? 'الشحن والتوصيل' : 'Shipping & Delivery'}
                     </Link>
                     <span aria-hidden="true">·</span>
                     <Link
                       to="/store/policies/returns"
-                      className="font-bold text-[#0F4C5C] hover:text-[#0284C7] underline"
+                      className="font-bold text-[#006464] dark:text-[#ACEC98] hover:underline underline"
                     >
                       {lang === 'ar' ? 'الاستبدال والاسترجاع' : 'Returns & Exchanges'}
                     </Link>
                     <span aria-hidden="true">·</span>
                     <Link
                       to="/store/policies/privacy"
-                      className="font-bold text-[#0F4C5C] hover:text-[#0284C7] underline"
+                      className="font-bold text-[#006464] dark:text-[#ACEC98] hover:underline underline"
                     >
                       {lang === 'ar' ? 'الخصوصية' : 'Privacy'}
                     </Link>
                     <span aria-hidden="true">·</span>
                     <Link
                       to="/store/policies/terms"
-                      className="font-bold text-[#0F4C5C] hover:text-[#0284C7] underline"
+                      className="font-bold text-[#006464] dark:text-[#ACEC98] hover:underline underline"
                     >
                       {lang === 'ar' ? 'الشروط والأحكام' : 'Terms'}
                     </Link>
@@ -1547,13 +1578,13 @@ export const CheckoutPage: React.FC = () => {
             </AnimatePresence>
 
             {/* Step Footer Controls */}
-            <div className="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#EAECF0] dark:border-[#2C3344] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
               <div className="w-full sm:w-auto">
                 {currentStep > 1 && (
                   <button
                     type="button"
                     onClick={goToPrevStep}
-                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#141720] hover:bg-[#F7F8FA] dark:hover:bg-[#1B202C] text-[#292933] dark:text-[#CBD5E1] text-sm font-semibold transition-colors whitespace-nowrap"
                   >
                     <PrevArrow className="w-4 h-4" />
                     <span>{t('store.checkout.wizard.prevBtn')}</span>
@@ -1566,7 +1597,7 @@ export const CheckoutPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={goToNextStep}
-                    className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0F4C5C] hover:bg-[#093542] text-white text-sm font-semibold transition-colors shadow-xs"
+                    className="nodsec-btn-teal w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold shadow-xs whitespace-nowrap"
                   >
                     <span>{t('store.checkout.wizard.nextBtn')}</span>
                     <NextArrow className="w-4 h-4" />
@@ -1575,7 +1606,7 @@ export const CheckoutPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting || !isStockVerified}
-                    className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-[#0F4C5C] hover:bg-[#093542] disabled:opacity-60 text-white text-sm font-semibold transition-colors shadow-xs"
+                    className="nodsec-btn-primary w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl disabled:opacity-60 text-sm font-bold shadow-xs whitespace-nowrap"
                   >
                     {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>{t('store.checkout.placeOrder')}</span>
@@ -1587,15 +1618,15 @@ export const CheckoutPage: React.FC = () => {
         </div>
 
         {/* Sticky Live Order Summary Sidebar */}
-        <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 space-y-5 lg:sticky lg:top-24 shadow-xs">
-          <h2 className="font-display font-bold text-lg text-slate-900 border-b border-slate-100 pb-3">
+        <aside className="lg:col-span-4 bg-white dark:bg-[#1B202C] rounded-2xl border border-[#EAECF0] dark:border-[#2C3344] p-6 space-y-5 lg:sticky lg:top-24 shadow-xs">
+          <h2 className="font-display font-bold text-lg text-[#292933] dark:text-[#F8FAFC] border-b border-[#EAECF0] dark:border-[#2C3344] pb-3">
             {t('booking.summaryTitle')}
           </h2>
 
           {deliveryMethod === 'delivery' && (
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+            <div className="p-3 rounded-lg bg-[#F7F8FA] dark:bg-[#141720] border border-[#EAECF0] dark:border-[#2C3344] space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-slate-700">
+                <span className="font-medium text-[#292933] dark:text-[#CBD5E1]">
                   {remainingForFreeDelivery === 0
                     ? lang === 'ar'
                       ? 'تم تفعيل التوصيل المجاني'
@@ -1604,14 +1635,14 @@ export const CheckoutPage: React.FC = () => {
                       ? `أضف ${formatPrice(remainingForFreeDelivery)} للتوصيل المجاني`
                       : `Add ${formatPrice(remainingForFreeDelivery)} for free delivery`}
                 </span>
-                <span className="font-mono text-[#0F4C5C] font-semibold tabular-nums">
+                <span className="font-mono text-[#006464] dark:text-[#ACEC98] font-semibold tabular-nums">
                   {freeDeliveryProgress}%
                 </span>
               </div>
-              <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-[#EAECF0] dark:bg-[#2C3344] rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-300 ${
-                    remainingForFreeDelivery === 0 ? 'bg-emerald-600' : 'bg-[#0F4C5C]'
+                    remainingForFreeDelivery === 0 ? 'bg-[#039D55]' : 'bg-[#006464]'
                   }`}
                   style={{ width: `${freeDeliveryProgress}%` }}
                 />
@@ -1619,7 +1650,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
           )}
 
-          <ul className="space-y-2.5 text-xs divide-y divide-slate-100">
+          <ul className="space-y-2.5 text-xs divide-y divide-[#EAECF0] dark:divide-[#2C3344]">
             {cart.map((item) => {
               const p = products.find((x) => x.id === item.productId);
               if (!p) return null;
@@ -1628,10 +1659,10 @@ export const CheckoutPage: React.FC = () => {
                   key={`${item.productId}-${item.selectedOption || ''}`}
                   className="pt-2 flex justify-between gap-2"
                 >
-                  <span className="text-slate-700">
-                    {p.name} × <strong className="tabular-nums">{item.quantity}</strong>
+                  <span className="text-[#475467] dark:text-[#CBD5E1]">
+                    {p.name} × <strong className="tabular-nums text-[#292933] dark:text-[#F8FAFC]">{item.quantity}</strong>
                   </span>
-                  <span className="font-semibold text-slate-900 tabular-nums shrink-0">
+                  <span className="font-semibold text-[#292933] dark:text-[#F8FAFC] tabular-nums shrink-0">
                     {formatPrice(p.priceYER * item.quantity)}
                   </span>
                 </li>
@@ -1639,13 +1670,13 @@ export const CheckoutPage: React.FC = () => {
             })}
           </ul>
 
-          <div className="pt-3 border-t border-slate-200 space-y-2 text-sm">
+          <div className="pt-3 border-t border-[#EAECF0] dark:border-[#2C3344] space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-600">{t('store.cart.subtotal')}</span>
-              <span className="tabular-nums">{formatPrice(cartSubtotalYER)}</span>
+              <span className="text-[#667085] dark:text-[#94A3B8]">{t('store.cart.subtotal')}</span>
+              <span className="tabular-nums text-[#292933] dark:text-[#F8FAFC]">{formatPrice(cartSubtotalYER)}</span>
             </div>
             {appliedCoupon && couponDiscountYER > 0 && (
-              <div className="flex justify-between text-emerald-700 font-medium">
+              <div className="flex justify-between text-[#039D55] dark:text-[#ACEC98] font-medium">
                 <span>
                   {lang === 'ar'
                     ? `خصم الكوبون (${appliedCoupon.code})`
@@ -1655,22 +1686,22 @@ export const CheckoutPage: React.FC = () => {
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-slate-600">{t('store.cart.deliveryFee')}</span>
-              <span className="tabular-nums">
+              <span className="text-[#667085] dark:text-[#94A3B8]">{t('store.cart.deliveryFee')}</span>
+              <span className="tabular-nums text-[#292933] dark:text-[#F8FAFC]">
                 {deliveryFee === 0 ? t('store.cart.freeDelivery') : formatPrice(deliveryFee)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">{t('store.checkout.paymentFeeLabel')}</span>
-              <span className="tabular-nums">
+              <span className="text-[#667085] dark:text-[#94A3B8]">{t('store.checkout.paymentFeeLabel')}</span>
+              <span className="tabular-nums text-[#292933] dark:text-[#F8FAFC]">
                 {paymentFee === 0 ? t('store.checkout.freeLabel') : formatPrice(paymentFee)}
               </span>
             </div>
 
             {/* Compact Coupon Control inside Checkout Sidebar */}
-            <div className="pt-2 border-t border-slate-100 space-y-1.5">
+            <div className="pt-2 border-t border-[#EAECF0] dark:border-[#2C3344] space-y-1.5">
               {appliedCoupon ? (
-                <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#E9F5E3] dark:bg-[#006464]/30 border border-[#6CBE45]/45 text-xs text-[#006464] dark:text-[#ACEC98]">
                   <span className="font-mono font-bold inline-flex items-center gap-1" dir="ltr">
                     <Tag className="w-3 h-3" />
                     {appliedCoupon.code}
@@ -1681,7 +1712,7 @@ export const CheckoutPage: React.FC = () => {
                       clearCoupon();
                       setCouponMsg(null);
                     }}
-                    className="text-emerald-700 hover:text-red-600"
+                    className="text-[#006464] dark:text-[#ACEC98] hover:text-red-600"
                     aria-label={t('common.cancel')}
                   >
                     <X className="w-3.5 h-3.5" />
@@ -1698,7 +1729,7 @@ export const CheckoutPage: React.FC = () => {
                       if (couponMsg) setCouponMsg(null);
                     }}
                     placeholder={lang === 'ar' ? 'كوبون (مثال: NODISC20)' : 'Promo code'}
-                    className="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono uppercase"
+                    className="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-lg border border-[#D0D5DD] dark:border-[#2C3344] bg-white dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC] text-xs font-mono uppercase"
                   />
                   <button
                     type="button"
@@ -1707,24 +1738,24 @@ export const CheckoutPage: React.FC = () => {
                       setCouponMsg({ ok: res.ok, text: res.message });
                       if (res.ok) setCouponInput('');
                     }}
-                    className="min-h-[42px] px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-[#0F4C5C] text-white text-xs font-semibold shrink-0"
+                    className="min-h-[42px] px-3.5 py-2 rounded-lg bg-[#006464] hover:bg-[#004E4E] text-white text-xs font-semibold shrink-0 whitespace-nowrap"
                   >
                     {lang === 'ar' ? 'تطبيق' : 'Apply'}
                   </button>
                 </div>
               )}
               {couponMsg && !appliedCoupon && (
-                <p className={`text-[11px] ${couponMsg.ok ? 'text-emerald-700' : 'text-red-600'}`}>
+                <p className={`text-[11px] ${couponMsg.ok ? 'text-[#039D55] dark:text-[#ACEC98]' : 'text-red-600 dark:text-red-400'}`}>
                   {couponMsg.text}
                 </p>
               )}
             </div>
 
             {/* Loyalty Points & Wallet Credits Controls */}
-            <div className="pt-2 border-t border-slate-100 space-y-2 text-xs">
+            <div className="pt-2 border-t border-[#EAECF0] dark:border-[#2C3344] space-y-2 text-xs">
               {loyaltyPoints >= LOYALTY_MIN_REDEEM_POINTS && (
-                <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-emerald-50/75 border border-emerald-200/80 cursor-pointer">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-800 font-semibold">
+                <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#E9F5E3]/80 dark:bg-[#006464]/25 border border-[#6CBE45]/40 cursor-pointer">
+                  <span className="inline-flex items-center gap-1.5 text-[#006464] dark:text-[#ACEC98] font-semibold">
                     <Award className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {lang === 'ar'
@@ -1736,6 +1767,7 @@ export const CheckoutPage: React.FC = () => {
                   </span>
                   <input
                     type="checkbox"
+                    className="accent-[#006464]"
                     checked={redeemPointsEnabled}
                     onChange={toggleRedeemPoints}
                   />
@@ -1743,8 +1775,8 @@ export const CheckoutPage: React.FC = () => {
               )}
 
               {walletBalanceYER > 0 && (
-                <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-sky-50/75 border border-sky-200/80 cursor-pointer">
-                  <span className="inline-flex items-center gap-1.5 text-[#0F4C5C] font-semibold">
+                <label className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#ECF8F1] dark:bg-[#006464]/20 border border-[#6CBE45]/35 cursor-pointer">
+                  <span className="inline-flex items-center gap-1.5 text-[#006464] dark:text-[#ACEC98] font-semibold">
                     <Wallet className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {lang === 'ar'
@@ -1754,6 +1786,7 @@ export const CheckoutPage: React.FC = () => {
                   </span>
                   <input
                     type="checkbox"
+                    className="accent-[#006464]"
                     checked={useWalletEnabled}
                     onChange={toggleUseWallet}
                   />
@@ -1762,7 +1795,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {loyaltyDiscountYER > 0 && (
-              <div className="flex justify-between text-emerald-700 font-medium">
+              <div className="flex justify-between text-[#039D55] dark:text-[#ACEC98] font-medium">
                 <span>
                   {lang === 'ar'
                     ? `خصم نقاط الولاء (${pointsToRedeem})`
@@ -1773,39 +1806,39 @@ export const CheckoutPage: React.FC = () => {
             )}
 
             {walletDeductionYER > 0 && (
-              <div className="flex justify-between text-[#0F4C5C] font-medium">
+              <div className="flex justify-between text-[#006464] dark:text-[#ACEC98] font-medium">
                 <span>{lang === 'ar' ? 'المخصوم من المحفظة' : 'Wallet Deduction'}</span>
                 <span className="tabular-nums">-{formatPrice(walletDeductionYER)}</span>
               </div>
             )}
 
-            <div className="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-slate-100">
+            <div className="flex justify-between font-bold text-base text-[#292933] dark:text-[#F8FAFC] pt-2 border-t border-[#EAECF0] dark:border-[#2C3344]">
               <span>{t('store.cart.total')}</span>
-              <span className="text-[#0F4C5C] tabular-nums">{formatPrice(totalYER)}</span>
+              <span className="text-[#006464] dark:text-[#ACEC98] tabular-nums">{formatPrice(totalYER)}</span>
             </div>
-            <p className="text-[11px] font-semibold text-emerald-700 text-end">
+            <p className="text-[11px] font-semibold text-[#039D55] dark:text-[#ACEC98] text-end">
               +{earnedOrderPoints}{' '}
               {lang === 'ar' ? 'نقطة ولاء ستُضاف لحسابك' : 'loyalty points will be added'}
             </p>
           </div>
 
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs space-y-1.5">
+          <div className="p-3 rounded-lg bg-[#F7F8FA] dark:bg-[#141720] border border-[#EAECF0] dark:border-[#2C3344] text-xs space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500 flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-[#0F4C5C]" />
+              <span className="text-[#667085] dark:text-[#94A3B8] flex items-center gap-1.5">
+                <CreditCard className="w-3.5 h-3.5 text-[#006464] dark:text-[#ACEC98]" />
                 <span>{t('store.checkout.paymentSection')}:</span>
               </span>
               {maxReachedStep >= 3 && currentStep !== 3 && (
                 <button
                   type="button"
                   onClick={() => jumpToStep(3)}
-                  className="text-[11px] font-semibold text-[#0F4C5C] hover:underline"
+                  className="text-[11px] font-semibold text-[#006464] dark:text-[#ACEC98] hover:underline"
                 >
                   {t('store.checkout.wizard.editBtn')}
                 </button>
               )}
             </div>
-            <strong className="text-slate-900 block">
+            <strong className="text-[#292933] dark:text-[#F8FAFC] block">
               {paymentMode === 'cod'
                 ? codLabel
                 : paymentMode === 'epayment'
@@ -1813,7 +1846,7 @@ export const CheckoutPage: React.FC = () => {
                   : t('store.checkout.splitToggle')}
             </strong>
             {paymentMode !== 'cod' && paymentReference.trim() && (
-              <span className="text-[#0284C7] font-mono block" dir="ltr">
+              <span className="text-[#006464] dark:text-[#ACEC98] font-mono block" dir="ltr">
                 Ref: {paymentReference.trim()}
               </span>
             )}

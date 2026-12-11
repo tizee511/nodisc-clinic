@@ -4,11 +4,15 @@ import {
   ArrowLeft,
   ArrowRight,
   Banknote,
+  CheckCircle2,
   ExternalLink,
   Lock,
   Mail,
+  MessageSquareHeart,
   Phone,
   ShieldCheck,
+  Truck,
+  Wallet,
 } from 'lucide-react';
 import { siteConfig } from '../../config/siteConfig';
 import { useLanguage } from '../../context/LanguageContext';
@@ -22,59 +26,97 @@ export const StoreFooter: React.FC = () => {
   const { currencyCode, setCurrencyCode } = useClinic();
   const BackIcon = isRTL ? ArrowRight : ArrowLeft;
 
+  const trustBlocks = [
+    {
+      icon: CheckCircle2,
+      title: lang === 'ar' ? 'منتجات أصلية 100%' : '100% Authentic Products',
+      desc: lang === 'ar' ? 'مصادر معتمدة وتخزين قياسي' : 'Certified sources & proper storage',
+    },
+    {
+      icon: Truck,
+      title: lang === 'ar' ? 'توصيل سريع وآمن' : 'Fast & Safe Delivery',
+      desc: lang === 'ar' ? 'تغليف محكم حتى باب المنزل' : 'Insulated packaging to your door',
+    },
+    {
+      icon: MessageSquareHeart,
+      title: lang === 'ar' ? 'إشراف صيدلاني' : 'Pharmacist Supervision',
+      desc: lang === 'ar' ? 'مراجعة الوصفات والاستشارات' : 'Rx review & clinical guidance',
+    },
+    {
+      icon: Wallet,
+      title: lang === 'ar' ? 'دفع مرن وآمن' : 'Flexible & Secure Pay',
+      desc: lang === 'ar' ? 'محافظ إلكترونية وعند الاستلام' : 'Yemeni e-wallets & Cash on Delivery',
+    },
+  ];
+
   return (
-    <footer className="bg-[#06222B] text-slate-300 border-t border-[#0F4C5C]/40 mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Column 1: Store Identity & Settings */}
-          <div className="space-y-4">
-            <Link
-              to="/store"
-              className="inline-flex items-center gap-2.5 bg-white px-3.5 py-2 rounded-xl"
-            >
+    <footer className="relative m-0 mt-auto w-full bg-[#292933] dark:bg-[#11131A] pt-9 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-[calc(2rem+env(safe-area-inset-bottom))] text-white">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#6CBE45] via-[#006464] to-[#6CBE45]"
+      />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Top 4 Trust Blocks */}
+        <div className="grid grid-cols-2 gap-3 border-b border-[#344054] pb-7 lg:grid-cols-4">
+          {trustBlocks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-start transition-colors hover:border-[#6CBE45]/45 hover:bg-white/[0.06]"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6CBE45]/15 text-[#6CBE45]">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-white">{item.title}</p>
+                  <p className="mt-0.5 text-[11px] text-[#98A2B3] line-clamp-1">{item.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Main 4 Footer Columns */}
+        <div className="grid grid-cols-1 gap-8 border-b border-[#344054] py-8 text-start sm:grid-cols-2 lg:grid-cols-4">
+          {/* Column 1: Brand + Contact + Currency/Language */}
+          <div>
+            <Link to="/store" className="inline-flex items-center gap-3 group">
               <StoreLogoBadge size="md" tone="light" />
-              <span className="flex flex-col leading-tight min-w-0">
-                <span className="font-display font-bold text-sm sm:text-base text-slate-900 whitespace-nowrap">
-                  {lang === 'ar' ? 'متجر نوديسك' : 'NODISC Store'}
+              <div>
+                <span className="block text-lg font-black text-white">
+                  {lang === 'ar' ? 'متجر نوديسك كلينك' : 'NODISC Store'}
                 </span>
-                <span className="text-[10.5px] font-medium text-[#0F4C5C] whitespace-nowrap">
-                  {lang === 'ar' ? 'صيدلية نوديسك' : 'NODISC Pharmacy'}
+                <span className="block text-[11px] font-bold text-[#6CBE45]">
+                  {lang === 'ar' ? 'صيدلية ورعاية صحية متكاملة' : 'Complete Pharmacy & Healthcare'}
                 </span>
-              </span>
+              </div>
             </Link>
 
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="mt-3.5 text-xs leading-relaxed text-[#D0D5DD]">
               {lang === 'ar'
-                ? 'متجر صيدلاني متخصص يوفر الدعامات الطبية، أجهزة العلاج الطبيعي، الفيتامينات والمكملات، ومستلزمات العناية بالبشرة والأم والطفل بإشراف صيدلاني موثوق.'
-                : 'Dedicated pharmacy and medical store offering spine supports, physiotherapy devices, supplements, skincare, and mother & baby care.'}
+                ? 'متجر صيدلاني متخصص يوفر الدعامات الطبية، أجهزة العلاج الطبيعي، الفيتامينات والمكملات، ومستلزمات العناية بإشراف فريق نوديسك كلينك.'
+                : 'Dedicated pharmacy store offering spine supports, physiotherapy equipment, supplements, and daily wellness care.'}
             </p>
 
-            <div className="flex items-start gap-2 rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-xs text-sky-100/90 leading-relaxed">
-              <ShieldCheck className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
-              <span>
-                {lang === 'ar'
-                  ? 'جميع المنتجات تخضع للمراجعة الصيدلانية ومعايير السلامة المعتمدة.'
-                  : 'All store products undergo pharmacist verification and quality standards.'}
-              </span>
-            </div>
-
-            <div className="space-y-1.5 text-xs text-slate-300">
+            <div className="mt-4 space-y-2 text-xs text-[#D0D5DD]">
               {localizedConfig.contact.phones[0] && (
                 <a
                   href={`tel:${localizedConfig.contact.phones[0].value.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-2 hover:text-sky-300 transition-colors"
+                  className="flex items-center gap-2 hover:text-[#6CBE45] transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                  <span className="font-mono tabular-nums" dir="ltr">
+                  <Phone className="w-3.5 h-3.5 text-[#6CBE45] shrink-0" />
+                  <span className="font-mono font-tabular" dir="ltr">
                     {localizedConfig.contact.phones[0].value}
                   </span>
                 </a>
               )}
               <a
                 href={`mailto:${localizedConfig.contact.email}`}
-                className="flex items-center gap-2 hover:text-sky-300 transition-colors"
+                className="flex items-center gap-2 hover:text-[#6CBE45] transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-[#6CBE45] shrink-0" />
                 <span className="font-mono" dir="ltr">
                   {localizedConfig.contact.email}
                 </span>
@@ -84,40 +126,41 @@ export const StoreFooter: React.FC = () => {
                   href={localizedConfig.contact.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 mt-1 rounded bg-emerald-900/50 hover:bg-emerald-800/70 border border-emerald-700/60 text-emerald-200 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#006464]/50 hover:bg-[#006464] border border-[#6CBE45]/35 text-[#ACEC98] transition-colors"
                 >
-                  <span>{lang === 'ar' ? 'واتساب طلبات الصيدلية' : 'Pharmacy WhatsApp'}</span>
+                  <span>{lang === 'ar' ? 'واتساب الصيدلية' : 'Pharmacy WhatsApp'}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>
 
-            <div className="pt-2 space-y-2">
+            <div className="mt-4 pt-3 border-t border-white/10 space-y-2">
               <div className="flex items-center gap-2 text-xs">
-                <label htmlFor="store-footer-currency" className="text-slate-400">
-                  {t('common.currencyLabel')}:
-                </label>
+                <span className="text-[#98A2B3] shrink-0">{t('common.currencyLabel')}:</span>
                 <CustomSelect
                   id="store-footer-currency"
                   ariaLabel={t('common.currencyLabel')}
                   size="sm"
+                  variant="store"
                   mobileBottomSheet={false}
                   value={currencyCode}
                   onChange={setCurrencyCode}
-                  options={Object.entries(siteConfig.currency.exchangeRatesFromYER).map(([code, info]) => ({
-                    value: code,
-                    label: info.label,
-                  }))}
-                  className="min-w-[145px]"
-                  triggerClassName="!bg-slate-900/90 !border-slate-700 !text-white hover:!border-sky-400 min-h-[34px] py-1 px-2.5 text-xs rounded-lg"
+                  options={Object.entries(siteConfig.currency.exchangeRatesFromYER).map(
+                    ([code, info]) => ({
+                      value: code,
+                      label: info.label,
+                    })
+                  )}
+                  className="min-w-[140px]"
+                  triggerClassName="!bg-white/10 !border-white/20 !text-white hover:!border-[#6CBE45] min-h-[32px] py-1 px-2.5 text-xs rounded-lg"
                 />
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-slate-400">{t('nav.languageLabel')}:</span>
+                <span className="text-[#98A2B3] shrink-0">{t('nav.languageLabel')}:</span>
                 <button
                   type="button"
                   onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-                  className="bg-slate-900/80 hover:bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white transition-colors"
+                  className="bg-white/10 hover:bg-[#6CBE45] border border-white/15 rounded-lg px-2.5 py-1 text-xs font-bold text-white transition-colors"
                 >
                   {lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
                 </button>
@@ -125,26 +168,26 @@ export const StoreFooter: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: Store Main Groups */}
+          {/* Column 2: Store Categories */}
           <div>
-            <h3 className="font-display font-bold text-white text-sm mb-4">
-              {lang === 'ar' ? 'المجموعات الرئيسية للمتجر' : 'Store Categories'}
+            <h3 className="text-sm font-extrabold text-white mb-4">
+              {lang === 'ar' ? 'أقسام المتجر' : 'Store Categories'}
             </h3>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#D0D5DD]">
               {storeMainSections.map((sec) => (
                 <li key={sec.id}>
                   <Link
                     to={`/store/category/${sec.slug}`}
-                    className="hover:text-sky-300 transition-colors"
+                    className="hover:text-[#6CBE45] transition-colors"
                   >
-                    {sec.nameAr}
+                    {lang === 'ar' ? sec.nameAr : sec.nameEn}
                   </Link>
                 </li>
               ))}
               <li>
                 <Link
                   to="/store/category/all"
-                  className="text-sky-300 hover:text-white font-semibold transition-colors"
+                  className="text-[#ACEC98] hover:text-white font-bold transition-colors"
                 >
                   {t('store.allProducts')}
                 </Link>
@@ -152,40 +195,40 @@ export const StoreFooter: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 3: Store Quick Shopping Links */}
+          {/* Column 3: Shopping Links */}
           <div>
-            <h3 className="font-display font-bold text-white text-sm mb-4">
+            <h3 className="text-sm font-extrabold text-white mb-4">
               {lang === 'ar' ? 'روابط التسوق السريعة' : 'Shopping Links'}
             </h3>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#D0D5DD]">
               <li>
-                <Link to="/store" className="hover:text-sky-300 transition-colors">
-                  {lang === 'ar' ? 'الصفحة الرئيسية للمتجر' : 'Store Home'}
+                <Link to="/store" className="hover:text-[#6CBE45] transition-colors">
+                  {lang === 'ar' ? 'رئيسية المتجر' : 'Store Home'}
                 </Link>
               </li>
               <li>
-                <Link to="/store/offers" className="hover:text-sky-300 transition-colors">
+                <Link to="/store/offers" className="hover:text-[#6CBE45] transition-colors">
                   {t('nav.offers')}
                 </Link>
               </li>
               <li>
-                <Link to="/store/wishlist" className="hover:text-sky-300 transition-colors">
-                  {lang === 'ar' ? 'القائمة المفضلة' : 'Favorites Wishlist'}
+                <Link to="/store/wishlist" className="hover:text-[#6CBE45] transition-colors">
+                  {lang === 'ar' ? 'المفضلة' : 'Favorites Wishlist'}
                 </Link>
               </li>
               <li>
-                <Link to="/store/prescription" className="hover:text-sky-300 transition-colors">
+                <Link to="/store/prescription" className="hover:text-[#6CBE45] transition-colors">
                   {t('nav.prescriptionOrder')}
                 </Link>
               </li>
               <li>
-                <Link to="/store/cart" className="hover:text-sky-300 transition-colors">
+                <Link to="/store/cart" className="hover:text-[#6CBE45] transition-colors">
                   {t('nav.cart')}
                 </Link>
               </li>
               <li>
-                <Link to="/store/checkout" className="hover:text-sky-300 transition-colors">
-                  {lang === 'ar' ? 'إتمام الطلب والدفع' : 'Checkout & Payment'}
+                <Link to="/store/checkout" className="hover:text-[#6CBE45] transition-colors">
+                  {lang === 'ar' ? 'إتمام الطلب' : 'Checkout & Payment'}
                 </Link>
               </li>
             </ul>
@@ -193,82 +236,70 @@ export const StoreFooter: React.FC = () => {
 
           {/* Column 4: Customer Care & Return to Clinic */}
           <div>
-            <h3 className="font-display font-bold text-white text-sm mb-4">
+            <h3 className="text-sm font-extrabold text-white mb-4">
               {lang === 'ar' ? 'خدمة العملاء والمركز' : 'Customer Care'}
             </h3>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#D0D5DD]">
               <li>
-                <Link to="/contact" className="hover:text-sky-300 transition-colors">
-                  {lang === 'ar' ? 'استشارة صيدلانية وتواصل' : 'Pharmacist Support & Contact'}
+                <Link to="/store/account" className="hover:text-[#6CBE45] transition-colors">
+                  {lang === 'ar' ? 'حسابي وتتبع الطلبات' : 'Account & Track Orders'}
                 </Link>
               </li>
               <li>
-                <Link to="/complaints" className="hover:text-sky-300 transition-colors">
+                <Link to="/contact" className="hover:text-[#6CBE45] transition-colors">
+                  {lang === 'ar' ? 'استشارة وتواصل' : 'Support & Contact'}
+                </Link>
+              </li>
+              <li>
+                <Link to="/complaints" className="hover:text-[#6CBE45] transition-colors">
                   {t('nav.complaints')}
                 </Link>
               </li>
               <li>
-                <Link to="/book" className="hover:text-sky-300 transition-colors">
+                <Link to="/book" className="hover:text-[#6CBE45] transition-colors">
                   {t('nav.bookAppointment')}
                 </Link>
               </li>
-              <li className="pt-1">
+              <li className="pt-1.5">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 text-sky-300 hover:text-white font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#006464] hover:bg-[#6CBE45] text-white text-xs font-extrabold transition-colors"
                 >
                   <BackIcon className="w-3.5 h-3.5" />
-                  <span>{lang === 'ar' ? 'العودة إلى موقع المركز الطبي' : 'Return to Clinic Website'}</span>
+                  <span>{lang === 'ar' ? 'العودة إلى المركز الطبي' : 'Return to Clinic'}</span>
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Store Policies & Legal Bar */}
-        <div className="mt-10 pt-6 border-t border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs text-slate-300 font-semibold shrink-0">
-            <ShieldCheck className="w-4 h-4 text-[#38BDF8] shrink-0" />
-            <span>{lang === 'ar' ? 'سياسات المتجر والضمان:' : 'Store Policies & Legal:'}</span>
+        {/* Policies & Accepted Payment Methods Strip */}
+        <div className="py-5 border-b border-[#344054] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ACEC98] me-1">
+              <ShieldCheck className="w-4 h-4 text-[#6CBE45]" />
+              <span>{lang === 'ar' ? 'السياسات:' : 'Policies:'}</span>
+            </span>
+            <Link
+              to="/store/policies/returns"
+              className="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-[#006464] border border-white/10 text-xs text-[#D0D5DD] hover:text-white transition-colors"
+            >
+              {lang === 'ar' ? 'الاستبدال والاسترجاع' : 'Returns & Exchanges'}
+            </Link>
+            <Link
+              to="/store/policies/shipping"
+              className="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-[#006464] border border-white/10 text-xs text-[#D0D5DD] hover:text-white transition-colors"
+            >
+              {lang === 'ar' ? 'الشحن والتوصيل' : 'Shipping'}
+            </Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {[
-              {
-                to: '/store/policies/returns',
-                label: lang === 'ar' ? 'سياسة الاستبدال والاسترجاع' : 'Return & Exchange Policy',
-              },
-              {
-                to: '/store/policies/shipping',
-                label: lang === 'ar' ? 'سياسة الشحن والتوصيل' : 'Shipping & Delivery',
-              },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="btn-interactive inline-flex items-center px-3 py-1.5 rounded-lg bg-white/8 hover:bg-sky-500/20 border border-white/15 hover:border-[#38BDF8]/60 text-xs font-medium text-sky-100 hover:text-white"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Electronic Payment Methods Strip */}
-        <div className="mt-6 pt-6 border-t border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs text-slate-300 font-medium shrink-0">
-            <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
-            <span>
-              {lang === 'ar' ? 'وسائل الدفع المعتمدة في المتجر:' : 'Accepted Store Payment Methods:'}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
             {localizedConfig.payment.ePaymentNetworks.map((net) => (
               <div
                 key={net.id}
                 title={`${net.name} — ${net.accountHint}`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-white/10 text-xs text-slate-100"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[11px] text-white"
               >
                 <WalletBrandIcon id={net.id} size="sm" logoUrl={net.logoUrl} name={net.name} />
                 <span className="font-medium whitespace-nowrap">
@@ -276,75 +307,35 @@ export const StoreFooter: React.FC = () => {
                 </span>
               </div>
             ))}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/50 border border-white/10 text-xs text-slate-300">
-              <span
-                className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 inline-flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <Banknote className="w-3.5 h-3.5" />
-              </span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[11px] text-[#D0D5DD]">
+              <Banknote className="w-3.5 h-3.5 text-[#6CBE45]" />
               <span className="font-medium whitespace-nowrap">
-                {lang === 'ar' ? 'نقدًا عند الاستلام' : 'Cash on Delivery'}
+                {lang === 'ar' ? 'نقداً عند الاستلام' : 'Cash on Delivery'}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="mt-6 pt-6 border-t border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-slate-400 text-center lg:text-start">
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2.5 gap-y-2">
-            <p className="text-slate-300">
-              {lang === 'ar'
-                ? 'جميع الحقوق محفوظة © 2026 نوديسك كلينك (NODISC Clinic)'
-                : `All Rights Reserved © 2026 ${localizedConfig.brand.nameEn}`}
-            </p>
-            <span className="hidden sm:inline text-slate-700" aria-hidden="true">·</span>
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 text-slate-400">
-              <span>
-                {lang === 'ar' ? (
-                  <>
-                    تصميم وتطوير:{' '}
-                    <span className="text-sky-300 font-semibold">م. نشوان حاتم</span>
-                  </>
-                ) : (
-                  <>
-                    Designed &amp; Developed by{' '}
-                    <span className="text-sky-300 font-semibold">Eng. Nashwan Hatem</span>
-                  </>
-                )}
-              </span>
-              <a
-                href="tel:+967784392285"
-                dir="ltr"
-                aria-label={lang === 'ar' ? 'اتصال بالمطور: 784392285' : 'Call developer: 784392285'}
-                className="btn-interactive inline-flex items-center gap-1.5 ps-1.5 pe-2.5 py-1 rounded-xl bg-gradient-to-r from-[#0F4C5C]/90 to-[#0284C7]/85 hover:from-[#0284C7] hover:to-[#0EA5E9] border border-sky-400/35 hover:border-sky-300/70 text-white text-[11px] font-mono font-semibold tabular-nums shadow-[0_4px_14px_-4px_rgba(2,132,199,0.45)]"
-              >
-                <span className="w-5 h-5 rounded-lg bg-white/15 inline-flex items-center justify-center shrink-0">
-                  <Phone className="w-3 h-3 text-sky-200" />
-                </span>
-                <span>784392285</span>
-              </a>
-            </div>
-          </div>
+        {/* Bottom Copyright & Legal */}
+        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#98A2B3]">
+          <p>
+            {lang === 'ar'
+              ? 'جميع الحقوق محفوظة © 2026 متجر نوديسك كلينك (NODISC Clinic)'
+              : `All Rights Reserved © 2026 ${localizedConfig.brand.nameEn}`}
+          </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
-            <Link
-              to="/store/policies/privacy"
-              className="text-slate-400 hover:text-sky-300 transition-colors"
-            >
-              {lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/store/policies/privacy" className="hover:text-[#6CBE45] transition-colors">
+              {lang === 'ar' ? 'الخصوصية' : 'Privacy'}
             </Link>
-            <span className="text-slate-700" aria-hidden="true">·</span>
-            <Link
-              to="/store/policies/terms"
-              className="text-slate-400 hover:text-sky-300 transition-colors"
-            >
-              {lang === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}
+            <span aria-hidden="true">·</span>
+            <Link to="/store/policies/terms" className="hover:text-[#6CBE45] transition-colors">
+              {lang === 'ar' ? 'الشروط والأحكام' : 'Terms'}
             </Link>
-            <span className="text-slate-700" aria-hidden="true">·</span>
+            <span aria-hidden="true">·</span>
             <Link
               to="/admin/products"
-              className="inline-flex items-center gap-1 text-[11px] text-slate-500/80 hover:text-slate-300 transition-colors shrink-0"
-              aria-label={lang === 'ar' ? 'إدارة المتجر' : 'Store Admin'}
+              className="inline-flex items-center gap-1 hover:text-white transition-colors"
             >
               <Lock className="w-3 h-3" />
               <span>{lang === 'ar' ? 'الإدارة' : 'Admin'}</span>

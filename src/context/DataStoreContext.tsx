@@ -400,7 +400,7 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [surveys, setSurveys] = useState<SurveyRecord[]>(surveysSeed);
 
   const [users, setUsers] = useState<DemoUser[]>(demoUsersSeed);
-  const [currentUser, setCurrentUser] = useState<DemoUser | null>(demoUsersSeed[0]);
+  const [currentUser, setCurrentUser] = useState<DemoUser | null>(null);
   const [permissionsMatrix, setPermissionsMatrix] =
     useState<Record<RoleId, Record<PermissionKey, boolean>>>(defaultPermissionsMatrix);
   const [auditLog, setAuditLog] = useState<AuditLogEntry[]>(auditLogSeed);
@@ -408,12 +408,14 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const recordAudit = (category: string, action: string, target: string) => {
     const actorName = currentUser?.name || 'زائر / جلسة معاينة';
     const actorRole = currentUser?.roleLabelAr || 'معاينة';
+    const branchId = currentUser?.branchIds?.[0];
     setAuditLog((prev) => [
       {
         id: `AUD-${Date.now().toString().slice(-5)}`,
         timestamp: nowStamp(),
         actorName,
         actorRole,
+        branchId,
         category,
         action,
         target,
@@ -431,6 +433,7 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         timestamp: nowStamp(),
         actorName: found.name,
         actorRole: found.roleLabelAr,
+        branchId: found.branchIds?.[0],
         category: 'الصلاحيات والدخول',
         action: 'تسجيل دخول تجريبي / تبديل الدور',
         target: found.roleLabelAr,
@@ -440,8 +443,23 @@ export const DataStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const loginWithUser = (userId: string) => {
-    const found = users.find((u) => u.id === userId);
-    if (found) setCurrentUser(found);
+    const found = users.find((u) => u.id === userId && u.active);
+    if (found) {
+      setCurrentUser(found);
+      setAuditLog((prev) => [
+        {
+          id: `AUD-${Date.now().toString().slice(-5)}`,
+          timestamp: nowStamp(),
+          actorName: found.name,
+          actorRole: found.roleLabelAr,
+          branchId: found.branchIds?.[0],
+          category: 'الصلاحيات والدخول',
+          action: 'تبديل جلسة المستخدم',
+          target: found.roleLabelAr,
+        },
+        ...prev,
+      ]);
+    }
   };
 
   const logoutAdmin = () => {

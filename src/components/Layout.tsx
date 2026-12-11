@@ -8,6 +8,8 @@ import { FloatingContactButton } from './FloatingContactButton';
 import { MobileBottomNav } from './MobileBottomNav';
 import { ClinicAnnouncementBar } from './ClinicAnnouncementBar';
 import { SeoHead } from './SeoHead';
+import { StoreUIProvider } from '../context/StoreUIContext';
+import { StoreGlobalOverlays } from './store/StoreGlobalOverlays';
 
 export const Layout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
@@ -17,8 +19,14 @@ export const Layout: React.FC<{ children?: React.ReactNode }> = ({ children }) =
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
 
-  return (
-    <div className="min-h-dvh flex flex-col bg-[#F8FAFC] dark:bg-[#0F172A] text-[#1E293B] dark:text-[#F8FAFC] pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0 overflow-x-clip transition-colors duration-200">
+  const shellContent = (
+    <div
+      className={`min-h-dvh flex flex-col pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0 overflow-x-clip transition-colors duration-200 ${
+        isStoreRoute
+          ? 'store-theme bg-[#F7F8FA] dark:bg-[#141720] text-[#292933] dark:text-[#F8FAFC]'
+          : 'bg-[#F8FAFC] dark:bg-[#0F172A] text-[#1E293B] dark:text-[#F8FAFC]'
+      }`}
+    >
       <SeoHead />
       {!isStoreRoute && <ClinicAnnouncementBar />}
       {isStoreRoute ? <StoreHeader /> : <Header />}
@@ -28,6 +36,13 @@ export const Layout: React.FC<{ children?: React.ReactNode }> = ({ children }) =
       {isStoreRoute ? <StoreFooter /> : <Footer />}
       <FloatingContactButton />
       <MobileBottomNav />
+      {isStoreRoute && <StoreGlobalOverlays />}
     </div>
   );
+
+  if (isStoreRoute) {
+    return <StoreUIProvider>{shellContent}</StoreUIProvider>;
+  }
+
+  return shellContent;
 };

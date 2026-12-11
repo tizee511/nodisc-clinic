@@ -9,6 +9,8 @@ export interface BrandLogoProps {
   tone?: 'light' | 'dark';
   showSubtitle?: boolean;
   compact?: boolean;
+  iconOnly?: boolean;
+  subtitleOverride?: string;
   className?: string;
 }
 
@@ -36,6 +38,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   tone = 'light',
   showSubtitle = true,
   compact = false,
+  iconOnly = false,
+  subtitleOverride,
   className = '',
 }) => {
   const { lang, localizedConfig } = useLanguage();
@@ -54,11 +58,13 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       : 'NODISC Store'
     : localizedConfig.brand.nameAr;
 
-  const subtitle = isStore
-    ? lang === 'ar'
-      ? 'صيدلية نوديسك'
-      : 'NODISC Pharmacy'
-    : localizedConfig.brand.nameEn;
+  const subtitle =
+    subtitleOverride ||
+    (isStore
+      ? lang === 'ar'
+        ? 'صيدلية نوديسك'
+        : 'NODISC Pharmacy'
+      : localizedConfig.brand.nameEn);
 
   return (
     <span className={`inline-flex items-center gap-2.5 min-w-0 group ${className}`}>
@@ -99,31 +105,33 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         )}
       </span>
 
-      <span className="flex flex-col leading-tight min-w-0">
-        <span
-          className={`font-display font-bold ${sz.title} truncate ${
-            isDark ? 'text-white' : 'text-[#1E293B] dark:text-[#F8FAFC]'
-          }`}
-        >
-          {title}
-        </span>
-        {showSub && (
+      {!iconOnly && (
+        <span className="flex flex-col leading-tight min-w-0">
           <span
-            className={`hidden min-[360px]:block ${sz.subtitle} font-semibold truncate ${
-              isStore
-                ? isDark
-                  ? 'text-[#97CDE9]'
-                  : 'text-[#1B4965] dark:text-[#97CDE9]'
-                : isDark
-                ? 'text-[#E0C279]'
-                : 'text-[#1B4965] dark:text-[#97CDE9]'
+            className={`font-display font-bold ${sz.title} truncate ${
+              isDark ? 'text-white' : 'text-[#1E293B] dark:text-[#F8FAFC]'
             }`}
-            dir={isStore ? undefined : 'ltr'}
           >
-            {subtitle}
+            {title}
           </span>
-        )}
-      </span>
+          {showSub && (
+            <span
+              className={`hidden min-[360px]:block ${sz.subtitle} font-semibold truncate ${
+                isStore
+                  ? isDark
+                    ? 'text-[#97CDE9]'
+                    : 'text-[#1B4965] dark:text-[#97CDE9]'
+                  : isDark
+                  ? 'text-[#E0C279]'
+                  : 'text-[#1B4965] dark:text-[#97CDE9]'
+              }`}
+              dir={subtitleOverride ? undefined : isStore ? undefined : 'ltr'}
+            >
+              {subtitle}
+            </span>
+          )}
+        </span>
+      )}
     </span>
   );
 };

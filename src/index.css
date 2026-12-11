@@ -706,3 +706,647 @@ html.dark option {
   background-color: #1e293b;
   color: #f8fafc;
 }
+
+/* ============================================================================
+   SCOPED STOREFRONT DESIGN SYSTEM (.store-theme)
+   Reference visual parity for /store/* routes without affecting Clinic routes
+   ============================================================================ */
+.store-theme {
+  --font-display: "Tajawal", "IBM Plex Sans Arabic", "Cairo", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --store-green: #6cbe45;
+  --store-green-hover: #039d55;
+  --store-green-deep: #34951b;
+  --store-green-soft: #e9f5e3;
+  --store-green-mint: #ecf8f1;
+  --store-green-glow: #acec98;
+  --store-teal: #006464;
+  --store-teal-dark: #004e4e;
+
+  --store-canvas: #f7f8fa;
+  --store-surface: #ffffff;
+  --store-surface-muted: #f9fafb;
+  --store-border: #eaecf0;
+  --store-border-strong: #d0d5dd;
+  --store-ink: #292933;
+  --store-ink-muted: #667085;
+  --store-footer-bg: #292933;
+
+  --bg-canvas: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f9fafb;
+  --text-primary: #292933;
+  --text-secondary: #667085;
+  --border-subtle: #eaecf0;
+  --state-focus-ring: #6cbe45;
+
+  font-family: var(--font-sans);
+  background-color: var(--store-canvas);
+  color: var(--store-ink);
+}
+
+html[lang="en"] .store-theme,
+html[dir="ltr"] .store-theme {
+  --font-display: "Plus Jakarta Sans", "Tajawal", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+}
+
+html.dark .store-theme {
+  --store-canvas: #141720;
+  --store-surface: #1b202c;
+  --store-surface-muted: #222836;
+  --store-border: #2c3344;
+  --store-border-strong: #3a4257;
+  --store-ink: #f8fafc;
+  --store-ink-muted: #cbd5e1;
+  --store-footer-bg: #11131a;
+
+  --bg-canvas: #141720;
+  --bg-surface: #1b202c;
+  --bg-elevated: #222836;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --border-subtle: #2c3344;
+
+  background-color: var(--store-canvas);
+  color: var(--store-ink);
+}
+
+/* Override sky/petrol legacy dark rules cleanly inside .store-theme */
+html.dark .store-theme .bg-white {
+  background-color: #1b202c;
+}
+
+html.dark .store-theme .bg-slate-50,
+html.dark .store-theme .bg-slate-50\/75,
+html.dark .store-theme .bg-slate-50\/80,
+html.dark .store-theme .bg-slate-50\/90,
+html.dark .store-theme .bg-slate-50\/60 {
+  background-color: #141720;
+}
+
+html.dark .store-theme .border-slate-100,
+html.dark .store-theme .border-slate-200,
+html.dark .store-theme .border-slate-200\/90,
+html.dark .store-theme .border-slate-200\/80,
+html.dark .store-theme .border-slate-300 {
+  border-color: #2c3344;
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes auraFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  15%,
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes auraTextRise {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auraHeroImgIn {
+  0% {
+    opacity: 0;
+    transform: translate(-24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0) scale(1);
+  }
+}
+
+@keyframes auraMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+@keyframes nodsecFloatSlow {
+  0%,
+  to {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+@keyframes nodsecFloatReverse {
+  0%,
+  to {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(8px) scale(1.04);
+  }
+}
+
+@keyframes nodsecPulseGlow {
+  0%,
+  to {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes nodsecBtnShine {
+  0% {
+    transform: translateX(140%) skewX(-22deg);
+  }
+  45%,
+  to {
+    transform: translateX(-180%) skewX(-22deg);
+  }
+}
+
+@keyframes nodsecDropdownIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nodsecBadgePop {
+  0%,
+  to {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes nodsecBorderFlow {
+  0% {
+    background-position: 0%;
+  }
+  50% {
+    background-position: 100%;
+  }
+  to {
+    background-position: 0%;
+  }
+}
+
+@keyframes nodsecIconBounce {
+  0% {
+    transform: translateY(-2px) scale(0.95);
+  }
+  60% {
+    transform: translateY(-9px) scale(1.14);
+  }
+  to {
+    transform: translateY(-7px) scale(1.08);
+  }
+}
+
+@keyframes nodsecLineSweepRight {
+  0% {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-220%);
+  }
+}
+
+@keyframes nodsecLineSweepLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-120%);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(220%);
+  }
+}
+
+@keyframes nodsecLineBreathe {
+  0%,
+  to {
+    opacity: 0.78;
+    transform: scaleX(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nodsecDiamondPulse {
+  0%,
+  to {
+    transform: rotate(45deg) scale(0.88);
+    box-shadow: 0 0 rgba(108, 190, 69, 0.45);
+  }
+  50% {
+    transform: rotate(225deg) scale(1.18);
+    box-shadow: 0 0 12px 3px rgba(108, 190, 69, 0.55);
+  }
+}
+
+@keyframes nodsecDrawerRight {
+  0% {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nodsecDrawerLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nodsecNewsTicker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+@keyframes nodsecMarqueeLtr {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.nodsec-animated-border {
+  background: linear-gradient(115deg, #6cbe45, #006464, #10b981, #06b6d4, #34d399, #6cbe45) 0 0 / 300% 300%;
+  animation: 4.5s infinite nodsecBorderFlow;
+}
+
+.nodsec-icon-active {
+  animation: 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards nodsecIconBounce;
+}
+
+.nodsec-heading-line-right {
+  transform-origin: 0;
+  animation: 3.2s ease-in-out infinite nodsecLineBreathe;
+}
+
+.nodsec-heading-line-left {
+  transform-origin: 100%;
+  animation: 3.2s ease-in-out infinite nodsecLineBreathe;
+}
+
+.nodsec-heading-beam-right {
+  animation: 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite nodsecLineSweepRight;
+}
+
+.nodsec-heading-beam-left {
+  animation: 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite nodsecLineSweepLeft;
+}
+
+.nodsec-heading-diamond {
+  animation: 3.2s ease-in-out infinite nodsecDiamondPulse;
+}
+
+.aura-text-anim {
+  animation: 0.75s cubic-bezier(0.16, 1, 0.3, 1) both auraTextRise;
+}
+
+.aura-para-anim {
+  animation: 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both auraTextRise;
+}
+
+.aura-actions-anim {
+  animation: 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both auraTextRise;
+}
+
+.aura-hero-img-anim {
+  animation: 0.95s cubic-bezier(0.16, 1, 0.3, 1) both auraHeroImgIn;
+}
+
+.nodsec-float-slow {
+  animation: 6s ease-in-out infinite nodsecFloatSlow;
+}
+
+.nodsec-float-reverse {
+  animation: 7.5s ease-in-out infinite nodsecFloatReverse;
+}
+
+.nodsec-pulse-glow {
+  animation: 4.5s ease-in-out infinite nodsecPulseGlow;
+}
+
+.nodsec-dropdown-in {
+  animation: 0.22s cubic-bezier(0.16, 1, 0.3, 1) both nodsecDropdownIn;
+}
+
+.nodsec-badge-pop {
+  animation: 2.8s ease-in-out infinite nodsecBadgePop;
+}
+
+.aura-zigzag {
+  color: #006464;
+  animation: 5s ease-in-out infinite auraFadeIn;
+  display: inline-block;
+  position: relative;
+}
+
+html.dark .aura-zigzag {
+  color: #acec98;
+}
+
+.aura-zigzag::after {
+  content: "";
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpolyline points='0,9 15,1 30,9 45,1 60,9 75,1 90,9 105,1 120,9' fill='none' stroke='%236cbe45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 120px 10px;
+  width: 100%;
+  height: 10px;
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+}
+
+.aura-section-title {
+  border-bottom: 2px solid #6cbe45;
+  position: relative;
+}
+
+.aura-section-title::before {
+  content: "";
+  border-bottom: 2px solid #006464;
+  width: 72%;
+  transition: width 0.35s;
+  position: absolute;
+  bottom: 3px;
+  right: 0;
+}
+
+[dir="ltr"] .aura-section-title::before {
+  left: 0;
+  right: auto;
+}
+
+section:hover .aura-section-title::before {
+  width: 92%;
+}
+
+.aura-card-box {
+  border-radius: 16px;
+  transition:
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aura-card-box:not([aria-disabled="true"]):hover {
+    border-color: rgba(108, 190, 69, 0.55);
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(0, 100, 100, 0.13);
+  }
+
+  html.dark .aura-card-box:not([aria-disabled="true"]):hover {
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.aura-card-box[aria-disabled="true"]:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.aura-card-box .aura-hov-heart {
+  transition: transform 0.25s, background-color 0.2s, color 0.2s;
+}
+
+.aura-card-box:not([aria-disabled="true"]):hover .aura-hov-heart {
+  color: #6cbe45;
+  background-color: rgba(172, 236, 152, 0.38);
+  transform: scale(1.06);
+}
+
+.aura-hov-scale-img img {
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.aura-hov-scale-img:hover img {
+  transform: scale(1.05);
+}
+
+.aura-marquee-track {
+  width: max-content;
+  animation: 26s linear infinite auraMarquee;
+  display: flex;
+}
+
+.aura-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.nodsec-news-ticker-track {
+  will-change: transform;
+  width: max-content;
+  animation: 46s linear infinite nodsecNewsTicker;
+  display: flex;
+}
+
+.nodsec-news-ticker-wrapper:hover .nodsec-news-ticker-track,
+.nodsec-news-ticker-wrapper:focus-within .nodsec-news-ticker-track,
+.nodsec-news-ticker-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+[dir="ltr"] .aura-marquee-track {
+  animation: 26s linear infinite nodsecMarqueeLtr;
+}
+
+[dir="ltr"] .nodsec-news-ticker-track {
+  animation: 46s linear infinite nodsecMarqueeLtr;
+}
+
+.nodsec-btn-primary {
+  background-image: linear-gradient(135deg, #6cbe45 0%, #4da931 100%);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s, filter 0.2s;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(108, 190, 69, 0.28), inset 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.nodsec-btn-primary::after {
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0) 100%);
+  width: 45%;
+  animation: 5.5s ease-in-out infinite nodsecBtnShine;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.nodsec-btn-primary:hover {
+  filter: brightness(1.03);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(3, 157, 85, 0.34), inset 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.nodsec-btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.nodsec-btn-teal {
+  background-image: linear-gradient(135deg, #007474 0%, #005858 100%);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s, filter 0.2s;
+  box-shadow: 0 6px 18px rgba(0, 100, 100, 0.24), inset 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.nodsec-btn-teal:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 100, 100, 0.34), inset 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.nodsec-btn-teal:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.nodsec-btn-outline {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s, color 0.2s, box-shadow 0.25s, border-color 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 100, 100, 0.06);
+}
+
+.nodsec-btn-outline:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 100, 100, 0.16);
+}
+
+.nodsec-btn-outline:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.nodsec-drawer-right {
+  animation: 0.28s cubic-bezier(0.16, 1, 0.3, 1) both nodsecDrawerRight;
+}
+
+.nodsec-drawer-left {
+  animation: 0.28s cubic-bezier(0.16, 1, 0.3, 1) both nodsecDrawerLeft;
+}
+
+/* ============================================================================
+   SCOPED ADMIN ERP DESIGN SYSTEM (.admin-shell)
+   Deep Navy #0B1F2B sidebar, #1B4965 active + #D4A843 gold, Cairo font
+   ============================================================================ */
+.admin-shell {
+  --font-display: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+  --font-sans: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+  --sidebar-bg: #0c1c28;
+  --sidebar-bg-deep: #0b1f2b;
+  --sidebar-footer-bg: #081720;
+  --sidebar-hover: #142b3a;
+  --sidebar-active: #1b4965;
+  --sidebar-active-border: #23465d;
+  --sidebar-text: #b7cbd9;
+  --sidebar-muted: #8199ab;
+  --sidebar-divider: #233847;
+  --admin-sidebar: #0c1c28;
+  --admin-sidebar-hover: #142b3a;
+  --admin-sidebar-active: #1b4965;
+  --admin-gold: #d4a843;
+  --admin-canvas: #f8fafc;
+  --admin-surface: #ffffff;
+  --admin-border: #e2e8f0;
+  --admin-medical: #1b4965;
+  --admin-medical-soft: #f0f7fb;
+  --admin-pharmacy: #006464;
+  --admin-pharmacy-accent: #6cbe45;
+  --admin-pharmacy-soft: #ecf8f1;
+  font-family: var(--font-sans);
+  background-color: var(--admin-canvas);
+}
+
+html.dark .admin-shell {
+  --admin-canvas: #0f172a;
+  --admin-surface: #1e293b;
+  --admin-border: #334155;
+  --admin-medical-soft: #173c52;
+  --admin-pharmacy-soft: #0f2922;
+}
+
+.admin-sidebar-scroll {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(183, 203, 217, 0.2);
+  border-radius: 9999px;
+}
+
+.admin-main-scroll {
+  overscroll-behavior-y: contain;
+}
+
+

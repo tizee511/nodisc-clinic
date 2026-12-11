@@ -69,26 +69,26 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-50 bg-[#292933]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={lang === 'ar' ? 'استشارة صيدلانية مباشرة' : 'Direct Pharmacist Consultation'}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-white dark:bg-[#1B202C] rounded-3xl border border-[#EAECF0] dark:border-[#2C3344] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 bg-gradient-to-r from-[#062B35] via-[#093542] to-[#0F4C5C] text-white flex items-center justify-between gap-3">
+        <div className="px-5 py-4 bg-gradient-to-r from-[#004E4E] via-[#006464] to-[#015555] text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-white/15 border border-sky-300/30 inline-flex items-center justify-center">
-              <Stethoscope className="w-5 h-5 text-[#7DD3FC]" />
+            <span className="w-9 h-9 rounded-xl bg-white/15 border border-[#ACEC98]/35 inline-flex items-center justify-center">
+              <Stethoscope className="w-5 h-5 text-[#ACEC98]" />
             </span>
             <div>
-              <h2 className="font-display font-bold text-base sm:text-lg leading-tight">
+              <h2 className="font-display font-extrabold text-base sm:text-lg leading-tight">
                 {lang === 'ar' ? 'استشر الصيدلي المختص' : 'Ask the Pharmacist'}
               </h2>
-              <p className="text-[11px] text-sky-200">
+              <p className="text-[11px] text-[#ACEC98]">
                 {lang === 'ar'
                   ? 'استفسر عن الجرعات، البدائل، التداخلات الدوائية، أو تجهيز الوصفات'
                   : 'Ask about dosages, alternatives, interactions, or prescriptions'}
@@ -99,7 +99,7 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
-            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center"
+            className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
@@ -108,16 +108,16 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
         <div className="p-5">
           {sentId ? (
             <div className="text-center py-4 space-y-4">
-              <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+              <CheckCircle2 className="w-12 h-12 text-[#6CBE45] mx-auto" />
               <div className="space-y-1">
-                <h3 className="font-display font-bold text-lg text-slate-900">
+                <h3 className="font-display font-extrabold text-lg text-[#292933] dark:text-[#F8FAFC]">
                   {lang === 'ar'
                     ? 'تم إرسال استشارتك للصيدلي بنجاح'
                     : 'Your consultation was sent to our pharmacist'}
                 </h3>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-[#667085] dark:text-[#CBD5E1]">
                   {lang === 'ar' ? 'الرقم المرجعي:' : 'Reference:'}{' '}
-                  <strong className="font-mono text-[#0F4C5C]" dir="ltr">
+                  <strong className="font-mono text-[#006464] dark:text-[#ACEC98]" dir="ltr">
                     {sentId}
                   </strong>
                 </p>
@@ -128,7 +128,7 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
                     href={whatsappConsultUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    className="px-4 py-2.5 rounded-xl bg-[#6CBE45] hover:bg-[#039D55] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>{lang === 'ar' ? 'محادثة فورية عبر واتساب' : 'Chat on WhatsApp'}</span>
@@ -140,7 +140,7 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
                     setSentId(null);
                     onClose();
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold"
+                  className="px-4 py-2.5 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] text-[#292933] dark:text-[#F8FAFC] text-xs font-bold"
                 >
                   {lang === 'ar' ? 'إغلاق' : 'Close'}
                 </button>
@@ -149,7 +149,7 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {productName && (
-                <div className="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200/80 text-xs text-[#093542]">
+                <div className="px-3.5 py-2.5 rounded-xl bg-[#E9F5E3] dark:bg-[#006464]/35 border border-[#6CBE45]/35 text-xs text-[#006464] dark:text-[#ACEC98]">
                   <strong>{lang === 'ar' ? 'المنتج المحدد:' : 'Selected Product:'}</strong>{' '}
                   {productName}
                 </div>
@@ -157,7 +157,7 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[#292933] dark:text-[#F8FAFC] mb-1">
                     {lang === 'ar' ? 'الاسم' : 'Your Name'} *
                   </label>
                   <input
@@ -166,11 +166,11 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={lang === 'ar' ? 'الاسم الكامل' : 'Full name'}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] text-sm outline-none focus:border-[#6CBE45]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[#292933] dark:text-[#F8FAFC] mb-1">
                     {lang === 'ar' ? 'رقم الهاتف / واتساب' : 'Phone / WhatsApp'} *
                   </label>
                   <input
@@ -180,13 +180,13 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+967 7XXXXXXXX"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] text-sm outline-none focus:border-[#6CBE45]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-[#292933] dark:text-[#F8FAFC] mb-1">
                   {lang === 'ar' ? 'تفاصيل الاستشارة الصيدلانية' : 'Consultation Question'} *
                 </label>
                 <textarea
@@ -199,12 +199,12 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
                       ? 'اكتب اسم الدواء أو الأعراض أو استفسارك حول الجرعة أو البديل...'
                       : 'Write the medicine name or your question about dosage or alternatives...'
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D0D5DD] dark:border-[#2C3344] bg-[#F9FAFB] dark:bg-[#141720] text-sm outline-none focus:border-[#6CBE45]"
                 />
               </div>
 
               {error && (
-                <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                <p className="text-xs text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl px-3 py-2">
                   {error}
                 </p>
               )}
@@ -215,7 +215,7 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
                     href={whatsappConsultUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3.5 py-2.5 rounded-xl border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold inline-flex items-center gap-1.5"
+                    className="px-3.5 py-2.5 rounded-xl border border-[#6CBE45]/45 bg-[#E9F5E3] dark:bg-[#006464]/35 text-[#006464] dark:text-[#ACEC98] hover:bg-[#6CBE45] hover:text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>{lang === 'ar' ? 'واتساب الصيدلية' : 'Pharmacy WhatsApp'}</span>
@@ -223,7 +223,7 @@ export const PharmacistConsultModal: React.FC<PharmacistConsultModalProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="ms-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#0284C7] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-sm"
+                  className="nodsec-btn-primary ms-auto px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{lang === 'ar' ? 'إرسال للصيدلي' : 'Send to Pharmacist'}</span>

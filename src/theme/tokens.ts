@@ -18,6 +18,39 @@ export const brandColors = {
   darkElevated: '#243449',
 } as const;
 
+export const sidebarPalette = {
+  bg: '#0C1C28',
+  bgDeep: '#0B1F2B',
+  footerBg: '#081720',
+  hoverBg: '#142B3A',
+  activeBg: '#1B4965',
+  activeBorder: '#23465D',
+  textPrimary: '#F8FAFC',
+  textSecondary: '#B7CBD9',
+  textMuted: '#8199AB',
+  divider: '#233847',
+  treeLine: 'rgba(183, 203, 217, 0.22)',
+  goldAccent: '#D4A843',
+  brandTeal: '#006464',
+  brandGreen: '#6CBE45',
+} as const;
+
+export const moduleSemanticColors = {
+  executive: { id: 'executive', color: '#D4A843', lightText: '#9B7125', softBg: 'rgba(212, 168, 67, 0.14)' },
+  clinic: { id: 'clinic', color: '#60A5FA', lightText: '#1D4ED8', softBg: 'rgba(96, 165, 250, 0.14)' },
+  patients: { id: 'patients', color: '#A5B4FC', lightText: '#4338CA', softBg: 'rgba(165, 180, 252, 0.14)' },
+  bookings: { id: 'bookings', color: '#38BDF8', lightText: '#0369A1', softBg: 'rgba(56, 189, 248, 0.14)' },
+  clinicalUnits: { id: 'clinicalUnits', color: '#2DD4BF', lightText: '#0F766E', softBg: 'rgba(45, 212, 191, 0.14)' },
+  pharmacy: { id: 'pharmacy', color: '#86EFAC', lightText: '#15803D', softBg: 'rgba(134, 239, 172, 0.14)' },
+  store: { id: 'store', color: '#C4B5FD', lightText: '#6D28D9', softBg: 'rgba(196, 181, 253, 0.14)' },
+  inventory: { id: 'inventory', color: '#FDBA74', lightText: '#C2410C', softBg: 'rgba(253, 186, 116, 0.14)' },
+  finance: { id: 'finance', color: '#F5D078', lightText: '#A16207', softBg: 'rgba(245, 208, 120, 0.14)' },
+  website: { id: 'website', color: '#67E8F9', lightText: '#0E7490', softBg: 'rgba(103, 232, 249, 0.14)' },
+  support: { id: 'support', color: '#FDA4AF', lightText: '#BE123C', softBg: 'rgba(253, 164, 175, 0.14)' },
+  reports: { id: 'reports', color: '#C4B5FD', lightText: '#6D28D9', softBg: 'rgba(196, 181, 253, 0.14)' },
+  system: { id: 'system', color: '#CBD5E1', lightText: '#475569', softBg: 'rgba(203, 213, 225, 0.14)' },
+} as const;
+
 export const semanticColors = {
   light: {
     canvas: '#F8FAFC',

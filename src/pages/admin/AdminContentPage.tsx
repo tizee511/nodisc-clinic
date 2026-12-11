@@ -13,6 +13,7 @@ import {
   PublishStatus,
   SuccessStory,
 } from '../../types/clinic';
+import { CustomSelect, SearchableSelect, toDepartmentOptions } from '../../components/ui/select';
 
 export const AdminContentPage: React.FC = () => {
   const {
@@ -516,39 +517,33 @@ export const AdminContentPage: React.FC = () => {
           >
             <h3 className="font-display font-bold text-lg text-slate-900">تحرير مادة المكتبة</h3>
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">النوع</label>
-                  <select
-                    value={editingLib.type}
-                    onChange={(e) =>
-                      setEditingLib({ ...editingLib, type: e.target.value as LibraryCategory })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                  >
-                    <option value="article">مقال طبي</option>
-                    <option value="condition">حالة مرضية</option>
-                    <option value="procedure">إجراء / فحص</option>
-                    <option value="video">فيديو توعوي</option>
-                    <option value="faq">سؤال شائع</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">القسم</label>
-                  <select
-                    value={editingLib.departmentId}
-                    onChange={(e) =>
-                      setEditingLib({ ...editingLib, departmentId: e.target.value as DepartmentId })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                  >
-                    {departments.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.nameAr}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <CustomSelect
+                  size="md"
+                  mobileBottomSheet={false}
+                  label="النوع"
+                  value={editingLib.type}
+                  onChange={(val) =>
+                    setEditingLib({ ...editingLib, type: val as LibraryCategory })
+                  }
+                  options={[
+                    { value: 'article', label: 'مقال طبي' },
+                    { value: 'condition', label: 'حالة مرضية' },
+                    { value: 'procedure', label: 'إجراء / فحص' },
+                    { value: 'video', label: 'فيديو توعوي' },
+                    { value: 'faq', label: 'سؤال شائع' },
+                  ]}
+                />
+                <SearchableSelect
+                  size="md"
+                  clearable={false}
+                  label="القسم"
+                  value={editingLib.departmentId}
+                  onChange={(val) =>
+                    setEditingLib({ ...editingLib, departmentId: val as DepartmentId })
+                  }
+                  options={toDepartmentOptions(departments, lang)}
+                />
               </div>
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">العنوان *</label>
@@ -576,20 +571,20 @@ export const AdminContentPage: React.FC = () => {
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
                 />
               </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">حالة النشر</label>
-                <select
-                  value={editingLib.status || 'published'}
-                  onChange={(e) =>
-                    setEditingLib({ ...editingLib, status: e.target.value as PublishStatus })
-                  }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                >
-                  <option value="draft">مسودة</option>
-                  <option value="published">منشور على الموقع العام</option>
-                  <option value="archived">مؤرشف</option>
-                </select>
-              </div>
+              <CustomSelect
+                size="md"
+                mobileBottomSheet={false}
+                label="حالة النشر"
+                value={editingLib.status || 'published'}
+                onChange={(val) =>
+                  setEditingLib({ ...editingLib, status: val as PublishStatus })
+                }
+                options={[
+                  { value: 'draft', label: 'مسودة' },
+                  { value: 'published', label: 'منشور على الموقع العام' },
+                  { value: 'archived', label: 'مؤرشف' },
+                ]}
+              />
               {editingLib.type === 'video' && (
                 <div className="p-3 rounded-lg bg-[#F0F7FB] border border-[#BCE0EF] space-y-2.5">
                   <div>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -7,10 +7,12 @@ import {
   Plus,
   Printer,
   Search,
+  Truck,
   X,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useDataStore } from '../../context/DataStoreContext';
+import { useAdminErp } from '../../context/AdminErpContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { ORDER_STATUS_LABELS } from '../../utils/adminLabels';
@@ -26,6 +28,7 @@ export const AdminOrdersPage: React.FC = () => {
     verifyOrderPayment,
     hasPermission,
   } = useDataStore();
+  const { shipments, couriers } = useAdminErp();
   const { lang } = useLanguage();
   const { formatPrice } = useClinic();
   const [searchParams] = useSearchParams();
@@ -59,6 +62,9 @@ export const AdminOrdersPage: React.FC = () => {
   }, [orders, query, statusFilter]);
 
   const selectedOrder = orders.find((o) => o.orderNumber === selectedOrderNum) || null;
+  const linkedShipment = selectedOrder
+    ? shipments.find((s) => s.orderNumber === selectedOrder.orderNumber) || null
+    : null;
   const selectedPayments = selectedOrder
     ? orderPayments.filter((p) => p.orderNumber === selectedOrder.orderNumber)
     : [];
@@ -317,6 +323,37 @@ export const AdminOrdersPage: React.FC = () => {
                 <p className="text-[11px] text-slate-500">
                   التأكيد يحجز الكمية، والتسليم يخصم من الفعلي ويحرر المحجوز، والإلغاء يعيد الكمية المحجوزة.
                 </p>
+              </div>
+            )}
+
+            {/* Linked Delivery Shipment Status */}
+            {selectedOrder.deliveryMethod === 'delivery' && (
+              <div className="bg-[#ECF8F1] dark:bg-[#0F2922] rounded-xl border border-emerald-200 dark:border-emerald-800 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <Truck className="w-4 h-4 text-[#006464] dark:text-[#6CBE45]" />
+                  <div>
+                    <p className="font-bold text-slate-900 dark:text-white">
+                      {linkedShipment
+                        ? `${lang === 'ar' ? 'شحنة التوصيل:' : 'Shipment:'} ${linkedShipment.status}`
+                        : lang === 'ar'
+                        ? 'لم تُسند شحنة توصيل بعد'
+                        : 'Pending courier assignment'}
+                    </p>
+                    {linkedShipment?.courierId && (
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                        {lang === 'ar' ? 'المندوب:' : 'Courier:'}{' '}
+                        {couriers.find((c) => c.id === linkedShipment.courierId)?.name ||
+                          linkedShipment.courierId}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <Link
+                  to="/admin/store-ops"
+                  className="px-3 py-1.5 rounded-lg bg-[#006464] text-white font-semibold hover:bg-[#004e4e]"
+                >
+                  {lang === 'ar' ? 'إدارة التوصيل' : 'Dispatch'}
+                </Link>
               </div>
             )}
 

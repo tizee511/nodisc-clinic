@@ -5,6 +5,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DataStoreProvider } from './context/DataStoreContext';
+import { AdminErpProvider } from './context/AdminErpContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ClinicProvider } from './context/ClinicContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -184,6 +185,46 @@ const AdminUsersPage = lazy(() =>
 const AdminSettingsPage = lazy(() =>
   import('./pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
 );
+const AdminTasksPage = lazy(() =>
+  import('./pages/admin/AdminTasksPage').then((m) => ({ default: m.AdminTasksPage }))
+);
+const AdminBranchesStaffPage = lazy(() =>
+  import('./pages/admin/AdminBranchesStaffPage').then((m) => ({
+    default: m.AdminBranchesStaffPage,
+  }))
+);
+const AdminPatientsEmrPage = lazy(() =>
+  import('./pages/admin/AdminPatientsEmrPage').then((m) => ({
+    default: m.AdminPatientsEmrPage,
+  }))
+);
+const AdminCalendarQueuePage = lazy(() =>
+  import('./pages/admin/AdminCalendarQueuePage').then((m) => ({
+    default: m.AdminCalendarQueuePage,
+  }))
+);
+const AdminClinicalUnitsPage = lazy(() =>
+  import('./pages/admin/AdminClinicalUnitsPage').then((m) => ({
+    default: m.AdminClinicalUnitsPage,
+  }))
+);
+const AdminPharmacyPosPage = lazy(() =>
+  import('./pages/admin/AdminPharmacyPosPage').then((m) => ({
+    default: m.AdminPharmacyPosPage,
+  }))
+);
+const AdminStoreOpsPage = lazy(() =>
+  import('./pages/admin/AdminStoreOpsPage').then((m) => ({ default: m.AdminStoreOpsPage }))
+);
+const AdminInventoryPage = lazy(() =>
+  import('./pages/admin/AdminInventoryPage').then((m) => ({ default: m.AdminInventoryPage }))
+);
+const AdminPurchasingPage = lazy(() =>
+  import('./pages/admin/AdminPurchasingPage').then((m) => ({ default: m.AdminPurchasingPage }))
+);
+const AdminFinancePage = lazy(() =>
+  import('./pages/admin/AdminFinancePage').then((m) => ({ default: m.AdminFinancePage }))
+);
 
 const PageLoader: React.FC = () => (
   <div
@@ -215,7 +256,8 @@ export default function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <DataStoreProvider>
-          <LanguageProvider>
+          <AdminErpProvider>
+            <LanguageProvider>
             <ClinicProvider>
               {mapsQuotaExceeded && (
                 <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
@@ -253,6 +295,17 @@ export default function App() {
                     <Route path="/admin/reports" element={<AdminReportsPage />} />
                     <Route path="/admin/users" element={<AdminUsersPage />} />
                     <Route path="/admin/settings" element={<AdminSettingsPage />} />
+                    <Route path="/admin/tasks" element={<AdminTasksPage />} />
+                    <Route path="/admin/branches-staff" element={<AdminBranchesStaffPage />} />
+                    <Route path="/admin/patients" element={<AdminPatientsEmrPage />} />
+                    <Route path="/admin/emr" element={<AdminPatientsEmrPage emrMode />} />
+                    <Route path="/admin/calendar" element={<AdminCalendarQueuePage />} />
+                    <Route path="/admin/clinical-units" element={<AdminClinicalUnitsPage />} />
+                    <Route path="/admin/pos" element={<AdminPharmacyPosPage />} />
+                    <Route path="/admin/store-ops" element={<AdminStoreOpsPage />} />
+                    <Route path="/admin/inventory" element={<AdminInventoryPage />} />
+                    <Route path="/admin/purchasing" element={<AdminPurchasingPage />} />
+                    <Route path="/admin/finance" element={<AdminFinancePage />} />
 
                     {/* Public Clinic Website & Store Routes */}
                     <Route element={<Layout />}>
@@ -310,6 +363,7 @@ export default function App() {
               </BrowserRouter>
             </ClinicProvider>
           </LanguageProvider>
+          </AdminErpProvider>
         </DataStoreProvider>
       </ThemeProvider>
     </ErrorBoundary>

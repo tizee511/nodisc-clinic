@@ -114,7 +114,7 @@ export function matchesDoctorBranch(
 export function matchesServiceSpecialization(
   service: Pick<MedicalService, 'specializationIds' | 'departmentId' | 'departmentIds'>,
   specializationId: string,
-  allSpecializations: Specialization[]
+  allSpecializations: Array<Pick<Specialization, 'id' | 'slug' | 'departmentId'>>
 ): boolean {
   if (!specializationId) return true;
   if (Array.isArray(service.specializationIds) && service.specializationIds.length > 0) {

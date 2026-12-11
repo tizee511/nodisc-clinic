@@ -1,18 +1,36 @@
-NODISC Clinic — سجل القيود الفنية والملاحظات التشغيلية (DEVELOPMENT_ISSUES)
-==========================================================================
+NODISC Clinic — Engineering Review, UI/UX Upgrades & Honest Prototype Boundaries
+==================================================================================
 
-1. عدم توفر مجلد .git في بيئة العمل الحالية (Sandbox):
-   - لا يحتوي مسار العمل على مستودع Git مهيأ محليًا (.git)، لذا تم توثيق كافة التعديلات تفصيليًا في ملف CHANGELOG.md وملف IMPLEMENTATION_REPORT.md.
+1. Completed Architectural & UI/UX Improvements
+----------------------------------------------
+- Unified Adaptive Sidebar & Header System (`src/components/layout/`, `src/config/navigation.config.ts`, `src/hooks/useSidebar.ts`, `src/theme/sidebar.tokens.ts`):
+  * Replaced cramped/fragmented navigation with a unified 13-group sidebar powered by a single `buildSidebarNavigation()` source of truth, supporting active route + `?tab=` synchronization across all multi-tab admin modules.
+  * All 13 module groups start closed (`openGroupId = null`) and follow a strict single-open Accordion discipline.
+  * Desktop Collapse Mode uses the crisp `BrandLogo` emblem (`iconOnly`) instead of a single placeholder letter, and clicking a collapsed module expands the sidebar and opens that group cleanly inside the sidebar without floating flyout menus.
+  * Mobile Drawer opens smoothly on compact edge width (`~66%`, `w-[66vw]`) with an independent scrollable navigation area (`data-sidebar-scroll="true"`) and Escape/backdrop close.
 
-2. روابط الفيديو التوعوية المعلقة (Pending Official Video URLs):
-   - تمت إزالة أي تشغيل محاكى أو وهمي للفيديوهات من صفحة المكتبة الطبية (LibraryDetailPage.tsx) وMediaCenterPage.tsx.
-   - تعرض المواد المرئية التي لا تحتوي على حقل videoUrl إشعارًا صريحًا بانتظار رفع الرابط الرسمي مع ملخصها التعليمي، ويمكن إلحاق رابط YouTube أو MP4 مباشر من شاشة إدارة المحتوى (/admin/content) فور توفره من المركز.
+- Unified Design Tokens, Form Controls & Zero Raw `<select>` Policy (`src/theme/tokens.ts`, `src/components/ui/forms/`, `src/components/ui/select/`, `src/hooks/useFormValidation.ts`):
+  * Eliminated 100% of native `<select>` controls across the codebase (0 remaining `<select>` elements in `src/`), replacing them with `CustomSelect`, `SearchableSelect`, `MultiSelect`, `Combobox`, and `ActionMenu`.
+  * Built consistent unified form inputs (`TextInput`, `PhoneInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `CurrencyInput`, `DatePicker`, `TimePicker`, `Textarea`, `Checkbox`, `RadioGroup`, `Switch`, `ImageUploadField`) with RTL/LTR parity and dark mode alignment.
+  * Standardized touched-first validation (`useFormValidation`): zero premature errors on modal/step mount; errors appear on blur or invalid submit (focusing the first invalid field) and clear immediately upon correction.
 
-3. معرفات الأماكن (Place IDs) والإحداثيات الجغرافية للفروع:
-   - التزامًا بسياسة عدم اختلاق أي بيانات جغرافية أو معرفات خارجية، يعتمد مكون الخريطة (ClinicLocationMap.tsx) على البحث النصي المعتمد عبر Google Maps Platform API. يمكن تعبئة حقل placeId الاختياري لكل فرع في src/data/locations.ts لاحقًا دون تعديل الكود.
+- Yemen Geographic Registry (`src/shared/data/yemen-governorates.ts`, `src/shared/data/yemen-cities.ts`, `src/shared/components/forms/`):
+  * Added all 22 Yemeni governorates and 36 cities with bilingual Arabic/English names and search keywords powering `GovernorateSelect` and `CitySelect`.
+  * Removed all hardcoded `"صنعاء"` / `'male'` / `1985` forced defaults from Patient registration, Customer profile, Store checkout, Branches, and Suppliers.
 
-4. حدود النموذج الأمامي (Frontend Prototype Boundaries):
-   - تُحفظ مسودات إعدادات الصفحة الرئيسية في localStorage (المفتاح nodisc_public_cms_v1) وتُحاكى رسائل نماذج الدعم/الشكاوى/التوظيف داخل حالة الجلسة مع إظهار إشعارات توضيحية صريحة للمستخدم.
+- Simplified Clinical & Booking Flows (`src/pages/admin/AdminPatientsEmrPage.tsx`, `src/pages/BookAppointmentPage.tsx`, `src/pages/admin/AdminBookingsPage.tsx`):
+  * Patient Registration modal now focuses strictly on essential contact fields (`fullName*`, `phone*`) plus optional city/gender/birthYear, with an expandable progressive-disclosure section for administrative details (`governorate`, `address`, `secondaryPhone`, `email`, `emergencyContact`, `adminNote`).
+  * Public Booking refactored from 4 heavy steps into a clean 3-step wizard: (1) Department selection including `"لا أعرف القسم المناسب"` (`triage_unsure`), (2) Date/Period & optional Doctor/progressive Branch, (3) Patient details with subtle inline optional returning-patient lookup toggle.
+  * Added `"حجز موعد من الاستقبال"` (Reception Quick Booking) modal in `AdminBookingsPage` supporting registered-patient search or fast walk-in patient creation.
 
-5. ملاحظة اختبار الوصولية في jsdom:
-   - تنجح جميع اختبارات axe-core (0 مخالفات critical أو serious) مع تعطيل قاعدة color-contrast في بيئة jsdom لأن الأخيرة لا تحسب ملفات CSS الخارجية، بينما تم توثيق تباين الألوان مركزيًا في src/theme/tokens.ts وsrc/index.css.
+2. Honest Prototype vs. Production Boundaries (No Fake Backend Claims)
+---------------------------------------------------------------------
+- State & Persistence: Clinical, pharmacy POS, inventory, accounting journal, and appointment records currently persist locally in browser `localStorage` via `DataStoreContext` and `AdminErpContext` (`nodisc_*` keys). Production deployment requires connecting REST/GraphQL endpoints or a transactional database (e.g. PostgreSQL / Firestore) with server-side validation and audit trails.
+- Authentication & RBAC Enforcement: Role switching (`super_admin`, `receptionist`, `pharmacist`, etc.) and `PermissionGuard` operate client-side for demonstration and RBAC isolation preview; real deployments must validate JWT/session tokens and enforce permissions server-side on every endpoint.
+- SMS & Notifications: Confirmation SMS previews in `BookAppointmentPage` and `AdminBookingsPage` are local simulations; live SMS dispatch requires an external gateway webhook/SMS provider integration.
+- File Uploads & Medical Imaging: Image/document upload components handle client-side previews and local references rather than signed cloud object storage (S3/GCS).
+
+3. Browser & Responsive Notes
+-----------------------------
+- TypeScript check (`tsc --noEmit`), Vite production build (`npm run build`), and all Vitest suites (`vitest run`, including axe-core accessibility & i18n parity tests) pass cleanly.
+- Headless browser (Chromium/Playwright) is not pre-installed in this execution container, so automated responsive layout/overflow checks were verified at the CSS/DOM/media-query and React Testing Library level rather than live screenshot pixel capture.

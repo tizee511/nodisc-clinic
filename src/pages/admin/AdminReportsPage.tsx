@@ -1,16 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  BarChart3,
+  CheckCircle2,
   Download,
   Filter,
+  Package,
   Printer,
-  ShieldAlert,
+  ShoppingBag,
+  TrendingUp,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { ChartCard, PermissionGuard, StatCard } from '../../components/admin/ui';
 import { useDataStore } from '../../context/DataStoreContext';
+import { useAdminErp } from '../../context/AdminErpContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
+import { CustomSelect, SearchableSelect, toDepartmentOptions } from '../../components/ui/select';
 
 export const AdminReportsPage: React.FC = () => {
   const {
@@ -25,6 +31,7 @@ export const AdminReportsPage: React.FC = () => {
     departments,
     getCampaignBookedCount,
   } = useDataStore();
+  const { posSales, batches } = useAdminErp();
   const { lang } = useLanguage();
   const { formatPrice } = useClinic();
 
@@ -49,7 +56,6 @@ export const AdminReportsPage: React.FC = () => {
     [appointments, deptFilter]
   );
 
-  // Orders separated financially
   const activeOrders = useMemo(
     () => orders.filter((o) => o.fulfillmentStatus !== 'cancelled'),
     [orders]
@@ -61,6 +67,7 @@ export const AdminReportsPage: React.FC = () => {
 
   const activeOrdersValue = activeOrders.reduce((acc, o) => acc + o.total, 0);
   const deliveredOrdersValue = deliveredOrders.reduce((acc, o) => acc + o.total, 0);
+  const posSalesTotal = posSales.reduce((acc, s) => acc + s.totalYER, 0);
 
   const verifiedCollection = orderPayments
     .filter((p) => p.reviewStatus === 'verified')
@@ -72,7 +79,6 @@ export const AdminReportsPage: React.FC = () => {
     .filter((p) => p.reviewStatus === 'refund_pending')
     .reduce((acc, p) => acc + p.amountYER, 0);
 
-  // Itemized sales filtered by section / category / supplier
   const itemizedLines = useMemo(() => {
     return activeOrders.flatMap((ord) =>
       ord.items
@@ -188,11 +194,44 @@ export const AdminReportsPage: React.FC = () => {
     [products]
   );
 
+  const expiryAlertsCount = useMemo(
+    () =>
+      batches.filter(
+        (b) => b.quantity > 0 && (b.status === 'expired' || b.status === 'near_expiry')
+      ).length,
+    [batches]
+  );
+
+  // Interactive Chart Data
+  const departmentBookingsChart = useMemo(
+    () =>
+      departments.map((d) => ({
+        name: lang === 'ar' ? d.nameAr.replace('قسم ', '') : d.nameEn,
+        total: appointments.filter((a) => a.departmentId === d.id).length,
+        confirmed: appointments.filter(
+          (a) =>
+            a.departmentId === d.id &&
+            (a.status === 'confirmed' || a.status === 'attended')
+        ).length,
+      })),
+    [departments, appointments, lang]
+  );
+
+  const categoryPieChart = useMemo(
+    () =>
+      salesByCategory.map((c) => ({
+        name: c.label,
+        value: c.rev,
+      })),
+    [salesByCategory]
+  );
+
   const exportCsv = () => {
     const rows: string[][] = [
       ['نوع التقرير', 'البيان / المعرف', 'الكمية / العدد', 'القيمة (ر.ي)', 'ملاحظة'],
       ['مؤشر مالي', 'إجمالي الطلبات النشطة', String(activeOrders.length), String(activeOrdersValue), 'تشمل قيد المراجعة والتجهيز والتسليم'],
       ['مؤشر مالي', 'قيمة الطلبات المسلمة فعليًا', String(deliveredOrders.length), String(deliveredOrdersValue), 'مخصوم منها المخزون'],
+      ['مؤشر مالي', 'مبيعات الصيدلية POS', String(posSales.length), String(posSalesTotal), 'فواتير نقطة البيع المباشرة'],
       ['مؤشر مالي', 'التحصيل المثبت', String(orderPayments.filter((p) => p.reviewStatus === 'verified').length), String(verifiedCollection), 'مدفوعات تم التحقق منها'],
       ...salesByProduct.map((p) => ['مبيعات منتج', p.name, String(p.qty), String(p.activeRev), `مسلم: ${p.deliveredRev}`]),
       ...departments.map((d) => [
@@ -224,20 +263,7 @@ export const AdminReportsPage: React.FC = () => {
   if (!hasPermission('view_reports')) {
     return (
       <AdminLayout titleAr="التقارير والتحليلات" titleEn="Reports & Analytics">
-        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-3">
-          <ShieldAlert className="w-8 h-8 text-amber-600 mx-auto" />
-          <p className="font-bold text-slate-900">
-            {lang === 'ar'
-              ? 'صلاحية الاطلاع على التقارير غير متاحة لدورك الحالي'
-              : 'Reports access restricted for your role'}
-          </p>
-          <Link
-            to="/admin"
-            className="inline-block px-4 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold"
-          >
-            {lang === 'ar' ? 'العودة إلى لوحة المؤشرات' : 'Back to Overview'}
-          </Link>
-        </div>
+        <PermissionGuard permission="view_reports" />
       </AdminLayout>
     );
   }
@@ -245,67 +271,72 @@ export const AdminReportsPage: React.FC = () => {
   return (
     <AdminLayout titleAr="التقارير والتحليلات" titleEn="Reports & Analytics">
       {/* Toolbar & Actions */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+      <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] p-4 flex flex-wrap items-center justify-between gap-3 no-print shadow-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400" />
-          <select
+          <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+          <CustomSelect
+            size="sm"
             value={deptFilter}
-            onChange={(e) => setDeptFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">{lang === 'ar' ? 'كل الأقسام الطبية' : 'All Clinic Depts'}</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {lang === 'ar' ? d.nameAr : d.nameEn}
-              </option>
-            ))}
-          </select>
+            onChange={setDeptFilter}
+            options={[
+              { value: 'all', label: lang === 'ar' ? 'كل الأقسام الطبية' : 'All Clinic Depts' },
+              ...toDepartmentOptions(departments, lang),
+            ]}
+            className="w-full sm:w-44"
+            ariaLabel={lang === 'ar' ? 'تصفية حسب القسم الطبي' : 'Filter by clinic department'}
+          />
 
-          <select
+          <CustomSelect
+            size="sm"
+            mobileBottomSheet={false}
             value={sectionFilter}
-            onChange={(e) => setSectionFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">{lang === 'ar' ? 'كلا القسمين الرئيسيين للمتجر' : 'Both Store Sections'}</option>
-            {storeMainSections.map((s) => (
-              <option key={s.id} value={s.id}>
-                {lang === 'ar' ? s.nameAr : s.nameEn}
-              </option>
-            ))}
-          </select>
+            onChange={setSectionFilter}
+            options={[
+              { value: 'all', label: lang === 'ar' ? 'كلا القسمين الرئيسيين للمتجر' : 'Both Store Sections' },
+              ...storeMainSections.map((s) => ({
+                value: s.id,
+                label: lang === 'ar' ? s.nameAr : s.nameEn,
+              })),
+            ]}
+            className="w-full sm:w-48"
+            ariaLabel={lang === 'ar' ? 'تصفية حسب القسم الرئيسي' : 'Filter by store section'}
+          />
 
-          <select
+          <SearchableSelect
+            size="sm"
+            clearable={false}
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">{lang === 'ar' ? 'كل التصنيفات الفرعية' : 'All Subcategories'}</option>
-            {productCategories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {lang === 'ar' ? c.nameAr : c.nameEn || c.nameAr}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryFilter}
+            options={[
+              { value: 'all', label: lang === 'ar' ? 'كل التصنيفات الفرعية' : 'All Subcategories' },
+              ...productCategories.map((c) => ({
+                value: c.id,
+                label: lang === 'ar' ? c.nameAr : c.nameEn || c.nameAr,
+              })),
+            ]}
+            className="w-full sm:w-44"
+            ariaLabel={lang === 'ar' ? 'تصفية حسب التصنيف الفرعي' : 'Filter by subcategory'}
+          />
 
-          <select
+          <SearchableSelect
+            size="sm"
+            clearable={false}
             value={supplierFilter}
-            onChange={(e) => setSupplierFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">{lang === 'ar' ? 'كل الموردين' : 'All Suppliers'}</option>
-            {suppliers.map((sup) => (
-              <option key={sup} value={sup}>
-                {sup}
-              </option>
-            ))}
-          </select>
+            onChange={setSupplierFilter}
+            options={[
+              { value: 'all', label: lang === 'ar' ? 'كل الموردين' : 'All Suppliers' },
+              ...suppliers.map((sup) => ({ value: sup, label: sup })),
+            ]}
+            className="w-full sm:w-40"
+            ariaLabel={lang === 'ar' ? 'تصفية حسب المورد' : 'Filter by supplier'}
+          />
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={exportCsv}
-            className="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-800 hover:bg-slate-50 text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-[#334155] text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-[#243449] text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'تصدير CSV' : 'Export CSV'}</span>
@@ -313,7 +344,7 @@ export const AdminReportsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-3.5 py-2 rounded-lg bg-[#0F4C5C] text-white hover:bg-[#093542] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-lg bg-[#1B4965] text-white hover:bg-[#143344] text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>{lang === 'ar' ? 'طباعة التقرير' : 'Print Report'}</span>
@@ -321,99 +352,149 @@ export const AdminReportsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Financial Separation Summary */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-1">
-          <span className="text-xs text-slate-500 block">
-            {lang === 'ar' ? 'قيمة الطلبات النشطة (غير الملغاة)' : 'Active Orders Value'}
-          </span>
-          <span className="font-display font-bold text-lg text-slate-900 tabular-nums block">
-            {formatPrice(activeOrdersValue)}
-          </span>
-          <span className="text-[11px] text-slate-500 tabular-nums">
-            {activeOrders.length} {lang === 'ar' ? 'طلبات' : 'orders'}
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-1">
-          <span className="text-xs text-slate-500 block">
-            {lang === 'ar' ? 'قيمة الطلبات المسلمة فعليًا' : 'Delivered Value'}
-          </span>
-          <span className="font-display font-bold text-lg text-[#0F4C5C] tabular-nums block">
-            {formatPrice(deliveredOrdersValue)}
-          </span>
-          <span className="text-[11px] text-slate-500 tabular-nums">
-            {deliveredOrders.length} {lang === 'ar' ? 'طلب مسلم' : 'delivered'}
-          </span>
-        </div>
-
-        <div className="bg-emerald-50/70 rounded-xl border border-emerald-200 p-4 space-y-1">
-          <span className="text-xs text-emerald-800 block">
-            {lang === 'ar' ? 'التحصيل المثبت المعتمد' : 'Verified Collection'}
-          </span>
-          <span className="font-display font-bold text-lg text-emerald-900 tabular-nums block">
-            {formatPrice(verifiedCollection)}
-          </span>
-          <span className="text-[11px] text-emerald-700 tabular-nums">
-            {lang === 'ar'
+        <StatCard
+          title={lang === 'ar' ? 'قيمة الطلبات النشطة' : 'Active Orders Value'}
+          value={formatPrice(activeOrdersValue)}
+          subtitle={`${activeOrders.length} ${lang === 'ar' ? 'طلبات غير ملغاة' : 'active orders'}`}
+          icon={ShoppingBag}
+          domain="pharmacy"
+        />
+        <StatCard
+          title={lang === 'ar' ? 'الطلبات المسلمة + POS' : 'Delivered + POS Sales'}
+          value={formatPrice(deliveredOrdersValue + posSalesTotal)}
+          subtitle={
+            lang === 'ar'
+              ? `متجر: ${formatPrice(deliveredOrdersValue)} · POS: ${formatPrice(posSalesTotal)}`
+              : `Store: ${formatPrice(deliveredOrdersValue)} · POS: ${formatPrice(posSalesTotal)}`
+          }
+          icon={TrendingUp}
+          domain="medical"
+        />
+        <StatCard
+          title={lang === 'ar' ? 'التحصيل المثبت المعتمد' : 'Verified Collection'}
+          value={formatPrice(verifiedCollection)}
+          subtitle={
+            lang === 'ar'
               ? `قيد المراجعة: ${formatPrice(pendingCollection)}`
-              : `Pending: ${formatPrice(pendingCollection)}`}
-          </span>
-        </div>
+              : `Pending: ${formatPrice(pendingCollection)}`
+          }
+          icon={CheckCircle2}
+          domain="finance"
+        />
+        <StatCard
+          title={lang === 'ar' ? 'مخزون حرج وصلاحية' : 'Stock & Expiry Alerts'}
+          value={`${lowStockProducts.length} / ${expiryAlertsCount}`}
+          subtitle={
+            refundPending > 0
+              ? `${lang === 'ar' ? 'استرداد معلق:' : 'Refund:'} ${formatPrice(refundPending)}`
+              : lang === 'ar'
+              ? 'أصناف تحت الحد / دفعات صلاحية'
+              : 'Low stock / FEFO expiry'
+          }
+          icon={Package}
+          domain="warning"
+        />
+      </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-1">
-          <span className="text-xs text-slate-500 block">
-            {lang === 'ar' ? 'مبالغ بانتظار الاسترداد / متابعة' : 'Refund Follow-up'}
-          </span>
-          <span className="font-display font-bold text-lg text-amber-700 tabular-nums block">
-            {formatPrice(refundPending)}
-          </span>
-          <span className="text-[11px] text-slate-500">
-            {lang === 'ar' ? 'من طلبات ملغاة مدفوعة مسبقًا' : 'Cancelled pre-paid orders'}
-          </span>
+      {/* Interactive Recharts Analytics */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7">
+          <ChartCard
+            title={
+              lang === 'ar'
+                ? 'الحجوزات حسب الأقسام الطبية (الإجمالي مقابل المؤكد)'
+                : 'Appointments by Department (Total vs Confirmed)'
+            }
+            type="bar"
+            data={departmentBookingsChart}
+            xKey="name"
+            series={[
+              {
+                dataKey: 'total',
+                name: lang === 'ar' ? 'الإجمالي' : 'Total',
+                color: '#5FA8D3',
+              },
+              {
+                dataKey: 'confirmed',
+                name: lang === 'ar' ? 'مؤكد / حضر' : 'Confirmed / Attended',
+                color: '#1B4965',
+              },
+            ]}
+            height={255}
+          />
+        </div>
+        <div className="lg:col-span-5">
+          <ChartCard
+            title={
+              lang === 'ar'
+                ? 'توزيع مبيعات المتجر حسب التصنيف الفرعي'
+                : 'Store Sales Share by Subcategory'
+            }
+            type="pie"
+            data={categoryPieChart}
+            pieNameKey="name"
+            pieValueKey="value"
+            valueFormatter={(v) => formatPrice(v)}
+            height={255}
+          />
         </div>
       </div>
 
       {/* Store Breakdown Grids */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Sales by Main Section & Subcategory */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-5">
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] p-5 space-y-5">
           <div>
-            <h2 className="font-display font-bold text-base text-slate-900">
-              {lang === 'ar' ? 'المبيعات حسب القسم الرئيسي للمتجر' : 'Sales by Store Main Section'}
+            <h2 className="font-display font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#006464] dark:text-[#6CBE45]" />
+              <span>
+                {lang === 'ar' ? 'المبيعات حسب القسم الرئيسي للمتجر' : 'Sales by Store Main Section'}
+              </span>
             </h2>
             <div className="mt-3 space-y-2.5">
               {salesByMainSection.map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-slate-50 border border-slate-100"
+                  className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-slate-50 dark:bg-[#0F172A] border border-slate-100 dark:border-[#334155]"
                 >
-                  <span className="font-semibold text-slate-800">{row.label}</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
+                    {row.label}
+                  </span>
                   <div className="flex items-center gap-4 tabular-nums">
-                    <span className="text-slate-500">
+                    <span className="text-slate-500 dark:text-slate-400">
                       {row.qty} {lang === 'ar' ? 'قطعة' : 'units'}
                     </span>
-                    <span className="font-bold text-[#0F4C5C]">{formatPrice(row.rev)}</span>
+                    <span className="font-bold text-[#006464] dark:text-[#6CBE45]">
+                      {formatPrice(row.rev)}
+                    </span>
                   </div>
                 </div>
               ))}
               {salesByMainSection.length === 0 && (
-                <p className="text-xs text-slate-500">{lang === 'ar' ? 'لا توجد بيانات مطابقة' : 'No matching data'}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {lang === 'ar' ? 'لا توجد بيانات مطابقة' : 'No matching data'}
+                </p>
               )}
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100">
-            <h3 className="font-bold text-sm text-slate-900 mb-3">
+          <div className="pt-3 border-t border-slate-100 dark:border-[#334155]">
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-3">
               {lang === 'ar' ? 'المبيعات حسب التصنيف الفرعي' : 'Sales by Subcategory'}
             </h3>
             <div className="space-y-2">
               {salesByCategory.map((row) => (
-                <div key={row.label} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
-                  <span className="text-slate-700">{row.label}</span>
+                <div
+                  key={row.label}
+                  className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 dark:border-[#334155] last:border-0"
+                >
+                  <span className="text-slate-700 dark:text-slate-200">{row.label}</span>
                   <div className="flex items-center gap-4 tabular-nums">
-                    <span className="text-slate-500">{row.qty}</span>
-                    <span className="font-semibold text-slate-900">{formatPrice(row.rev)}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{row.qty}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      {formatPrice(row.rev)}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -421,29 +502,30 @@ export const AdminReportsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Collection by Payment Method & Sales by Supplier */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-5">
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] p-5 space-y-5">
           <div>
-            <h2 className="font-display font-bold text-base text-slate-900">
+            <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
               {lang === 'ar' ? 'التحصيل حسب وسيلة الدفع' : 'Collection by Payment Method'}
             </h2>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-xs text-start">
-                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <thead className="bg-slate-50 dark:bg-[#0F172A] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#334155]">
                   <tr>
                     <th className="px-3 py-2 text-start font-semibold">{lang === 'ar' ? 'الوسيلة' : 'Method'}</th>
                     <th className="px-3 py-2 text-start font-semibold">{lang === 'ar' ? 'مثبت' : 'Verified'}</th>
                     <th className="px-3 py-2 text-start font-semibold">{lang === 'ar' ? 'معلق' : 'Pending'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#334155]">
                   {collectionByMethod.map((row) => (
                     <tr key={row.method}>
-                      <td className="px-3 py-2 font-medium text-slate-800">{row.method}</td>
-                      <td className="px-3 py-2 font-bold text-emerald-700 tabular-nums">
+                      <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-100">
+                        {row.method}
+                      </td>
+                      <td className="px-3 py-2 font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                         {formatPrice(row.verified)}
                       </td>
-                      <td className="px-3 py-2 text-amber-700 tabular-nums">
+                      <td className="px-3 py-2 text-amber-700 dark:text-amber-400 tabular-nums">
                         {formatPrice(row.pending)}
                       </td>
                     </tr>
@@ -453,17 +535,22 @@ export const AdminReportsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100">
-            <h3 className="font-bold text-sm text-slate-900 mb-3">
+          <div className="pt-3 border-t border-slate-100 dark:border-[#334155]">
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-3">
               {lang === 'ar' ? 'المبيعات حسب المورد' : 'Sales by Supplier'}
             </h3>
             <div className="space-y-2">
               {salesBySupplier.map((row) => (
-                <div key={row.supplier} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
-                  <span className="text-slate-700">{row.supplier}</span>
+                <div
+                  key={row.supplier}
+                  className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 dark:border-[#334155] last:border-0"
+                >
+                  <span className="text-slate-700 dark:text-slate-200">{row.supplier}</span>
                   <div className="flex items-center gap-4 tabular-nums">
-                    <span className="text-slate-500">{row.qty}</span>
-                    <span className="font-semibold text-slate-900">{formatPrice(row.rev)}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{row.qty}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      {formatPrice(row.rev)}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -474,15 +561,15 @@ export const AdminReportsPage: React.FC = () => {
 
       {/* Product Sales & Low Stock */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200">
-            <h2 className="font-display font-bold text-base text-slate-900">
+        <div className="lg:col-span-7 bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-[#334155]">
+            <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
               {lang === 'ar' ? 'المبيعات حسب الصنف' : 'Sales by Product'}
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-start">
-              <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <thead className="bg-slate-50 dark:bg-[#0F172A] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#334155]">
                 <tr>
                   <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'الصنف' : 'Item'}</th>
                   <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'الكمية' : 'Qty'}</th>
@@ -490,13 +577,15 @@ export const AdminReportsPage: React.FC = () => {
                   <th className="px-4 py-2.5 text-start font-semibold">{lang === 'ar' ? 'المسلم' : 'Delivered'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#334155]">
                 {salesByProduct.map((row) => (
-                  <tr key={row.name}>
-                    <td className="px-4 py-2.5 font-medium text-slate-900">{row.name}</td>
-                    <td className="px-4 py-2.5 tabular-nums">{row.qty}</td>
-                    <td className="px-4 py-2.5 font-semibold tabular-nums">{formatPrice(row.activeRev)}</td>
-                    <td className="px-4 py-2.5 text-[#0F4C5C] font-semibold tabular-nums">
+                  <tr key={row.name} className="hover:bg-slate-50 dark:hover:bg-[#243449]">
+                    <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">{row.name}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-slate-700 dark:text-slate-200">{row.qty}</td>
+                    <td className="px-4 py-2.5 font-semibold tabular-nums text-slate-900 dark:text-white">
+                      {formatPrice(row.activeRev)}
+                    </td>
+                    <td className="px-4 py-2.5 text-[#1B4965] dark:text-[#5FA8D3] font-semibold tabular-nums">
                       {formatPrice(row.deliveredRev)}
                     </td>
                   </tr>
@@ -506,24 +595,24 @@ export const AdminReportsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h2 className="font-display font-bold text-base text-slate-900 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-600" />
+        <div className="lg:col-span-5 bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-[#334155] flex items-center justify-between">
+            <h2 className="font-display font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-[#D4A843]" />
               <span>{lang === 'ar' ? 'تنبيهات انخفاض المخزون' : 'Low Stock Alerts'}</span>
             </h2>
-            <span className="text-xs font-bold text-amber-700 tabular-nums">
+            <span className="text-xs font-bold text-amber-700 dark:text-[#D4A843] tabular-nums">
               {lowStockProducts.length}
             </span>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-[#334155]">
             {lowStockProducts.map((p) => {
               const available = p.stockQty - (p.reservedQty || 0);
               return (
                 <div key={p.id} className="px-5 py-3 flex items-center justify-between text-xs">
                   <div>
-                    <p className="font-semibold text-slate-900">{p.name}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="font-semibold text-slate-900 dark:text-white">{p.name}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       {lang === 'ar'
                         ? `الحد الأدنى: ${p.lowStockThreshold || 5}`
                         : `Threshold: ${p.lowStockThreshold || 5}`}
@@ -532,8 +621,8 @@ export const AdminReportsPage: React.FC = () => {
                   <span
                     className={`px-2 py-0.5 rounded border font-bold tabular-nums ${
                       available <= 0
-                        ? 'bg-red-50 text-red-800 border-red-200'
-                        : 'bg-amber-50 text-amber-800 border-amber-200'
+                        ? 'bg-red-50 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800'
+                        : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800'
                     }`}
                   >
                     {available} {lang === 'ar' ? 'متاح' : 'avail'}
@@ -542,7 +631,7 @@ export const AdminReportsPage: React.FC = () => {
               );
             })}
             {lowStockProducts.length === 0 && (
-              <p className="p-6 text-center text-xs text-slate-500">
+              <p className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
                 {lang === 'ar' ? 'جميع الأصناف فوق حد التنبيه.' : 'All items above low-stock threshold.'}
               </p>
             )}
@@ -552,18 +641,22 @@ export const AdminReportsPage: React.FC = () => {
 
       {/* Appointments & Campaigns Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-          <h2 className="font-display font-bold text-base text-slate-900">
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] p-5 space-y-3">
+          <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
             {lang === 'ar' ? 'تقرير الحجوزات حسب القسم والحالة' : 'Bookings by Department & Status'}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-              <span className="text-slate-500 block">{lang === 'ar' ? 'الإجمالي' : 'Total'}</span>
-              <span className="font-bold text-base tabular-nums">{filteredAppointments.length}</span>
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-[#334155]">
+              <span className="text-slate-500 dark:text-slate-400 block">{lang === 'ar' ? 'الإجمالي' : 'Total'}</span>
+              <span className="font-bold text-base text-slate-900 dark:text-white tabular-nums">
+                {filteredAppointments.length}
+              </span>
             </div>
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-              <span className="text-emerald-800 block">{lang === 'ar' ? 'مؤكد / حضر' : 'Confirmed/Attended'}</span>
-              <span className="font-bold text-base text-emerald-900 tabular-nums">
+            <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/25 border border-emerald-200 dark:border-emerald-800">
+              <span className="text-emerald-800 dark:text-emerald-300 block">
+                {lang === 'ar' ? 'مؤكد / حضر' : 'Confirmed/Attended'}
+              </span>
+              <span className="font-bold text-base text-emerald-900 dark:text-emerald-200 tabular-nums">
                 {
                   filteredAppointments.filter(
                     (a) => a.status === 'confirmed' || a.status === 'attended'
@@ -571,9 +664,11 @@ export const AdminReportsPage: React.FC = () => {
                 }
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-sky-50 border border-sky-200">
-              <span className="text-sky-800 block">{lang === 'ar' ? 'بانتظار التأكيد' : 'Pending'}</span>
-              <span className="font-bold text-base text-sky-900 tabular-nums">
+            <div className="p-3 rounded-lg bg-sky-50 dark:bg-[#173C52] border border-sky-200 dark:border-sky-800">
+              <span className="text-sky-800 dark:text-[#97CDE9] block">
+                {lang === 'ar' ? 'بانتظار التأكيد' : 'Pending'}
+              </span>
+              <span className="font-bold text-base text-sky-900 dark:text-white tabular-nums">
                 {
                   filteredAppointments.filter(
                     (a) => a.status === 'pending_review' || a.status === 'needs_revision'
@@ -581,9 +676,11 @@ export const AdminReportsPage: React.FC = () => {
                 }
               </span>
             </div>
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200">
-              <span className="text-red-800 block">{lang === 'ar' ? 'ملغى / لم يحضر' : 'Cancelled/No-show'}</span>
-              <span className="font-bold text-base text-red-900 tabular-nums">
+            <div className="p-3 rounded-lg bg-red-50 dark:bg-rose-900/25 border border-red-200 dark:border-rose-800">
+              <span className="text-red-800 dark:text-rose-300 block">
+                {lang === 'ar' ? 'ملغى / لم يحضر' : 'Cancelled/No-show'}
+              </span>
+              <span className="font-bold text-base text-red-900 dark:text-rose-200 tabular-nums">
                 {
                   filteredAppointments.filter(
                     (a) => a.status === 'cancelled' || a.status === 'no_show'
@@ -594,8 +691,8 @@ export const AdminReportsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-          <h2 className="font-display font-bold text-base text-slate-900">
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-[#334155] p-5 space-y-3">
+          <h2 className="font-display font-bold text-base text-slate-900 dark:text-white">
             {lang === 'ar' ? 'نسب إشغال الحملات الطبية' : 'Campaign Capacity Utilization'}
           </h2>
           <div className="space-y-3">
@@ -605,13 +702,18 @@ export const AdminReportsPage: React.FC = () => {
               return (
                 <div key={camp.id} className="space-y-1 text-xs">
                   <div className="flex justify-between">
-                    <span className="font-semibold text-slate-800 truncate">{camp.title}</span>
-                    <span className="tabular-nums font-bold text-[#0F4C5C]">
+                    <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">
+                      {camp.title}
+                    </span>
+                    <span className="tabular-nums font-bold text-[#1B4965] dark:text-[#5FA8D3]">
                       {booked}/{camp.totalCapacity} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-full bg-[#0284C7] rounded-full" style={{ width: `${pct}%` }} />
+                  <div className="h-2 rounded-full bg-slate-100 dark:bg-[#0F172A] overflow-hidden">
+                    <div
+                      className="h-full bg-[#1B4965] dark:bg-[#5FA8D3] rounded-full"
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
                 </div>
               );

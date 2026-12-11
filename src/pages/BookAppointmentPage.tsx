@@ -1,106 +1,127 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Building2,
   Calendar,
   Check,
   CheckCircle2,
   Clock,
   FileCheck2,
+  HelpCircle,
+  Info,
   Loader2,
   MessageSquare,
   Search,
   Sparkles,
   Stethoscope,
-  UserCheck,
-  UserPlus,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useClinic } from '../context/ClinicContext';
 import { useDataStore } from '../context/DataStoreContext';
 import { clinicLocationsData } from '../data/locations';
-import { getLocalizedSpecializations } from '../data/specializations';
 import {
   getBranchesForDepartment,
   isPubliclyPublished,
   matchesDepartment,
   matchesDoctorBranch,
-  matchesServiceBranch,
-  matchesServiceSpecialization,
 } from '../utils/departmentRelations';
 import {
   CustomSelect,
   SearchableSelect,
   toBranchOptions,
   toDoctorOptions,
-  toServiceOptions,
 } from '../components/ui/select';
+import { DatePicker, PhoneInput, TextInput, Textarea } from '../components/ui/forms';
+import { useFormValidation } from '../hooks/useFormValidation';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { WizardStepper } from '../components/WizardStepper';
 import { AppointmentSubmission, DepartmentId } from '../types/clinic';
 
-type PatientStatus = 'new' | 'returning' | null;
-type WizardStep = 1 | 2 | 3 | 4;
+type WizardStep = 1 | 2 | 3;
+
+interface BookingContactValues {
+  patientName: string;
+  phone: string;
+  previousFileNumber: string;
+  notes: string;
+}
 
 export const BookAppointmentPage: React.FC = () => {
   const { lang, isRTL, t, localizedConfig, departments, services, doctors } = useLanguage();
-  const { bookingPrefill, clearBookingPrefill, lastAppointment, setLastAppointment } = useClinic();
+  const {
+    bookingPrefill,
+    clearBookingPrefill,
+    lastAppointment,
+    setLastAppointment,
+    customerProfile,
+  } = useClinic();
   const { scheduleSettings, appointments } = useDataStore();
 
   const [currentStep, setCurrentStep] = useState<WizardStep>(1);
   const [maxReachedStep, setMaxReachedStep] = useState<WizardStep>(1);
 
-  // Step 1: Patient Status
-  const [patientStatus, setPatientStatus] = useState<PatientStatus>(null);
-  const [lookupInput, setLookupInput] = useState<string>('');
-  const [lookupState, setLookupState] = useState<'idle' | 'found' | 'not_found' | 'autofilled'>('idle');
-  const [matchedRecord, setMatchedRecord] = useState<AppointmentSubmission | null>(null);
-
-  // Step 2: Department, Branch, Specialization, Service, Doctor
+  // Step 1: Department (including "triage_unsure")
   const [departmentId, setDepartmentId] = useState<DepartmentId | ''>(
     bookingPrefill.departmentId || ''
   );
-  const [branchId, setBranchId] = useState<string>(bookingPrefill.branchId || '');
-  const [specializationId, setSpecializationId] = useState<string>(
-    bookingPrefill.specializationId || ''
-  );
-  const [serviceId, setServiceId] = useState<string>(bookingPrefill.serviceId || '');
-  const [doctorId, setDoctorId] = useState<string>(bookingPrefill.doctorId || '');
+  const [departmentError, setDepartmentError] = useState<string>('');
 
-  // Step 3: Visit Type, Day, Period
-  const [visitType, setVisitType] = useState<string>(localizedConfig.bookingRules.visitTypes[0]);
+  // Step 2: Branch (progressive), Doctor (optional), Date & Period
+  const [branchId, setBranchId] = useState<string>(bookingPrefill.branchId || '');
+  const [doctorId, setDoctorId] = useState<string>(bookingPrefill.doctorId || '');
+  const [serviceId, setServiceId] = useState<string>(bookingPrefill.serviceId || '');
   const [preferredDay, setPreferredDay] = useState<string>('2026-11-28');
   const [preferredPeriod, setPreferredPeriod] = useState<string>(
     localizedConfig.bookingRules.periods[0]
   );
+  const [scheduleErrors, setScheduleErrors] = useState<Record<string, string>>({});
 
-  // Step 4: Contact Details
-  const [patientName, setPatientName] = useState<string>('');
-  const [phone, setPhone] = useState<string>('');
-  const [previousFileNumber, setPreviousFileNumber] = useState<string>('');
-  const [notes, setNotes] = useState<string>('');
+  // Step 3: Patient Details (touched-first validation + optional inline file lookup)
+  const [showReturningLookup, setShowReturningLookup] = useState(false);
+  const [lookupInput, setLookupInput] = useState('');
+  const [lookupState, setLookupState] = useState<'idle' | 'found' | 'not_found' | 'autofilled'>('idle');
+  const [matchedRecord, setMatchedRecord] = useState<AppointmentSubmission | null>(null);
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [prefillSource, setPrefillSource] = useState<string | undefined>(
     bookingPrefill.fromSourceLabel
   );
 
+  const contactValidators = useMemo(
+    () => ({
+      patientName: (val: string) =>
+        val.trim().length < 3 ? t('booking.errors.nameRequired') : undefined,
+      phone: (val: string) =>
+        val.replace(/\D/g, '').length < 7 ? t('booking.errors.phoneRequired') : undefined,
+    }),
+    [t]
+  );
+
+  const contactForm = useFormValidation<BookingContactValues>({
+    initialValues: {
+      patientName: customerProfile.fullName || '',
+      phone: customerProfile.phone || '',
+      previousFileNumber: '',
+      notes: '',
+    },
+    validators: contactValidators,
+  });
+
+  // Apply bookingPrefill once when navigating from Department/Doctor/Service card
   useEffect(() => {
     if (
       bookingPrefill.departmentId ||
       bookingPrefill.branchId ||
-      bookingPrefill.specializationId ||
       bookingPrefill.serviceId ||
       bookingPrefill.doctorId
     ) {
       if (bookingPrefill.departmentId) setDepartmentId(bookingPrefill.departmentId);
       if (bookingPrefill.branchId) setBranchId(bookingPrefill.branchId);
-      if (bookingPrefill.specializationId) setSpecializationId(bookingPrefill.specializationId);
       if (bookingPrefill.serviceId) setServiceId(bookingPrefill.serviceId);
       if (bookingPrefill.doctorId) setDoctorId(bookingPrefill.doctorId);
       setPrefillSource(bookingPrefill.fromSourceLabel);
@@ -109,72 +130,73 @@ export const BookAppointmentPage: React.FC = () => {
     }
   }, [bookingPrefill, clearBookingPrefill, setLastAppointment]);
 
-  // Keep visitType synced with language changes if it still matches an index
+  // Keep preferredPeriod aligned with active language labels
   useEffect(() => {
-    if (!localizedConfig.bookingRules.visitTypes.includes(visitType)) {
-      const idx = patientStatus === 'returning' && localizedConfig.bookingRules.visitTypes[1] ? 1 : 0;
-      setVisitType(localizedConfig.bookingRules.visitTypes[idx]);
-    }
     if (!localizedConfig.bookingRules.periods.includes(preferredPeriod)) {
       setPreferredPeriod(localizedConfig.bookingRules.periods[0]);
     }
-  }, [localizedConfig, visitType, preferredPeriod, patientStatus]);
+  }, [localizedConfig, preferredPeriod]);
 
-  const activeDepartmentObj = departments.find((d) => d.id === departmentId);
-  const localizedSpecs = getLocalizedSpecializations(lang);
+  const isUnsureDepartment = departmentId === 'triage_unsure';
+  const activeDepartmentObj = !isUnsureDepartment
+    ? departments.find((d) => d.id === departmentId)
+    : undefined;
 
-  const availableBranches = departmentId && activeDepartmentObj
-    ? getBranchesForDepartment(clinicLocationsData, activeDepartmentObj)
-    : clinicLocationsData;
-
-  const availableSpecs = departmentId
-    ? localizedSpecs.filter((sp) => matchesDepartment(sp, departmentId))
-    : localizedSpecs;
-
-  const availableServices = services.filter((s) => {
-    if (!isPubliclyPublished(s)) return false;
-    if (departmentId && !matchesDepartment(s, departmentId)) return false;
-    if (branchId && !matchesServiceBranch(s, branchId, clinicLocationsData)) return false;
-    if (specializationId && !matchesServiceSpecialization(s, specializationId, localizedSpecs)) {
-      return false;
-    }
-    return true;
-  });
+  const availableBranches =
+    departmentId && activeDepartmentObj
+      ? getBranchesForDepartment(clinicLocationsData, activeDepartmentObj)
+      : clinicLocationsData;
 
   const availableDoctors = doctors.filter((d) => {
     if (!isPubliclyPublished(d)) return false;
-    if (departmentId && !matchesDepartment(d, departmentId)) return false;
+    if (departmentId && !isUnsureDepartment && !matchesDepartment(d, departmentId)) return false;
     if (branchId && !matchesDoctorBranch(d, branchId, clinicLocationsData)) return false;
     return true;
   });
 
+  // Auto-select single branch silently when only 1 branch matches
+  useEffect(() => {
+    if (availableBranches.length === 1 && branchId !== availableBranches[0].id) {
+      setBranchId(availableBranches[0].id);
+    } else if (
+      branchId &&
+      availableBranches.length > 0 &&
+      !availableBranches.some((b) => b.id === branchId)
+    ) {
+      setBranchId(availableBranches[0].id);
+    }
+  }, [availableBranches, branchId]);
+
   const closedDates = scheduleSettings.closedDates;
 
-  const handleSelectPatientStatus = (status: 'new' | 'returning') => {
-    setPatientStatus(status);
-    setErrors((prev) => {
-      const copy = { ...prev };
-      delete copy.patientStatus;
-      return copy;
-    });
-
-    if (status === 'new') {
-      setPreviousFileNumber('');
-      setLookupInput('');
-      setLookupState('idle');
-      setMatchedRecord(null);
-      setVisitType(localizedConfig.bookingRules.visitTypes[0]);
-    } else {
-      const followUpType =
-        localizedConfig.bookingRules.visitTypes[1] || localizedConfig.bookingRules.visitTypes[0];
-      setVisitType(followUpType);
+  const handleSelectDepartment = (val: DepartmentId) => {
+    setDepartmentId(val);
+    setDepartmentError('');
+    if (val === 'triage_unsure') {
+      setDoctorId('');
+      setServiceId('');
+      return;
+    }
+    const nextDept = departments.find((d) => d.id === val);
+    const validBranches = nextDept
+      ? getBranchesForDepartment(clinicLocationsData, nextDept)
+      : clinicLocationsData;
+    if (validBranches.length === 1) {
+      setBranchId(validBranches[0].id);
+    } else if (branchId && !validBranches.some((b) => b.id === branchId)) {
+      setBranchId(validBranches[0]?.id || '');
+    }
+    if (doctorId) {
+      const matchedDoc = doctors.find((d) => d.id === doctorId);
+      if (matchedDoc && !matchesDepartment(matchedDoc, val)) {
+        setDoctorId('');
+      }
     }
   };
 
   const handleLookupExistingFile = () => {
     const raw = lookupInput.trim();
     if (!raw) return;
-
     const normalizedQuery = raw.toLowerCase();
     const queryDigits = raw.replace(/\D/g, '');
 
@@ -191,101 +213,71 @@ export const BookAppointmentPage: React.FC = () => {
     if (found) {
       setMatchedRecord(found);
       setLookupState('found');
-      if (found.previousFileNumber) {
-        setPreviousFileNumber(found.previousFileNumber);
-      } else {
-        setPreviousFileNumber(raw.toUpperCase());
-      }
+      contactForm.setFieldValue(
+        'previousFileNumber',
+        found.previousFileNumber || raw.toUpperCase()
+      );
     } else {
       setMatchedRecord(null);
       setLookupState('not_found');
-      if (!previousFileNumber.trim()) {
-        setPreviousFileNumber(raw);
+      if (!contactForm.values.previousFileNumber.trim()) {
+        contactForm.setFieldValue('previousFileNumber', raw);
       }
     }
   };
 
   const handleAutofillMatched = () => {
     if (!matchedRecord) return;
-    setPatientName(matchedRecord.patientName);
-    setPhone(matchedRecord.phone);
+    contactForm.setFieldValue('patientName', matchedRecord.patientName);
+    contactForm.setFieldValue('phone', matchedRecord.phone);
     if (matchedRecord.previousFileNumber) {
-      setPreviousFileNumber(matchedRecord.previousFileNumber);
-    }
-    if (!departmentId) {
-      setDepartmentId(matchedRecord.departmentId);
+      contactForm.setFieldValue('previousFileNumber', matchedRecord.previousFileNumber);
     }
     setLookupState('autofilled');
   };
 
-  const handleDepartmentChange = (val: DepartmentId | '') => {
-    setDepartmentId(val);
-    setServiceId('');
-    setDoctorId('');
-    setSpecializationId('');
-    const nextDept = departments.find((d) => d.id === val);
-    const validBranches = nextDept
-      ? getBranchesForDepartment(clinicLocationsData, nextDept)
-      : clinicLocationsData;
-    if (branchId && !validBranches.some((b) => b.id === branchId)) {
-      setBranchId(validBranches[0]?.id || '');
-    } else if (!branchId && validBranches.length === 1) {
-      setBranchId(validBranches[0].id);
+  const validateStep1 = (): boolean => {
+    if (!departmentId) {
+      setDepartmentError(t('booking.errors.departmentRequired'));
+      return false;
     }
-    setErrors((prev) => {
-      const copy = { ...prev };
-      delete copy.departmentId;
-      return copy;
-    });
+    setDepartmentError('');
+    return true;
   };
 
-  const validateStep = (step: WizardStep): boolean => {
-    const nextErrors: Record<string, string> = {};
-
-    if (step === 1) {
-      if (!patientStatus) {
-        nextErrors.patientStatus = t('booking.errors.patientStatusRequired');
-      }
-    } else if (step === 2) {
-      if (!departmentId) nextErrors.departmentId = t('booking.errors.departmentRequired');
-      if (!serviceId) nextErrors.serviceId = t('booking.errors.serviceRequired');
-    } else if (step === 3) {
-      if (!preferredDay) {
-        nextErrors.preferredDay = t('booking.errors.dayRequired');
-      } else if (closedDates.includes(preferredDay)) {
-        nextErrors.preferredDay = t('booking.errors.unavailableDay');
-      }
-      if (!preferredPeriod) nextErrors.preferredPeriod = t('booking.errors.periodRequired');
-    } else if (step === 4) {
-      if (patientName.trim().length < 3) nextErrors.patientName = t('booking.errors.nameRequired');
-      if (phone.replace(/\D/g, '').length < 7) nextErrors.phone = t('booking.errors.phoneRequired');
+  const validateStep2 = (): boolean => {
+    const nextErr: Record<string, string> = {};
+    if (!preferredDay) {
+      nextErr.preferredDay = t('booking.errors.dayRequired');
+    } else if (closedDates.includes(preferredDay)) {
+      nextErr.preferredDay = t('booking.errors.unavailableDay');
     }
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    if (!preferredPeriod) {
+      nextErr.preferredPeriod = t('booking.errors.periodRequired');
+    }
+    setScheduleErrors(nextErr);
+    return Object.keys(nextErr).length === 0;
   };
 
   const goToNextStep = () => {
-    if (!validateStep(currentStep)) return;
-    if (currentStep < 4) {
+    if (currentStep === 1 && !validateStep1()) return;
+    if (currentStep === 2 && !validateStep2()) return;
+    if (currentStep < 3) {
       const next = (currentStep + 1) as WizardStep;
       setCurrentStep(next);
       setMaxReachedStep((prev) => (next > prev ? next : prev));
-      setErrors({});
     }
   };
 
   const goToPrevStep = () => {
     if (currentStep > 1) {
       setCurrentStep((currentStep - 1) as WizardStep);
-      setErrors({});
     }
   };
 
   const jumpToStep = (target: WizardStep) => {
     if (target <= maxReachedStep || target < currentStep) {
       setCurrentStep(target);
-      setErrors({});
     }
   };
 
@@ -294,71 +286,78 @@ export const BookAppointmentPage: React.FC = () => {
     if (isSubmitting) return;
     setSubmitError('');
 
-    // Validate all steps sequentially if somehow reached early
-    for (const s of [1, 2, 3, 4] as WizardStep[]) {
-      if (!validateStep(s)) {
-        setCurrentStep(s);
-        return;
-      }
+    if (!validateStep1()) {
+      setCurrentStep(1);
+      return;
+    }
+    if (!validateStep2()) {
+      setCurrentStep(2);
+      return;
+    }
+    const contactValidation = contactForm.validateAll();
+    if (!contactValidation.valid) {
+      setCurrentStep(3);
+      return;
     }
 
     setIsSubmitting(true);
 
     setTimeout(() => {
       const refId = `ND-${Math.floor(100000 + Math.random() * 900000)}`;
+      const fallbackService =
+        serviceId ||
+        services.find((s) => !isUnsureDepartment && matchesDepartment(s, departmentId))?.id ||
+        '';
+
       const submission: AppointmentSubmission = {
         referenceId: refId,
         departmentId: departmentId as DepartmentId,
-        specializationId: specializationId || undefined,
-        branchId: branchId || undefined,
-        serviceId,
-        doctorId,
-        visitType,
+        branchId: branchId || availableBranches[0]?.id || undefined,
+        serviceId: fallbackService,
+        doctorId: doctorId || '',
+        visitType: contactForm.values.previousFileNumber.trim()
+          ? localizedConfig.bookingRules.visitTypes[1] || localizedConfig.bookingRules.visitTypes[0]
+          : localizedConfig.bookingRules.visitTypes[0],
         preferredDay,
         preferredPeriod,
-        patientName: patientName.trim(),
-        phone: phone.trim(),
-        previousFileNumber:
-          patientStatus === 'returning' ? previousFileNumber.trim() || undefined : undefined,
-        notes: notes.trim() || undefined,
+        patientName: contactForm.values.patientName.trim(),
+        phone: contactForm.values.phone.trim(),
+        previousFileNumber: contactForm.values.previousFileNumber.trim() || undefined,
+        notes: contactForm.values.notes.trim() || undefined,
         status: 'pending_review',
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
       };
 
       setLastAppointment(submission);
       setIsSubmitting(false);
-    }, 550);
+    }, 350);
   };
 
   const handleResetNewRequest = () => {
     setLastAppointment(null);
     setCurrentStep(1);
     setMaxReachedStep(1);
-    setErrors({});
+    setDepartmentError('');
+    setScheduleErrors({});
     setSubmitError('');
   };
 
-  const selectedDeptObj = departments.find((d) => d.id === departmentId);
+  const resolveDepartmentLabel = (depId: DepartmentId | '') => {
+    if (!depId) return '—';
+    if (depId === 'triage_unsure') return t('booking.wizard.unsureDeptTitle');
+    const obj = departments.find((d) => d.id === depId);
+    if (!obj) return depId;
+    return lang === 'ar' ? obj.nameAr : obj.nameEn || obj.nameAr;
+  };
+
   const selectedBranchObj = clinicLocationsData.find((b) => b.id === branchId);
-  const selectedSpecObj = localizedSpecs.find(
-    (sp) => sp.id === specializationId || sp.slug === specializationId
-  );
-  const selectedServiceObj = services.find((s) => s.id === serviceId);
   const selectedDoctorObj = doctors.find((d) => d.id === doctorId);
 
   const stepsMeta: { step: WizardStep; label: string }[] = [
-    { step: 1, label: t('booking.wizard.steps.status') },
-    { step: 2, label: t('booking.wizard.steps.service') },
-    { step: 3, label: t('booking.wizard.steps.schedule') },
-    { step: 4, label: t('booking.wizard.steps.details') },
+    { step: 1, label: t('booking.wizard.steps.department') },
+    { step: 2, label: t('booking.wizard.steps.schedule') },
+    { step: 3, label: t('booking.wizard.steps.details') },
   ];
-
-  const patientStatusLabel =
-    patientStatus === 'new'
-      ? t('booking.wizard.newPatientTitle')
-      : patientStatus === 'returning'
-        ? t('booking.wizard.returningPatientTitle')
-        : '—';
 
   const NextArrow = isRTL ? ArrowLeft : ArrowRight;
   const PrevArrow = isRTL ? ArrowRight : ArrowLeft;
@@ -367,7 +366,9 @@ export const BookAppointmentPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-12 space-y-8">
       <div>
         <Breadcrumbs items={[{ label: t('booking.title') }]} />
-        <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900">{t('booking.title')}</h1>
+        <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900">
+          {t('booking.title')}
+        </h1>
         <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
           {t('booking.subtitle')}
         </p>
@@ -400,29 +401,40 @@ export const BookAppointmentPage: React.FC = () => {
 
           <div className="bg-slate-50 rounded-xl border border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.result.referenceLabel')}</span>
+              <span className="text-xs text-slate-500 block">
+                {t('booking.result.referenceLabel')}
+              </span>
               <span className="font-mono font-bold text-base text-[#0F4C5C] tabular-nums" dir="ltr">
                 {lastAppointment.referenceId}
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.fields.patientName')}</span>
+              <span className="text-xs text-slate-500 block">
+                {t('booking.fields.patientName')}
+              </span>
               <span className="font-semibold text-slate-900">{lastAppointment.patientName}</span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.fields.department')}</span>
+              <span className="text-xs text-slate-500 block">
+                {t('booking.fields.department')}
+              </span>
               <span className="font-medium text-slate-800">
-                {departments.find((d) => d.id === lastAppointment.departmentId)?.nameAr}
+                {resolveDepartmentLabel(lastAppointment.departmentId)}
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.fields.service')}</span>
+              <span className="text-xs text-slate-500 block">
+                {t('booking.fields.doctor')}
+              </span>
               <span className="font-medium text-slate-800">
-                {services.find((s) => s.id === lastAppointment.serviceId)?.title}
+                {doctors.find((d) => d.id === lastAppointment.doctorId)?.nameAr ||
+                  t('booking.wizard.noPreferredDoctor')}
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-500 block">{t('booking.fields.preferredDay')}</span>
+              <span className="text-xs text-slate-500 block">
+                {t('booking.fields.preferredDay')}
+              </span>
               <span className="font-medium text-slate-800 tabular-nums">
                 {lastAppointment.confirmedDateTime ||
                   `${lastAppointment.preferredDay} · ${lastAppointment.preferredPeriod}`}
@@ -476,13 +488,12 @@ export const BookAppointmentPage: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Multi-step Wizard Form */}
+          {/* 3-Step Booking Form */}
           <form
             onSubmit={handleSubmit}
             noValidate
             className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden"
           >
-            {/* Wizard Stepper Header */}
             <WizardStepper
               steps={stepsMeta}
               currentStep={currentStep}
@@ -490,15 +501,14 @@ export const BookAppointmentPage: React.FC = () => {
               isStepCompleted={(step) =>
                 (step < currentStep || step <= maxReachedStep) &&
                 currentStep !== step &&
-                ((step === 1 && patientStatus !== null) ||
-                  (step === 2 && Boolean(departmentId && serviceId)) ||
-                  (step === 3 && Boolean(preferredDay && preferredPeriod)) ||
+                ((step === 1 && Boolean(departmentId)) ||
+                  (step === 2 && Boolean(preferredDay && preferredPeriod)) ||
                   step < currentStep)
               }
               onStepClick={jumpToStep}
               counterLabel={t('booking.wizard.stepCounter')
                 .replace('{{current}}', String(currentStep))
-                .replace('{{total}}', '4')}
+                .replace('{{total}}', '3')}
             />
 
             <div className="p-5 sm:p-8 space-y-6">
@@ -522,14 +532,14 @@ export const BookAppointmentPage: React.FC = () => {
               )}
 
               <AnimatePresence mode="wait">
-                {/* STEP 1: NEW OR PREVIOUSLY REGISTERED PATIENT */}
+                {/* STEP 1: SELECT DEPARTMENT (OR UNSURE) */}
                 {currentStep === 1 && (
                   <motion.div
                     key="step-1"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.2 }}
                     className="space-y-6"
                   >
                     <div className="space-y-1.5">
@@ -541,189 +551,103 @@ export const BookAppointmentPage: React.FC = () => {
                       </p>
                     </div>
 
-                    {/* Two Prominent Choice Buttons */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectPatientStatus('new')}
-                        aria-pressed={patientStatus === 'new'}
-                        className={`relative text-start rounded-2xl border-2 p-5 sm:p-6 transition-all flex flex-col gap-3 cursor-pointer ${
-                          patientStatus === 'new'
-                            ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04] shadow-sm ring-2 ring-[#0F4C5C]/15'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between w-full">
-                          <span
-                            className={`w-12 h-12 rounded-xl inline-flex items-center justify-center transition-colors ${
-                              patientStatus === 'new'
-                                ? 'bg-[#0F4C5C] text-white'
-                                : 'bg-slate-100 text-[#0F4C5C]'
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {departments.map((dept) => {
+                        const selected = departmentId === dept.id;
+                        return (
+                          <button
+                            key={dept.id}
+                            type="button"
+                            onClick={() => handleSelectDepartment(dept.id)}
+                            aria-pressed={selected}
+                            className={`text-start p-4 rounded-2xl border-2 transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                              selected
+                                ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04] ring-2 ring-[#0F4C5C]/15'
+                                : 'border-slate-200 hover:border-slate-300 bg-white'
                             }`}
                           >
-                            <UserPlus className="w-6 h-6" />
-                          </span>
-                          <span
-                            className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center transition-colors ${
-                              patientStatus === 'new'
-                                ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white'
-                                : 'border-slate-300 bg-white'
-                            }`}
-                          >
-                            {patientStatus === 'new' && <Check className="w-3.5 h-3.5" />}
-                          </span>
-                        </div>
-                        <div className="space-y-1">
-                          <span className="block font-display font-bold text-base sm:text-lg text-slate-900">
-                            {t('booking.wizard.newPatientTitle')}
-                          </span>
-                          <span className="block text-xs sm:text-sm text-slate-600 leading-relaxed">
-                            {t('booking.wizard.newPatientDesc')}
-                          </span>
-                        </div>
-                      </button>
+                            <div className="space-y-1 min-w-0">
+                              <span className="block font-bold text-sm text-slate-900">
+                                {lang === 'ar' ? dept.nameAr : dept.nameEn || dept.nameAr}
+                              </span>
+                              <span className="block text-xs text-slate-500 line-clamp-2">
+                                {lang === 'ar'
+                                  ? dept.shortDesc
+                                  : dept.shortDescEn || dept.shortDesc}
+                              </span>
+                            </div>
+                            <span
+                              className={`w-5 h-5 rounded-full border-2 inline-flex items-center justify-center shrink-0 mt-0.5 ${
+                                selected
+                                  ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white'
+                                  : 'border-slate-300'
+                              }`}
+                            >
+                              {selected && <Check className="w-3 h-3" />}
+                            </span>
+                          </button>
+                        );
+                      })}
 
+                      {/* Dedicated "Not sure which department" option */}
                       <button
                         type="button"
-                        onClick={() => handleSelectPatientStatus('returning')}
-                        aria-pressed={patientStatus === 'returning'}
-                        className={`relative text-start rounded-2xl border-2 p-5 sm:p-6 transition-all flex flex-col gap-3 cursor-pointer ${
-                          patientStatus === 'returning'
-                            ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04] shadow-sm ring-2 ring-[#0F4C5C]/15'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                        onClick={() => handleSelectDepartment('triage_unsure')}
+                        aria-pressed={isUnsureDepartment}
+                        className={`sm:col-span-2 text-start p-4 rounded-2xl border-2 transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                          isUnsureDepartment
+                            ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.05] ring-2 ring-[#0F4C5C]/15'
+                            : 'border-dashed border-slate-300 hover:border-[#0F4C5C]/60 bg-slate-50/70'
                         }`}
                       >
-                        <div className="flex items-center justify-between w-full">
+                        <div className="flex items-start gap-3 min-w-0">
                           <span
-                            className={`w-12 h-12 rounded-xl inline-flex items-center justify-center transition-colors ${
-                              patientStatus === 'returning'
+                            className={`w-10 h-10 rounded-xl inline-flex items-center justify-center shrink-0 ${
+                              isUnsureDepartment
                                 ? 'bg-[#0F4C5C] text-white'
-                                : 'bg-slate-100 text-[#0F4C5C]'
+                                : 'bg-white border border-slate-200 text-[#0F4C5C]'
                             }`}
                           >
-                            <UserCheck className="w-6 h-6" />
+                            <HelpCircle className="w-5 h-5" />
                           </span>
-                          <span
-                            className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center transition-colors ${
-                              patientStatus === 'returning'
-                                ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white'
-                                : 'border-slate-300 bg-white'
-                            }`}
-                          >
-                            {patientStatus === 'returning' && <Check className="w-3.5 h-3.5" />}
-                          </span>
+                          <div className="space-y-1 min-w-0">
+                            <span className="block font-bold text-sm text-slate-900">
+                              {t('booking.wizard.unsureDeptTitle')}
+                            </span>
+                            <span className="block text-xs text-slate-600 leading-relaxed">
+                              {t('booking.wizard.unsureDeptDesc')}
+                            </span>
+                          </div>
                         </div>
-                        <div className="space-y-1">
-                          <span className="block font-display font-bold text-base sm:text-lg text-slate-900">
-                            {t('booking.wizard.returningPatientTitle')}
-                          </span>
-                          <span className="block text-xs sm:text-sm text-slate-600 leading-relaxed">
-                            {t('booking.wizard.returningPatientDesc')}
-                          </span>
-                        </div>
+                        <span
+                          className={`w-5 h-5 rounded-full border-2 inline-flex items-center justify-center shrink-0 mt-0.5 ${
+                            isUnsureDepartment
+                              ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white'
+                              : 'border-slate-300'
+                          }`}
+                        >
+                          {isUnsureDepartment && <Check className="w-3 h-3" />}
+                        </span>
                       </button>
                     </div>
 
-                    {errors.patientStatus && (
+                    {departmentError && (
                       <p className="text-xs sm:text-sm font-medium text-red-600 flex items-center gap-1.5">
                         <AlertTriangle className="w-4 h-4 shrink-0" />
-                        <span>{errors.patientStatus}</span>
+                        <span>{departmentError}</span>
                       </p>
                     )}
-
-                    {/* Conditional Returning Patient Quick File Lookup */}
-                    <AnimatePresence>
-                      {patientStatus === 'returning' && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
-                            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                              <FileCheck2 className="w-4 h-4 text-[#0F4C5C]" />
-                              <span>{t('booking.wizard.returningLookupTitle')}</span>
-                            </div>
-
-                            <div className="flex flex-col sm:flex-row gap-2.5">
-                              <input
-                                type="text"
-                                dir="ltr"
-                                value={lookupInput}
-                                onChange={(e) => {
-                                  setLookupInput(e.target.value);
-                                  setPreviousFileNumber(e.target.value);
-                                  if (lookupState !== 'idle') setLookupState('idle');
-                                }}
-                                placeholder={t('booking.wizard.returningLookupPlaceholder')}
-                                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
-                              />
-                              <button
-                                type="button"
-                                onClick={handleLookupExistingFile}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0F4C5C] hover:bg-[#093542] text-white text-xs sm:text-sm font-semibold shrink-0 transition-colors"
-                              >
-                                <Search className="w-4 h-4" />
-                                <span>{t('booking.wizard.returningLookupBtn')}</span>
-                              </button>
-                            </div>
-
-                            <p className="text-xs text-slate-500">
-                              {t('booking.wizard.returningLookupHint')}
-                            </p>
-
-                            {lookupState === 'found' && matchedRecord && (
-                              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div className="text-xs sm:text-sm text-emerald-900 font-medium">
-                                  {t('booking.wizard.returningMatchFound').replace(
-                                    '{{name}}',
-                                    matchedRecord.patientName
-                                  )}
-                                  {matchedRecord.previousFileNumber && (
-                                    <span className="font-mono font-bold mx-1.5" dir="ltr">
-                                      ({matchedRecord.previousFileNumber})
-                                    </span>
-                                  )}
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={handleAutofillMatched}
-                                  className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0"
-                                >
-                                  {t('booking.wizard.returningAutofillBtn')}
-                                </button>
-                              </div>
-                            )}
-
-                            {lookupState === 'autofilled' && (
-                              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs sm:text-sm text-emerald-800 font-medium flex items-center gap-2">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                                <span>{t('booking.wizard.returningAutofillDone')}</span>
-                              </div>
-                            )}
-
-                            {lookupState === 'not_found' && (
-                              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                                {t('booking.wizard.returningNoMatch')}
-                              </p>
-                            )}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
                   </motion.div>
                 )}
 
-                {/* STEP 2: DEPARTMENT, SERVICE & DOCTOR */}
+                {/* STEP 2: SCHEDULE, OPTIONAL DOCTOR & PROGRESSIVE BRANCH */}
                 {currentStep === 2 && (
                   <motion.div
                     key="step-2"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.2 }}
                     className="space-y-6"
                   >
                     <div className="space-y-1.5">
@@ -733,249 +657,106 @@ export const BookAppointmentPage: React.FC = () => {
                       <p className="text-sm text-slate-600">{t('booking.wizard.step2Subtitle')}</p>
                     </div>
 
-                    {/* Visual Department Cards */}
-                    <div className="space-y-2">
-                      <label className="block text-sm font-semibold text-slate-800">
-                        {t('booking.fields.department')} *
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {departments.map((dept) => {
-                          const selected = departmentId === dept.id;
-                          return (
-                            <button
-                              key={dept.id}
-                              type="button"
-                              onClick={() => handleDepartmentChange(dept.id)}
-                              className={`text-start p-4 rounded-xl border-2 transition-all flex items-start justify-between gap-3 cursor-pointer ${
-                                selected
-                                  ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04] ring-1 ring-[#0F4C5C]/20'
-                                  : 'border-slate-200 hover:border-slate-300 bg-white'
-                              }`}
-                            >
-                              <div className="space-y-1 min-w-0">
-                                <span className="block font-bold text-sm text-slate-900">
-                                  {dept.nameAr}
-                                </span>
-                                <span className="block text-xs text-slate-500 line-clamp-1">
-                                  {dept.shortDesc}
-                                </span>
-                              </div>
-                              <span
-                                className={`w-5 h-5 rounded-full border-2 inline-flex items-center justify-center shrink-0 mt-0.5 ${
-                                  selected
-                                    ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white'
-                                    : 'border-slate-300'
-                                }`}
-                              >
-                                {selected && <Check className="w-3 h-3" />}
-                              </span>
-                            </button>
-                          );
-                        })}
+                    {/* Branch (only show selector if >1 valid branches; otherwise display compactly) */}
+                    {availableBranches.length > 1 ? (
+                      <CustomSelect
+                        id="bk-branch"
+                        label={lang === 'ar' ? 'الفرع' : 'Clinic Branch'}
+                        value={branchId}
+                        onChange={setBranchId}
+                        options={toBranchOptions(availableBranches, lang)}
+                      />
+                    ) : availableBranches.length === 1 ? (
+                      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+                        <Building2 className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                        <span className="text-slate-500">
+                          {t('booking.wizard.singleBranchNotice')}
+                        </span>
+                        <span className="font-semibold text-slate-900">
+                          {lang === 'ar'
+                            ? availableBranches[0].nameAr
+                            : availableBranches[0].nameEn}
+                        </span>
                       </div>
-                      {errors.departmentId && (
-                        <p className="text-xs text-red-600 mt-1">{errors.departmentId}</p>
-                      )}
-                    </div>
+                    ) : null}
 
-                    {/* Branch & Subspecialty Filters */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <SearchableSelect
-                          id="bk-branch"
-                          label={lang === 'ar' ? 'الفرع / الموقع (اختياري)' : 'Clinic Branch (Optional)'}
-                          value={branchId}
-                          onChange={(nextBranchId) => {
-                            setBranchId(nextBranchId);
-                            if (serviceId) {
-                              const currentSrv = services.find((s) => s.id === serviceId);
-                              if (
-                                currentSrv &&
-                                nextBranchId &&
-                                !matchesServiceBranch(currentSrv, nextBranchId, clinicLocationsData)
-                              ) {
-                                setServiceId('');
-                              }
-                            }
-                          }}
-                          placeholder={
-                            lang === 'ar' ? 'المركز الرئيسي أو الفرع المتاح' : 'All / Preferred Branch'
-                          }
-                          options={toBranchOptions(
-                            availableBranches,
-                            lang,
-                            lang === 'ar' ? 'كل الفروع المتاحة للقسم' : 'All Available Branches'
-                          )}
-                        />
-                      </div>
-
-                      {availableSpecs.length > 0 && (
-                        <div>
-                          <SearchableSelect
-                            id="bk-specialization"
-                            label={lang === 'ar' ? 'التخصص الدقيق (اختياري)' : 'Subspecialty (Optional)'}
-                            value={specializationId}
-                            onChange={(nextSpecId) => {
-                              setSpecializationId(nextSpecId);
-                            }}
-                            placeholder={
-                              lang === 'ar' ? 'تصفية حسب التخصص الدقيق' : 'All Subspecialties'
-                            }
-                            options={[
-                              {
-                                value: '',
-                                label: lang === 'ar' ? 'جميع التخصصات المرتبطة' : 'All Related Subspecialties',
-                              },
-                              ...availableSpecs.map((sp) => ({
-                                value: sp.id,
-                                label: sp.title,
-                                subtitle: sp.shortDescription,
-                                keywords: [sp.title, sp.slug, sp.shortDescription],
-                              })),
-                            ]}
-                          />
+                    {/* Doctor (optional, includes "No preferred physician") */}
+                    {availableDoctors.length === 1 ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+                        <div className="flex items-center gap-2">
+                          <Stethoscope className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                          <span className="text-slate-500">
+                            {t('booking.wizard.singleDoctorNotice')}
+                          </span>
+                          <span className="font-semibold text-slate-900">
+                            {lang === 'ar'
+                              ? availableDoctors[0].nameAr
+                              : availableDoctors[0].nameEn}
+                          </span>
                         </div>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      {/* Service */}
-                      <div>
-                        <SearchableSelect
-                          id="bk-service"
-                          required
-                          label={t('booking.fields.service')}
-                          value={serviceId}
-                          error={errors.serviceId}
-                          placeholder={t('booking.fields.selectService')}
-                          onChange={(nextSrvId) => {
-                            setServiceId(nextSrvId);
-                            setErrors((prev) => {
-                              const copy = { ...prev };
-                              delete copy.serviceId;
-                              return copy;
-                            });
-                            const matched = services.find((s) => s.id === nextSrvId);
-                            if (matched) {
-                              if (!departmentId) setDepartmentId(matched.departmentId);
-                              if (matched.doctorId) setDoctorId(matched.doctorId);
-                            }
-                          }}
-                          options={toServiceOptions(
-                            availableServices,
-                            lang,
-                            t('booking.fields.selectService')
-                          )}
-                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDoctorId(
+                              doctorId === availableDoctors[0].id ? '' : availableDoctors[0].id
+                            )
+                          }
+                          className="text-xs font-semibold text-[#0F4C5C] hover:underline"
+                        >
+                          {doctorId === availableDoctors[0].id
+                            ? t('booking.wizard.noPreferredDoctor')
+                            : lang === 'ar'
+                            ? 'تعيين الطبيب'
+                            : 'Select physician'}
+                        </button>
                       </div>
+                    ) : availableDoctors.length > 1 ? (
+                      <SearchableSelect
+                        id="bk-doctor"
+                        clearable
+                        label={`${t('booking.fields.doctor')} (${lang === 'ar' ? 'اختياري' : 'Optional'})`}
+                        value={doctorId}
+                        onChange={setDoctorId}
+                        placeholder={t('booking.wizard.noPreferredDoctor')}
+                        options={toDoctorOptions(
+                          availableDoctors,
+                          lang,
+                          t('booking.wizard.noPreferredDoctor')
+                        )}
+                      />
+                    ) : null}
 
-                      {/* Doctor */}
-                      <div>
-                        <CustomSelect
-                          id="bk-doctor"
-                          label={t('booking.fields.doctor')}
-                          value={doctorId}
-                          onChange={(nextDocId) => setDoctorId(nextDocId)}
-                          placeholder={t('booking.fields.selectDoctor')}
-                          clearable
-                          options={toDoctorOptions(
-                            availableDoctors,
-                            lang,
-                            t('booking.fields.selectDoctor')
-                          )}
-                        />
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* STEP 3: VISIT TYPE, PREFERRED DAY & PERIOD */}
-                {currentStep === 3 && (
-                  <motion.div
-                    key="step-3"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.22 }}
-                    className="space-y-6"
-                  >
-                    <div className="space-y-1.5">
-                      <h2 className="font-display font-bold text-xl text-slate-900">
-                        {t('booking.wizard.step3Title')}
-                      </h2>
-                      <p className="text-sm text-slate-600">{t('booking.wizard.step3Subtitle')}</p>
-                    </div>
-
-                    {/* Visit Type Pills */}
-                    <div className="space-y-2">
-                      <label className="block text-sm font-semibold text-slate-800">
-                        {t('booking.fields.visitType')}
-                      </label>
-                      <div className="flex flex-wrap gap-2.5">
-                        {localizedConfig.bookingRules.visitTypes.map((vt) => {
-                          const selected = visitType === vt;
-                          return (
-                            <button
-                              key={vt}
-                              type="button"
-                              onClick={() => setVisitType(vt)}
-                              className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-2 ${
-                                selected
-                                  ? 'border-[#0F4C5C] bg-[#0F4C5C] text-white shadow-xs'
-                                  : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
-                              }`}
-                            >
-                              <Stethoscope className="w-3.5 h-3.5" />
-                              <span>{vt}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Preferred Day */}
+                    {/* Preferred Date */}
                     <div className="max-w-sm">
-                      <label
-                        htmlFor="bk-day"
-                        className="block text-sm font-semibold text-slate-800 mb-1.5"
-                      >
-                        {t('booking.fields.preferredDay')} *
-                      </label>
-                      <input
+                      <DatePicker
                         id="bk-day"
-                        type="date"
+                        name="preferredDay"
+                        required
+                        label={t('booking.fields.preferredDay')}
                         value={preferredDay}
                         onChange={(e) => {
                           const val = e.target.value;
                           setPreferredDay(val);
                           if (closedDates.includes(val)) {
-                            setErrors((prev) => ({
+                            setScheduleErrors((prev) => ({
                               ...prev,
                               preferredDay: t('booking.errors.unavailableDay'),
                             }));
                           } else {
-                            setErrors((prev) => {
+                            setScheduleErrors((prev) => {
                               const copy = { ...prev };
                               delete copy.preferredDay;
                               return copy;
                             });
                           }
                         }}
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm tabular-nums bg-white ${
-                          errors.preferredDay ? 'border-red-500' : 'border-slate-300'
-                        }`}
+                        error={scheduleErrors.preferredDay}
                       />
-                      {errors.preferredDay && (
-                        <p className="text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.preferredDay}</span>
-                        </p>
-                      )}
                     </div>
 
-                    {/* Preferred Period Cards */}
+                    {/* Preferred Period */}
                     <div className="space-y-2">
-                      <label className="block text-sm font-semibold text-slate-800">
+                      <label className="block text-xs sm:text-sm font-semibold text-[#1E293B]">
                         {t('booking.fields.preferredPeriod')} *
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -985,7 +766,14 @@ export const BookAppointmentPage: React.FC = () => {
                             <button
                               key={period}
                               type="button"
-                              onClick={() => setPreferredPeriod(period)}
+                              onClick={() => {
+                                setPreferredPeriod(period);
+                                setScheduleErrors((prev) => {
+                                  const copy = { ...prev };
+                                  delete copy.preferredPeriod;
+                                  return copy;
+                                });
+                              }}
                               className={`text-start p-4 rounded-xl border-2 transition-all flex items-center justify-between gap-3 cursor-pointer ${
                                 selected
                                   ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.04] ring-1 ring-[#0F4C5C]/20'
@@ -1019,158 +807,178 @@ export const BookAppointmentPage: React.FC = () => {
                           );
                         })}
                       </div>
-                      {errors.preferredPeriod && (
-                        <p className="text-xs text-red-600 mt-1">{errors.preferredPeriod}</p>
+                      {scheduleErrors.preferredPeriod && (
+                        <p className="text-xs text-red-600 mt-1">
+                          {scheduleErrors.preferredPeriod}
+                        </p>
                       )}
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-sky-50/80 border border-sky-200 text-xs text-[#0F4C5C] flex items-start gap-2.5">
+                      <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#0284C7]" />
+                      <span className="leading-relaxed">
+                        {t('booking.wizard.requestPendingNotice')}
+                      </span>
                     </div>
                   </motion.div>
                 )}
 
-                {/* STEP 4: PATIENT CONTACT DETAILS & FINAL CONFIRMATION */}
-                {currentStep === 4 && (
+                {/* STEP 3: PATIENT DETAILS & INLINE OPTIONAL RETURNING LOOKUP */}
+                {currentStep === 3 && (
                   <motion.div
-                    key="step-4"
+                    key="step-3"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.2 }}
                     className="space-y-6"
                   >
                     <div className="space-y-1.5">
                       <h2 className="font-display font-bold text-xl text-slate-900">
-                        {t('booking.wizard.step4Title')}
+                        {t('booking.wizard.step3Title')}
                       </h2>
-                      <p className="text-sm text-slate-600">{t('booking.wizard.step4Subtitle')}</p>
+                      <p className="text-sm text-slate-600">{t('booking.wizard.step3Subtitle')}</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      {/* Patient Name */}
-                      <div>
-                        <label
-                          htmlFor="bk-name"
-                          className="block text-sm font-semibold text-slate-800 mb-1.5"
-                        >
-                          {t('booking.fields.patientName')} *
-                        </label>
-                        <input
-                          id="bk-name"
-                          type="text"
-                          value={patientName}
-                          onChange={(e) => {
-                            setPatientName(e.target.value);
-                            if (errors.patientName) {
-                              setErrors((prev) => {
-                                const copy = { ...prev };
-                                delete copy.patientName;
-                                return copy;
-                              });
-                            }
-                          }}
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white ${
-                            errors.patientName ? 'border-red-500' : 'border-slate-300'
-                          }`}
-                        />
-                        {errors.patientName && (
-                          <p className="text-xs text-red-600 mt-1">{errors.patientName}</p>
-                        )}
-                      </div>
+                      <TextInput
+                        id="patientName"
+                        name="patientName"
+                        required
+                        label={t('booking.fields.patientName')}
+                        placeholder={lang === 'ar' ? 'الاسم الكامل' : 'Full name'}
+                        value={contactForm.values.patientName}
+                        onChange={(e) => contactForm.setFieldValue('patientName', e.target.value)}
+                        onBlur={() => contactForm.setFieldTouched('patientName')}
+                        error={contactForm.getFieldError('patientName')}
+                      />
 
-                      {/* Phone */}
-                      <div>
-                        <label
-                          htmlFor="bk-phone"
-                          className="block text-sm font-semibold text-slate-800 mb-1.5"
-                        >
-                          {t('booking.fields.phone')} *
-                        </label>
-                        <input
-                          id="bk-phone"
-                          type="tel"
-                          dir="ltr"
-                          placeholder="+967 770 000 000"
-                          value={phone}
-                          onChange={(e) => {
-                            setPhone(e.target.value);
-                            if (errors.phone) {
-                              setErrors((prev) => {
-                                const copy = { ...prev };
-                                delete copy.phone;
-                                return copy;
-                              });
-                            }
-                          }}
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm tabular-nums bg-white ${
-                            errors.phone ? 'border-red-500' : 'border-slate-300'
-                          }`}
-                        />
-                        {errors.phone && (
-                          <p className="text-xs text-red-600 mt-1">{errors.phone}</p>
-                        )}
-                      </div>
+                      <PhoneInput
+                        id="phone"
+                        name="phone"
+                        required
+                        label={t('booking.fields.phone')}
+                        value={contactForm.values.phone}
+                        onChange={(e) => contactForm.setFieldValue('phone', e.target.value)}
+                        onBlur={() => contactForm.setFieldTouched('phone')}
+                        error={contactForm.getFieldError('phone')}
+                      />
 
-                      {/* Previous File Number if Returning */}
-                      {patientStatus === 'returning' && (
-                        <div className="sm:col-span-2">
-                          <label
-                            htmlFor="bk-file-num"
-                            className="block text-sm font-semibold text-slate-800 mb-1.5"
-                          >
-                            {t('booking.fields.previousFileNumber')}
-                          </label>
-                          <input
-                            id="bk-file-num"
-                            type="text"
-                            dir="ltr"
-                            placeholder="MR-2210"
-                            value={previousFileNumber}
-                            onChange={(e) => setPreviousFileNumber(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                          />
-                        </div>
-                      )}
-
-                      {/* Optional Note */}
                       <div className="sm:col-span-2">
-                        <label
-                          htmlFor="bk-notes"
-                          className="block text-sm font-semibold text-slate-800 mb-1.5"
-                        >
-                          {t('booking.fields.notes')}
-                        </label>
-                        <textarea
-                          id="bk-notes"
+                        <Textarea
+                          id="notes"
+                          name="notes"
                           rows={3}
-                          value={notes}
-                          onChange={(e) => setNotes(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+                          label={t('booking.fields.notes')}
+                          value={contactForm.values.notes}
+                          onChange={(e) => contactForm.setFieldValue('notes', e.target.value)}
                         />
                       </div>
                     </div>
 
-                    {/* Compact Final Review Box */}
+                    {/* Subtle Inline Returning Patient Lookup Toggle (not a separate step) */}
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                      <button
+                        type="button"
+                        aria-expanded={showReturningLookup}
+                        onClick={() => setShowReturningLookup((prev) => !prev)}
+                        className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0F4C5C] hover:underline"
+                      >
+                        <FileCheck2 className="w-4 h-4 shrink-0" />
+                        <span>{t('booking.wizard.returningToggleLabel')}</span>
+                      </button>
+
+                      {showReturningLookup && (
+                        <div className="space-y-3 pt-1">
+                          <div className="flex flex-col sm:flex-row gap-2.5">
+                            <input
+                              type="text"
+                              dir="ltr"
+                              value={lookupInput}
+                              onChange={(e) => {
+                                setLookupInput(e.target.value);
+                                contactForm.setFieldValue('previousFileNumber', e.target.value);
+                                if (lookupState !== 'idle') setLookupState('idle');
+                              }}
+                              placeholder={t('booking.wizard.returningLookupPlaceholder')}
+                              className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleLookupExistingFile}
+                              className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-[#0F4C5C] hover:bg-[#093542] text-white text-xs sm:text-sm font-semibold shrink-0"
+                            >
+                              <Search className="w-4 h-4" />
+                              <span>{t('booking.wizard.returningLookupBtn')}</span>
+                            </button>
+                          </div>
+
+                          <p className="text-xs text-slate-500">
+                            {t('booking.wizard.returningLookupHint')}
+                          </p>
+
+                          {lookupState === 'found' && matchedRecord && (
+                            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <span className="text-xs font-medium text-emerald-900">
+                                {t('booking.wizard.returningMatchFound').replace(
+                                  '{{name}}',
+                                  matchedRecord.patientName
+                                )}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={handleAutofillMatched}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold shrink-0"
+                              >
+                                {t('booking.wizard.returningAutofillBtn')}
+                              </button>
+                            </div>
+                          )}
+
+                          {lookupState === 'autofilled' && (
+                            <p className="text-xs text-emerald-800 font-medium flex items-center gap-1.5">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span>{t('booking.wizard.returningAutofillDone')}</span>
+                            </p>
+                          )}
+
+                          {lookupState === 'not_found' && (
+                            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                              {t('booking.wizard.returningNoMatch')}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Compact Appointment Summary Box above Submit */}
                     <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
                       <h3 className="text-xs font-bold text-slate-700">
                         {t('booking.wizard.reviewBoxTitle')}
                       </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-slate-700">
                         <div>
-                          <span className="text-slate-500">
-                            {t('booking.wizard.patientStatusLabel')}:{' '}
-                          </span>
-                          <span className="font-semibold text-slate-900">{patientStatusLabel}</span>
-                        </div>
-                        <div>
                           <span className="text-slate-500">{t('booking.fields.department')}: </span>
                           <span className="font-semibold text-slate-900">
-                            {selectedDeptObj?.nameAr || '—'}
+                            {resolveDepartmentLabel(departmentId)}
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-500">{t('booking.fields.service')}: </span>
+                          <span className="text-slate-500">{t('booking.fields.doctor')}: </span>
                           <span className="font-semibold text-slate-900">
-                            {selectedServiceObj?.title || '—'}
+                            {selectedDoctorObj?.nameAr || t('booking.wizard.noPreferredDoctor')}
                           </span>
                         </div>
+                        {selectedBranchObj && (
+                          <div>
+                            <span className="text-slate-500">
+                              {lang === 'ar' ? 'الفرع' : 'Branch'}:{' '}
+                            </span>
+                            <span className="font-semibold text-slate-900">
+                              {lang === 'ar' ? selectedBranchObj.nameAr : selectedBranchObj.nameEn}
+                            </span>
+                          </div>
+                        )}
                         <div>
                           <span className="text-slate-500">
                             {t('booking.fields.preferredDay')}:{' '}
@@ -1201,7 +1009,7 @@ export const BookAppointmentPage: React.FC = () => {
                 </div>
 
                 <div className="w-full sm:w-auto">
-                  {currentStep < 4 ? (
+                  {currentStep < 3 ? (
                     <button
                       type="button"
                       onClick={goToNextStep}
@@ -1242,14 +1050,11 @@ export const BookAppointmentPage: React.FC = () => {
 
             <dl className="space-y-3.5 text-sm">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <dt className="text-xs text-slate-500">{t('booking.wizard.patientStatusLabel')}</dt>
-                  <dd className="font-semibold text-slate-900 mt-0.5">{patientStatusLabel}</dd>
-                  {patientStatus === 'returning' && previousFileNumber.trim() && (
-                    <dd className="text-xs font-mono text-[#0F4C5C] mt-0.5" dir="ltr">
-                      {previousFileNumber}
-                    </dd>
-                  )}
+                <div className="min-w-0">
+                  <dt className="text-xs text-slate-500">{t('booking.fields.department')}</dt>
+                  <dd className="font-semibold text-slate-900 mt-0.5">
+                    {resolveDepartmentLabel(departmentId)}
+                  </dd>
                 </div>
                 {currentStep !== 1 && (
                   <button
@@ -1264,43 +1069,26 @@ export const BookAppointmentPage: React.FC = () => {
 
               <div className="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
                 <div className="space-y-2 min-w-0">
-                  <div>
-                    <dt className="text-xs text-slate-500">{t('booking.fields.department')}</dt>
-                    <dd className="font-semibold text-slate-900 mt-0.5">
-                      {selectedDeptObj?.nameAr || '—'}
-                    </dd>
-                  </div>
                   {selectedBranchObj && (
                     <div>
                       <dt className="text-xs text-slate-500">
-                        {lang === 'ar' ? 'الفرع المختار' : 'Branch'}
+                        {lang === 'ar' ? 'الفرع' : 'Branch'}
                       </dt>
                       <dd className="text-xs font-medium text-slate-800 mt-0.5">
                         {lang === 'ar' ? selectedBranchObj.nameAr : selectedBranchObj.nameEn}
                       </dd>
                     </div>
                   )}
-                  {selectedSpecObj && (
-                    <div>
-                      <dt className="text-xs text-slate-500">
-                        {lang === 'ar' ? 'التخصص الدقيق' : 'Subspecialty'}
-                      </dt>
-                      <dd className="text-xs font-medium text-slate-800 mt-0.5">
-                        {selectedSpecObj.title}
-                      </dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt className="text-xs text-slate-500">{t('booking.fields.service')}</dt>
-                    <dd className="font-semibold text-slate-900 mt-0.5">
-                      {selectedServiceObj?.title || '—'}
-                    </dd>
-                  </div>
                   <div>
                     <dt className="text-xs text-slate-500">{t('booking.fields.doctor')}</dt>
                     <dd className="font-medium text-slate-800 mt-0.5">
-                      {selectedDoctorObj?.nameAr ||
-                        (lang === 'ar' ? 'يُحدّد حسب القسم' : 'Assigned by department')}
+                      {selectedDoctorObj?.nameAr || t('booking.wizard.noPreferredDoctor')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500">{t('booking.fields.preferredDay')}</dt>
+                    <dd className="text-slate-800 mt-0.5 tabular-nums">
+                      {preferredDay || '—'} · {preferredPeriod}
                     </dd>
                   </div>
                 </div>
@@ -1315,37 +1103,15 @@ export const BookAppointmentPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
-                <div className="space-y-2 min-w-0">
-                  <div>
-                    <dt className="text-xs text-slate-500">{t('booking.fields.visitType')}</dt>
-                    <dd className="text-slate-800 mt-0.5">{visitType}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-slate-500">{t('booking.fields.preferredDay')}</dt>
-                    <dd className="text-slate-800 mt-0.5 tabular-nums">
-                      {preferredDay || '—'} · {preferredPeriod}
-                    </dd>
-                  </div>
-                </div>
-                {maxReachedStep >= 3 && currentStep !== 3 && (
-                  <button
-                    type="button"
-                    onClick={() => jumpToStep(3)}
-                    className="text-xs font-semibold text-[#0F4C5C] hover:underline shrink-0"
-                  >
-                    {t('booking.wizard.editStep')}
-                  </button>
-                )}
-              </div>
-
-              {(patientName.trim() || phone.trim()) && (
+              {(contactForm.values.patientName.trim() || contactForm.values.phone.trim()) && (
                 <div className="pt-2 border-t border-slate-100 space-y-1.5">
                   <dt className="text-xs text-slate-500">{t('booking.fields.patientName')}</dt>
-                  <dd className="font-semibold text-slate-900">{patientName || '—'}</dd>
-                  {phone.trim() && (
+                  <dd className="font-semibold text-slate-900">
+                    {contactForm.values.patientName || '—'}
+                  </dd>
+                  {contactForm.values.phone.trim() && (
                     <dd className="text-xs font-mono text-slate-700 tabular-nums" dir="ltr">
-                      {phone}
+                      {contactForm.values.phone}
                     </dd>
                   )}
                 </div>

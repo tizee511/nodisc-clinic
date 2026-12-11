@@ -20,6 +20,7 @@ export interface SelectGroupData<T extends string = string> {
 }
 
 export type SelectSize = 'sm' | 'md' | 'lg';
+export type SelectVariant = 'clinic' | 'store';
 
 export interface BaseSelectProps<T extends string = string> {
   id?: string;
@@ -40,6 +41,7 @@ export interface BaseSelectProps<T extends string = string> {
   emptyText?: string;
   loadingText?: string;
   size?: SelectSize;
+  variant?: SelectVariant;
   dir?: 'rtl' | 'ltr' | 'auto';
   className?: string;
   triggerClassName?: string;

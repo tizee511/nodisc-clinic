@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Edit3, Eye, EyeOff, Package, Plus, Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Edit3, Eye, EyeOff, Package, Plus, Search, Warehouse } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { AdminImageField } from '../../components/admin/AdminImageField';
 import { useDataStore } from '../../context/DataStoreContext';
+import { useAdminErp } from '../../context/AdminErpContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinic } from '../../context/ClinicContext';
 import { Product } from '../../types/clinic';
+import { CustomSelect, SearchableSelect } from '../../components/ui/select';
 
 export const AdminProductsPage: React.FC = () => {
   const {
@@ -21,6 +23,7 @@ export const AdminProductsPage: React.FC = () => {
     hasPermission,
     recordAudit,
   } = useDataStore();
+  const { batches } = useAdminErp();
   const { lang } = useLanguage();
   const { formatPrice } = useClinic();
   const [searchParams] = useSearchParams();
@@ -108,47 +111,50 @@ export const AdminProductsPage: React.FC = () => {
             />
           </div>
 
-          <select
+          <CustomSelect
+            size="sm"
             value={mainSecFilter}
-            onChange={(e) => {
-              setMainSecFilter(e.target.value);
+            onChange={(val) => {
+              setMainSecFilter(val);
               setCatFilter('all');
             }}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">كل الأقسام الرئيسية</option>
-            {storeMainSections.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nameAr}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: 'all', label: 'كل الأقسام الرئيسية' },
+              ...storeMainSections.map((s) => ({ value: s.id, label: s.nameAr })),
+            ]}
+            className="w-full sm:w-48"
+            ariaLabel="تصفية حسب القسم الرئيسي"
+          />
 
-          <select
+          <SearchableSelect
+            size="sm"
+            clearable={false}
             value={catFilter}
-            onChange={(e) => setCatFilter(e.target.value)}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">كل التصنيفات الفرعية</option>
-            {productCategories
-              .filter((c) => mainSecFilter === 'all' || c.mainSectionId === mainSecFilter)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nameAr}
-                </option>
-              ))}
-          </select>
+            onChange={setCatFilter}
+            options={[
+              { value: 'all', label: 'كل التصنيفات الفرعية' },
+              ...productCategories
+                .filter((c) => mainSecFilter === 'all' || c.mainSectionId === mainSecFilter)
+                .map((c) => ({ value: c.id, label: c.nameAr })),
+            ]}
+            className="w-full sm:w-48"
+            ariaLabel="تصفية حسب التصنيف الفرعي"
+          />
 
-          <select
+          <CustomSelect
+            size="sm"
+            mobileBottomSheet={false}
             value={stockFilter}
-            onChange={(e) => setStockFilter(e.target.value as 'all' | 'low' | 'out' | 'offers')}
-            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"
-          >
-            <option value="all">كل حالات المخزون والعروض</option>
-            <option value="offers">منتجات العروض والتخفيضات</option>
-            <option value="low">مخزون منخفض / حرج</option>
-            <option value="out">نفد المخزون</option>
-          </select>
+            onChange={(val) => setStockFilter(val as 'all' | 'low' | 'out' | 'offers')}
+            options={[
+              { value: 'all', label: 'كل حالات المخزون والعروض' },
+              { value: 'offers', label: 'منتجات العروض والتخفيضات' },
+              { value: 'low', label: 'مخزون منخفض / حرج' },
+              { value: 'out', label: 'نفد المخزون' },
+            ]}
+            className="w-full sm:w-48"
+            ariaLabel="تصفية حسب حالة المخزون"
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -164,10 +170,18 @@ export const AdminProductsPage: React.FC = () => {
           )}
 
           {canManageStore && (
-            <button
-              type="button"
-              onClick={() =>
-                setEditingPrd({
+            <>
+              <Link
+                to="/admin/inventory"
+                className="px-3 py-2 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-[#ECF8F1] dark:bg-[#0F2922] text-[#006464] dark:text-[#6CBE45] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Warehouse className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'الدفعات والمستودعات FEFO' : 'FEFO Batches'}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditingPrd({
                   id: `prd-${Date.now()}`,
                   slug: `product-${Date.now().toString().slice(-4)}`,
                   barcode: `6291000${Math.floor(10000 + Math.random() * 89999)}`,
@@ -190,9 +204,10 @@ export const AdminProductsPage: React.FC = () => {
               }
               className="px-3.5 py-2 rounded-lg bg-[#0F4C5C] text-white text-xs font-semibold inline-flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>إضافة منتج</span>
-            </button>
+                <Plus className="w-3.5 h-3.5" />
+                <span>إضافة منتج</span>
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -264,6 +279,21 @@ export const AdminProductsPage: React.FC = () => {
                           متاح: {available}
                         </span>
                       </div>
+                      {(() => {
+                        const prodBatches = batches.filter((b) => b.productId === p.id && b.quantity > 0);
+                        if (prodBatches.length === 0) return null;
+                        const warn = prodBatches.some((b) => b.status === 'expired' || b.status === 'near_expiry');
+                        return (
+                          <span
+                            className={`text-[10px] font-semibold block mt-1 ${
+                              warn ? 'text-rose-700 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            {prodBatches.length} {lang === 'ar' ? 'دفعات FEFO' : 'FEFO lots'}
+                            {warn ? (lang === 'ar' ? ' · تنبيه صلاحية!' : ' · Expiry alert!') : ''}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="px-4 py-3">
                       <button
@@ -381,44 +411,30 @@ export const AdminProductsPage: React.FC = () => {
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">المجموعة الرئيسية</label>
-                  <select
-                    value={editingPrd.mainSectionId}
-                    onChange={(e) => {
-                      const nextSec = e.target.value;
-                      const firstCat = productCategories.find((c) => c.mainSectionId === nextSec);
-                      setEditingPrd({
-                        ...editingPrd,
-                        mainSectionId: nextSec,
-                        categoryId: firstCat?.id || editingPrd.categoryId,
-                      });
-                    }}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                  >
-                    {storeMainSections.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.nameAr}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">التصنيف الفرعي</label>
-                  <select
-                    value={editingPrd.categoryId}
-                    onChange={(e) => setEditingPrd({ ...editingPrd, categoryId: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
-                  >
-                    {productCategories
-                      .filter((c) => c.mainSectionId === editingPrd.mainSectionId)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nameAr}
-                        </option>
-                      ))}
-                  </select>
-                </div>
+                <CustomSelect
+                  size="md"
+                  label="المجموعة الرئيسية"
+                  value={editingPrd.mainSectionId}
+                  onChange={(nextSec) => {
+                    const firstCat = productCategories.find((c) => c.mainSectionId === nextSec);
+                    setEditingPrd({
+                      ...editingPrd,
+                      mainSectionId: nextSec,
+                      categoryId: firstCat?.id || editingPrd.categoryId,
+                    });
+                  }}
+                  options={storeMainSections.map((s) => ({ value: s.id, label: s.nameAr }))}
+                />
+                <SearchableSelect
+                  size="md"
+                  clearable={false}
+                  label="التصنيف الفرعي"
+                  value={editingPrd.categoryId}
+                  onChange={(val) => setEditingPrd({ ...editingPrd, categoryId: val })}
+                  options={productCategories
+                    .filter((c) => c.mainSectionId === editingPrd.mainSectionId)
+                    .map((c) => ({ value: c.id, label: c.nameAr }))}
+                />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -532,39 +548,39 @@ export const AdminProductsPage: React.FC = () => {
                       className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
                     />
                   </div>
-                  <div>
-                    <label className="block font-medium text-slate-700 mb-1">نوع العرض</label>
-                    <select
-                      value={editingPrd.offerType || 'discount'}
-                      onChange={(e) =>
-                        setEditingPrd({
-                          ...editingPrd,
-                          offerType: e.target.value as 'discount' | 'bundle' | 'medical',
-                        })
-                      }
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
-                    >
-                      <option value="discount">خصم مئوي مباشر</option>
-                      <option value="bundle">باقة / طقم توفير</option>
-                      <option value="medical">عروض الأجهزة والمستلزمات</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block font-medium text-slate-700 mb-1">تصنيف زمن العرض</label>
-                    <select
-                      value={editingPrd.offerCadence || 'seasonal'}
-                      onChange={(e) =>
-                        setEditingPrd({
-                          ...editingPrd,
-                          offerCadence: e.target.value as 'daily' | 'seasonal',
-                        })
-                      }
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
-                    >
-                      <option value="daily">عرض يومي متجدد (عدّاد 24 ساعة)</option>
-                      <option value="seasonal">عرض موسمي / فترة محددة</option>
-                    </select>
-                  </div>
+                  <CustomSelect
+                    size="sm"
+                    mobileBottomSheet={false}
+                    label="نوع العرض"
+                    value={editingPrd.offerType || 'discount'}
+                    onChange={(val) =>
+                      setEditingPrd({
+                        ...editingPrd,
+                        offerType: val as 'discount' | 'bundle' | 'medical',
+                      })
+                    }
+                    options={[
+                      { value: 'discount', label: 'خصم مئوي مباشر' },
+                      { value: 'bundle', label: 'باقة / طقم توفير' },
+                      { value: 'medical', label: 'عروض الأجهزة والمستلزمات' },
+                    ]}
+                  />
+                  <CustomSelect
+                    size="sm"
+                    mobileBottomSheet={false}
+                    label="تصنيف زمن العرض"
+                    value={editingPrd.offerCadence || 'seasonal'}
+                    onChange={(val) =>
+                      setEditingPrd({
+                        ...editingPrd,
+                        offerCadence: val as 'daily' | 'seasonal',
+                      })
+                    }
+                    options={[
+                      { value: 'daily', label: 'عرض يومي متجدد (عدّاد 24 ساعة)' },
+                      { value: 'seasonal', label: 'عرض موسمي / فترة محددة' },
+                    ]}
+                  />
                   <div className="sm:col-span-2">
                     <label className="block font-medium text-slate-700 mb-1">تاريخ انتهاء العرض</label>
                     <input

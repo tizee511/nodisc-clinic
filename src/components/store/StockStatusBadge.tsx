@@ -48,22 +48,19 @@ export const StockStatusBadge: React.FC<StockStatusBadgeProps> = ({
       <div
         className={`rounded-xl border px-3.5 py-2.5 space-y-2 ${
           status === 'out'
-            ? 'bg-rose-50/70 border-rose-200 text-rose-800'
+            ? 'bg-rose-50/75 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200'
             : status === 'low'
-            ? 'bg-amber-50/80 border-amber-200 text-amber-900'
-            : 'bg-emerald-50/75 border-emerald-200 text-emerald-900'
+            ? 'bg-amber-50/80 dark:bg-amber-950/35 border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200'
+            : 'bg-[#ECF8F1] dark:bg-[#0F2922] border-[#6CBE45]/40 dark:border-[#6CBE45]/35 text-[#006464] dark:text-[#ACEC98]'
         } ${className}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
           <span className="inline-flex items-center gap-1.5">
-            {status === 'out' && <XCircle className="w-4 h-4 text-rose-600 shrink-0" />}
+            {status === 'out' && <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />}
             {status === 'low' && (
-              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-600" />
-              </span>
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             )}
-            {status === 'in' && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+            {status === 'in' && <CheckCircle2 className="w-4 h-4 text-[#039D55] dark:text-[#6CBE45] shrink-0" />}
             <span>
               {status === 'out'
                 ? t('store.product.outOfStock')
@@ -86,14 +83,14 @@ export const StockStatusBadge: React.FC<StockStatusBadgeProps> = ({
           )}
         </div>
 
-        <div className="h-1.5 w-full rounded-full bg-white/80 overflow-hidden border border-black/5">
+        <div className="h-1.5 w-full rounded-full bg-white/80 dark:bg-black/25 overflow-hidden border border-black/5 dark:border-white/10">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               status === 'out'
                 ? 'bg-rose-400'
                 : status === 'low'
                 ? 'bg-gradient-to-r from-amber-500 to-orange-500'
-                : 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                : 'bg-gradient-to-r from-[#6CBE45] to-[#006464]'
             }`}
             style={{ width: `${fillPct}%` }}
           />
@@ -106,18 +103,18 @@ export const StockStatusBadge: React.FC<StockStatusBadgeProps> = ({
     <span
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${
         status === 'out'
-          ? 'bg-rose-50 border-rose-200 text-rose-700'
+          ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300'
           : status === 'low'
-          ? 'bg-amber-50 border-amber-200 text-amber-800'
-          : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300'
+          : 'bg-[#ECF8F1] dark:bg-[#0F2922] border-[#6CBE45]/40 dark:border-[#6CBE45]/35 text-[#006464] dark:text-[#ACEC98]'
       } ${className}`}
     >
       {status === 'out' ? (
-        <XCircle className="w-3 h-3 text-rose-600 shrink-0" />
+        <XCircle className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
       ) : status === 'low' ? (
-        <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+        <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
       ) : (
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+        <CheckCircle2 className="w-3 h-3 text-[#039D55] dark:text-[#6CBE45] shrink-0" aria-hidden="true" />
       )}
       <span className="tabular-nums">
         {status === 'out'

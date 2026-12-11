@@ -12,6 +12,8 @@ export { MultiSelect } from './MultiSelect';
 export type { MultiSelectProps } from './MultiSelect';
 export { Combobox, DropdownMenu } from './Combobox';
 export type { ComboboxProps, DropdownMenuItem } from './Combobox';
+export { ActionMenu } from './ActionMenu';
+export type { ActionMenuProps, ActionMenuItem } from './ActionMenu';
 export { SelectOptionRenderer } from './SelectOptionRenderer';
 export { SelectBottomSheet } from './SelectBottomSheet';
 export type { SelectOptionData, SelectGroupData, SelectSize, BaseSelectProps } from './types';
@@ -72,17 +74,36 @@ export function toServiceOptions(
   return list;
 }
 
+export interface BranchOptionInput {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  cityAr?: string;
+  cityEn?: string;
+  workingHoursAr?: string;
+  workingHoursEn?: string;
+  districtAr?: string;
+}
+
 export function toBranchOptions(
-  branches: ClinicLocationItem[],
+  branches: BranchOptionInput[],
   lang: Language,
   includeAllLabel?: string
 ): SelectOptionData[] {
-  const list: SelectOptionData[] = branches.map((br) => ({
-    value: br.id,
-    label: lang === 'ar' ? br.nameAr : br.nameEn,
-    subtitle: lang === 'ar' ? `${br.cityAr} · ${br.workingHoursAr}` : `${br.cityEn} · ${br.workingHoursEn}`,
-    keywords: [br.nameAr, br.nameEn, br.cityAr, br.cityEn, br.districtAr],
-  }));
+  const list: SelectOptionData[] = branches.map((br) => {
+    const subParts = [
+      lang === 'ar' ? br.cityAr : br.cityEn,
+      lang === 'ar' ? br.workingHoursAr : br.workingHoursEn,
+    ].filter(Boolean);
+    return {
+      value: br.id,
+      label: lang === 'ar' ? br.nameAr : br.nameEn,
+      subtitle: subParts.join(' · ') || undefined,
+      keywords: [br.nameAr, br.nameEn, br.cityAr || '', br.cityEn || '', br.districtAr || ''].filter(
+        Boolean
+      ),
+    };
+  });
   if (includeAllLabel) {
     return [{ value: '', label: includeAllLabel }, ...list];
   }
